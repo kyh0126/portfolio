@@ -1,311 +1,403 @@
 <!DOCTYPE html>
-<html>
-  <head>
-  	<meta charset="utf-8" />
-  	<title>김영환's Portfolio</title>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>김영환 (Kim YeongHwan) · AI와 함께 만드는 개발 노트 &amp; 웹도구 허브</title>
+  <meta name="description" content="김영환(Kim YeongHwan)의 개인 허브. 늘보의 AI 개발 노트 티스토리 블로그, 대전 여행지 지도 FollowMe, 무료 웹도구를 한곳에 모았습니다.">
+  <meta name="theme-color" content="#0e1c2e">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="김영환 (Kim YeongHwan) · AI와 함께 만드는 개발 노트 &amp; 웹도구 허브">
+  <meta property="og:description" content="늘보의 AI 개발 노트 블로그, 대전 여행지 지도 FollowMe, 그리고 무료 웹도구를 모은 개인 허브.">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
 
-    <script  src="https://code.jquery.com/jquery-3.5.1.js"  integrity="sha256-QWo7LDvxbWT2tbbQ97B53yJnYU3WhH/C8ycbRAkjPDc=" crossorigin="anonymous"></script>
-    <link rel="stylesheet" type = "text/css" href="css/common.css">
-    <link rel="stylesheet" type = "text/css" href="css/jquery.fullPage.css">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Sunflower:wght@500&display=swap" rel="stylesheet">
-    <script type="text/javascript" src = "js/jquery.fullPage.js"></script>
-    <script type="text/javascript" src = "js/jquery.fullpage.extensions.min.js"></script>
-    <script src="https://use.fontawesome.com/releases/v5.2.0/js/all.js"></script>
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="김영환 — 맨 위로">
+        <span class="brand-mark" aria-hidden="true">YH</span>
+        <span class="brand-name">김영환 <span class="brand-en">Kim YeongHwan</span></span>
+      </a>
 
-  </head>
-  <body>
-    <div id="fullpage">
-    	<div class="section" id="section0">
-        <div id="particles-js"></div>
-        <div class="bg"></div>
-        <div class = "me">
-          <div id ="profile">
-            <div id="myProfileImg">
-              <img src="img/ProfileImg.jpg" alt="No Img"/>
-            </div>
-            <p id="name">Kim YeongHwan</p>
-            <p id="job">Web Developer</p>
+      <nav class="site-nav" id="siteNav" aria-label="주요 섹션">
+        <a href="#about">소개</a>
+        <a href="#skills">기술</a>
+        <a href="#projects">프로젝트</a>
+        <a href="#tools">웹 도구</a>
+        <a href="#contact">연락처</a>
+        <a class="btn btn-primary btn-sm nav-cta" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">블로그</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="메뉴 열기" aria-controls="siteNav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="top">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy reveal">
+          <p class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span>PERSONAL HUB · 2026</p>
+          <h1>김영환 <span class="h1-en">Kim YeongHwan</span></h1>
+          <p class="hero-lead">AI와 함께 만드는<br><strong>개발 노트 &amp; 웹도구 허브</strong></p>
+          <p class="hero-desc">
+            AI와 함께 공부하고 검증한 개발 이야기를 <b>늘보의 AI 개발 노트</b>에 기록하고,
+            직접 만든 프로젝트와 무료 웹도구를 이곳에 모읍니다.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">
+              늘보의 AI 개발 노트
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/kyh0126" target="_blank" rel="noopener">
+              <svg class="ico ico-fill" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+              GitHub
+            </a>
           </div>
-          <div class= "myContents">
-            <div id="mySNS">
-              <a aria-label="sendToMyEmail" href="mailto:kyh457869@icloud.com"><i class="myIcon far fa-envelope fa-2x"></i><br><p>E-Mail</p></a>
-              <a aria-label="myInsta" target="_blank" href="https://www.instagram.com/y___eo_ng/"><i class="myIcon secondMyIcon fab fa-instagram fa-2x"></i><br><p>Instagram</p></a>
-              <a aria-label="myBlog" target="_blank" href="https://kyh0126.tistory.com/"><i class="myIcon thirdMyIcon far fa-bookmark fa-2x"></i><br><p>Blog</p></a>
-              <a aria-label="myGithub" target="_blank" href="https://github.com/kyh0126"><i class="myIcon fab fa-github fa-2x"></i><br><p>GitHub</p></a>
+          <ul class="hero-chips" aria-label="이곳에서 볼 수 있는 것">
+            <li><a href="#projects">블로그 대표 글</a></li>
+            <li><a href="#projects">FollowMe 지도</a></li>
+            <li><a href="#tools">무료 웹도구</a></li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="profile-card">
+            <div class="profile-photo">
+              <img src="img/ProfileImg.jpg" alt="김영환 프로필 사진" width="413" height="531">
             </div>
-            <div class = "linkTo">
-              <div>
-                <li id ="vision"><a href="#">Vision</a></li>
-                <div id = "openBox">
-                  <p>
-                    정형적인 코딩에 만족하지 않고 다양한 시선을 통해 
-                    <br>
-                    더욱 편리한 기능과 색다른 연출을 담고자 노력하겠습니다. 
-                  </p>
+            <div class="profile-meta">
+              <span class="profile-role">Web Developer</span>
+              <span class="profile-loc">Daejeon, Korea</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== About ===== -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">01 — ABOUT ME</p>
+          <h2>소개</h2>
+          <p class="section-desc">지금까지의 배움과 경험을 정리했습니다.</p>
+        </div>
+
+        <blockquote class="vision reveal">
+          “정형적인 코딩에 만족하지 않고 다양한 시선을 통해 더욱 편리한 기능과 색다른 연출을 담고자 노력하겠습니다.”
+        </blockquote>
+
+        <div class="about-grid">
+          <article class="card about-card reveal">
+            <h3 class="card-title">학력 · 경력</h3>
+            <ol class="timeline">
+              <li>
+                <span class="tl-date">2015.03 ~ 2021.02</span>
+                <div class="tl-body">
+                  <strong>대전대학교 공과대학 정보통신전자공학과</strong>
+                  <p>학사 졸업 · Daejeon University, Information and Communication Electronic Engineering</p>
                 </div>
+              </li>
+              <li>
+                <span class="tl-date">2016.12 ~ 2018.09</span>
+                <div class="tl-body">
+                  <strong>육군 수도군단 통신운용대대</strong>
+                  <p>단말병 복무</p>
+                </div>
+              </li>
+              <li>
+                <span class="tl-date">2019.09 ~ 2020.08</span>
+                <div class="tl-body">
+                  <strong>(주)세이가</strong>
+                  <p>국가근로생 근무 (웹 개발 보조)</p>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <div class="about-side">
+            <article class="card reveal">
+              <h3 class="card-title">자격증</h3>
+              <ul class="cert-list">
+                <li><span class="cert-date">2020.09</span><span>정보처리기사 필기합격</span></li>
+                <li><span class="cert-date">2020.12</span><span>웹디자인기능사 최종합격</span></li>
+              </ul>
+            </article>
+
+            <article class="card reveal">
+              <h3 class="card-title">연락처</h3>
+              <ul class="contact-list">
+                <li>
+                  <a href="mailto:kyh457869@icloud.com">
+                    <span class="cl-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+                    <span class="cl-text"><small>E-Mail</small>kyh457869@icloud.com</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.instagram.com/y___eo_ng/" target="_blank" rel="noopener">
+                    <span class="cl-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+                    <span class="cl-text"><small>Instagram</small>@y___eo_ng</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://github.com/kyh0126" target="_blank" rel="noopener">
+                    <span class="cl-icon" aria-hidden="true"><svg class="ico ico-fill" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span>
+                    <span class="cl-text"><small>GitHub</small>@kyh0126</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">
+                    <span class="cl-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></span>
+                    <span class="cl-text"><small>Blog</small>kyh0126.tistory.com</span>
+                  </a>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Skills ===== -->
+    <section class="section section-alt" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">02 — SKILLS</p>
+          <h2>기술</h2>
+          <p class="section-desc">포트폴리오에 사용한 언어, 프레임워크, 서버, 도구입니다.</p>
+        </div>
+
+        <div class="skills-grid">
+          <article class="card skill-group reveal">
+            <h3 class="card-title">Language</h3>
+            <ul class="skill-list">
+              <li><span class="skill-icon"><img src="img/cIcon.png" alt="" loading="lazy"></span><span>C</span></li>
+              <li><span class="skill-icon"><img src="img/javaIcon.png" alt="" loading="lazy"></span><span>Java</span></li>
+              <li><span class="skill-icon"><img src="img/JSPIcon.png" alt="" loading="lazy"></span><span>JSP</span></li>
+              <li><span class="skill-icon"><img src="img/JSIcon.png" alt="" loading="lazy"></span><span>JavaScript</span></li>
+              <li><span class="skill-icon"><img src="img/htmlIcon.png" alt="" loading="lazy"></span><span>HTML</span></li>
+              <li><span class="skill-icon"><img src="img/cssIcon.png" alt="" loading="lazy"></span><span>CSS</span></li>
+            </ul>
+          </article>
+
+          <article class="card skill-group reveal">
+            <h3 class="card-title">Framework</h3>
+            <ul class="skill-list">
+              <li><span class="skill-icon"><img src="img/springIcon.png" alt="" loading="lazy"></span><span>Spring</span></li>
+              <li><span class="skill-icon"><img src="img/vueIcon.png" alt="" loading="lazy"></span><span>Vue.js</span></li>
+            </ul>
+          </article>
+
+          <article class="card skill-group reveal">
+            <h3 class="card-title">Backend</h3>
+            <ul class="skill-list">
+              <li><span class="skill-icon"><img src="img/apacheIcon.png" alt="" loading="lazy"></span><span>Tomcat</span></li>
+              <li><span class="skill-icon"><img src="img/oracleIcon.png" alt="" loading="lazy"></span><span>Oracle</span></li>
+            </ul>
+          </article>
+
+          <article class="card skill-group reveal">
+            <h3 class="card-title">Tool</h3>
+            <ul class="skill-list">
+              <li><span class="skill-icon"><img src="img/eclipseIcon.png" alt="" loading="lazy"></span><span>Eclipse</span></li>
+              <li><span class="skill-icon"><img src="img/atomIcon.png" alt="" loading="lazy"></span><span>Atom</span></li>
+              <li><span class="skill-icon"><img src="img/vscodeIcon.png" alt="" loading="lazy"></span><span>VS Code</span></li>
+              <li><span class="skill-icon"><img src="img/githubIcon.png" alt="" loading="lazy"></span><span>GitHub</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Projects & Blog Hub ===== -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">03 — PROJECTS &amp; BLOG</p>
+          <h2>프로젝트 &amp; 블로그 허브</h2>
+          <p class="section-desc">운영 중인 블로그와 프로젝트를 한곳에 모았습니다.</p>
+        </div>
+
+        <div class="hub-stack">
+          <!-- Blog hub -->
+          <article class="hub-card blog-hub reveal" id="blog">
+            <div class="hub-main">
+              <div class="hub-badges">
+                <span class="badge badge-blue">BLOG</span>
+                <span class="badge">Tistory</span>
               </div>
-              <div><a href ="#secondPage">About Me</a></div>
-              <div><a href ="#thirdPage">My Skills</a></div>
-              <div><a href ="#fourthPage">Projects</a></div>
+              <h3>늘보의 AI 개발 노트</h3>
+              <p>
+                AI와 함께 개발할 때 꼭 검토해야 할 부분과 기초 지식을 쉽게 풀어쓴 티스토리 블로그입니다.
+                Java 21편 개편을 비롯해 AI 코드 리뷰, DB N+1, 지원금·절세 가이드까지 다룹니다.
+              </p>
+              <ul class="topic-chips" aria-label="주요 주제">
+                <li>Java 21편 개편</li>
+                <li>AI 코드 리뷰</li>
+                <li>DB N+1</li>
+                <li>지원금 · 절세 가이드</li>
+              </ul>
+              <a class="btn btn-primary" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">
+                블로그 방문하기
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
             </div>
-          </div>
-        </div>  
-      </div>
-    	<div class="section" id="section1">
-        <div class="bgImg">
-          <div class="contentsBodyDiv">
-            <div class="goToHome"><a href="#firstPage"><i class="far fa-arrow-alt-circle-up"></i></a></div>
-            <p id ="titleP">About Me</p>
-            <p id ="subTitleP">Final Education</p>
-            <p>
-              Daejeon University, Information and Communication Electronic Engineering
-            </p>
-            <p id ="subTitleP"><br>History</p>
-            <p>
-              2015.03 ~ 2021.02 - 대전대학교 공과대학 정보통신전자공학과 학사 졸업
-              <br>
-              2016.12 ~ 2018.09 - 육군 수도군단 통신운용대대 단말병 복무
-              <br>
-              2019.09 ~ 2020.08 - (주)세이가 국가근로생 근무 (웹 개발 보조)
-            </p>
-            <p id ="subTitleP"><br>Certificate</p>
-            <p>
-              2020.09 - 정보처리기사 필기합격
-              <br>
-              2020.12 - 웹디자인기능사 최종합격
-            </p>
-          </div>
-        </div>
-      </div>
-    	<div class="section" id="section2">
-        <div class="bgImg">
-          <div class="contentsBodyDiv">
-            <div class="goToHome"><a href="#firstPage"><i class="far fa-arrow-alt-circle-up"></i></a></div>
-            <p id ="titleP">My Skills</p>
-            <div id = "skillDiv">
-              <p id ="subTitleP2">Language</p>
-              <table id = "Skills">
-                <tr id = "firstLine">
-                  <td>
-                    <img src = "img/cIcon.png" alt="No Img">
-                  </td>
-                  <td>
-                    <img src = "img/javaIcon.png" alt="No Img">
-                  </td>
-                  <td>
-                    <img src = "img/JSPIcon.png" alt="No Img">
-                  </td>
-                  <td>
-                    <img src = "img/JSIcon.png" alt="No Img">
-                  </td>
-                </tr>
-                <tr id = "secondLine">
-                  <td>
-                    <p>C</p>
-                  </td>
-                  <td>
-                    <p>Java</p>
-                  </td>
-                  <td>
-                    <p>JSP</p>
-                  </td>
-                  <td>
-                    <p>JavaScript</p>
-                  </td>
-                </tr>
-                <tr id = "firstLine">
-                  <td>
-                    <br>
-                    <img src = "img/htmlIcon.png" alt="No Img">
-                  </td>
-                  <td>
-                    <br>
-                    <img src = "img/cssIcon.png" alt="No Img">
-                  </td>
-                </tr>
-                <tr id = "secondLine">
-                  <td>
-                    <p>HTML</p>
-                  </td>
-                  <td>
-                    <p>CSS</p>
-                  </td>
-                </tr>
-              </table>
+
+            <div class="hub-posts">
+              <p class="hub-posts-title">대표 글 바로가기</p>
+              <a class="post-link" href="https://kyh0126.tistory.com/38" target="_blank" rel="noopener">
+                <span class="post-num">01</span>
+                <span class="post-body">
+                  <strong>AI가 짜준 코드, 복붙 전 5가지 체크리스트</strong>
+                  <small>AI 개발 · 코드 리뷰</small>
+                </span>
+                <svg class="ico post-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="post-link" href="https://kyh0126.tistory.com/39" target="_blank" rel="noopener">
+                <span class="post-num">02</span>
+                <span class="post-body">
+                  <strong>DB 인덱스 &amp; N+1 문제</strong>
+                  <small>DB · 쿼리 성능</small>
+                </span>
+                <svg class="ico post-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="post-link" href="https://kyh0126.tistory.com/40" target="_blank" rel="noopener">
+                <span class="post-num">03</span>
+                <span class="post-body">
+                  <strong>2026 고향사랑기부제 10만 원으로 13만 원+ 돌려받는 법</strong>
+                  <small>지원금 · 절세</small>
+                </span>
+                <svg class="ico post-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
             </div>
-            <div id = "skillDiv">
-              <p id ="subTitleP2">Framework</p>
-              <table id = "Skills">
-                <tr id = "firstLine">
-                  <td>
-                    <img src = "img/springIcon.png" alt="No Img">
-                  </td>
-                  <td>
-                    <img src = "img/vueIcon.png" alt="No Img">
-                  </td>
-                </tr>
-                <tr id = "secondLine">
-                  <td>
-                    <p>Spring</p>
-                  </td>
-                  <td>
-                    <p>Vue.js</p>
-                  </td>
-                </tr>
-              </table>
+          </article>
+
+          <!-- FollowMe -->
+          <article class="hub-card project-hub reveal" id="followme">
+            <div class="hub-media">
+              <img src="img/project1.png" alt="FollowMe 대전 여행지 지도 화면" loading="lazy" width="1920" height="1040">
             </div>
-            <div id = "skillDiv">
-              <p id ="subTitleP2">Backend</p>
-              <table id = "Skills">
-                <tr id = "firstLine">
-                  <td>
-                    <img src = "img/apacheIcon.png" alt="No Img">
-                  </td>
-                  <td>
-                    <img src = "img/oracleIcon.png" alt="No Img">
-                  </td>
-                </tr>
-                <tr id = "secondLine">
-                  <td>
-                    <p>Tomcat</p>
-                  </td>
-                  <td>
-                    <p>ORACLE</p>
-                  </td>
-                </tr>
-              </table>
-            </div>
-            <div id = "skillDiv">
-              <p id ="subTitleP2">Tool</p>
-              <table id = "Skills">
-                
-                <tr id = "firstLine">
-                  <td>
-                    <img src = "img/eclipseIcon.png" alt="No Img">
-                  </td>
-                  <td>
-                    <img src = "img/atomIcon.png" alt="No Img">
-                  </td>
-                  <td>
-                    <img src = "img/vscodeIcon.png" alt="No Img">
-                  </td>
-                  <td>
-                    <img src = "img/githubIcon.png" alt="No Img">
-                  </td>
-                </tr>
-                <tr id = "secondLine">
-                  <td>
-                    <p>Eclipse</p>
-                  </td>
-                  <td>
-                    <p>Atom</p>
-                  </td>
-                  <td>
-                    <p>VScode</p>
-                  </td>
-                  <td>
-                    <p>GitHub</p>
-                  </td>
-                </tr>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    	<div class="section" id="section3">
-        <div class="slide">
-          <div class="bgImg">
-            <div class="contentsBodyDiv">
-              <div class="goToHome"><a href="#firstPage"><i class="far fa-arrow-alt-circle-up"></i></a></div>
-              <p id ="titleP">Projects</p>
-              <div id = "myProject">
-                <div id="leftC">
-                  <div id ="projectImg">
-                    <img src="img/project1.png" alt="No Img"/>
-                  </div>
-                </div>
-                <div id="rightC">  
-                  <div id = "projectContents">
-                    <p>
-                      대전광역시 행정구 별 여행지 검색 사이트
-                      <br><br>
-                      사용 언어 및 라이브러리
-                      <br>
-                    </p>
-                    <p style="border-bottom:4px double black;border-top:4px double black">
-                      HTML, CSS
-                      <br>
-                      Bootstrap, jquery, Kakao API, 공공 데이터 API
-                    </p>
-                    <p>
-                      <br><br>
-                      대전의 행정구를 클릭하면 오른쪽 슬라이드가 나오며
-                      <br>
-                      행정구의 여행지 소개, 길찾기, 인스타그램 사진검색을 할 수 있다
-                      <br><br>
-                      <a href="https://kyh0126.github.io/FollowMe/" target="_blank" title="나만 따라와">링크이동</a>
-                    </p>
-                  </div>
-                </div>
+            <div class="hub-main">
+              <div class="hub-badges">
+                <span class="badge badge-green">PROJECT · 2021</span>
+                <span class="badge">Web</span>
               </div>
+              <h3>대전 여행지 지도 · FollowMe</h3>
+              <p>
+                2021년에 만든 대전 5개 구 여행지 121곳 지도 프로젝트입니다.
+                행정구를 선택하면 여행지 소개와 길찾기, 인스타그램 사진 검색으로 이어집니다.
+              </p>
+              <ul class="topic-chips" aria-label="사용 기술">
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>JavaScript</li>
+                <li>Bootstrap</li>
+                <li>jQuery</li>
+                <li>Kakao Map API</li>
+                <li>공공데이터 API</li>
+              </ul>
+              <p class="notice">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+                현재 지도 API 개편 예정이라 접속 시 지도가 표시되지 않을 수 있습니다.
+              </p>
+              <a class="btn btn-outline" href="https://kyh0126.github.io/FollowMe/" target="_blank" rel="noopener">
+                FollowMe 바로가기
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
             </div>
-          </div>
+          </article>
         </div>
-        <div class="slide">
-          <div class="bgImg">
-            <div class="contentsBodyDiv">
-              <div class="goToHome"><a href="#firstPage"><i class="far fa-arrow-alt-circle-up"></i></a></div>
-              <p id ="titleP">Projects</p>
+      </div>
+    </section>
+
+    <!-- ===== Web Tools ===== -->
+    <section class="section section-alt" id="tools">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">04 — WEB TOOLS</p>
+          <h2>무료 웹 도구</h2>
+          <p class="section-desc">계산기·체크리스트처럼 바로 쓸 수 있는 작은 무료 도구를 이곳에 하나씩 추가합니다.</p>
+        </div>
+
+        <div class="tools-grid">
+          <div class="tool-card tool-placeholder reveal">
+            <div class="tool-icon" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
             </div>
+            <span class="badge badge-amber">준비 중</span>
+            <h3>첫 번째 무료 웹도구를 준비하고 있어요</h3>
+            <p>새 도구가 완성되면 이 자리에 카드로 바로 추가됩니다.</p>
           </div>
+
+          <!--
+            ▼ 새 웹도구 카드 추가 예시 (이 주석을 지우고 아래 형태의 카드를 추가하세요)
+            <a class="tool-card tool-live reveal" href="tools/도구폴더/">
+              <div class="tool-icon"><img src="img/아이콘.png" alt="" loading="lazy"></div>
+              <span class="badge badge-blue">무료 도구</span>
+              <h3>도구 이름</h3>
+              <p>도구에 대한 한 줄 설명</p>
+              <span class="tool-more">도구 열기
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </span>
+            </a>
+          -->
         </div>
-        <div class="slide">
-          <div class="bgImg">
-            <div class="contentsBodyDiv">
-              <div class="goToHome"><a href="#firstPage"><i class="far fa-arrow-alt-circle-up"></i></a></div>
-              <p id ="titleP">Projects</p>
-            </div>
-          </div>
-        </div>
-        <div class="slide">
-          <div class="bgImg">
-            <div class="contentsBodyDiv">
-              <div class="goToHome"><a href="#firstPage"><i class="far fa-arrow-alt-circle-up"></i></a></div>
-              <p id ="titleP">Projects</p>
-            </div>
-          </div>
-        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Contact + Footer ===== -->
+  <section class="contact" id="contact">
+    <div class="container contact-inner">
+      <div class="contact-head reveal">
+        <p class="eyebrow eyebrow-light">05 — CONTACT</p>
+        <h2>연락하고 싶다면</h2>
+        <p class="contact-desc">이메일이나 인스타그램, GitHub로 편하게 연락해 주세요.</p>
+      </div>
+
+      <div class="contact-actions reveal">
+        <a class="contact-chip" href="mailto:kyh457869@icloud.com">
+          <span class="cc-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+          <span class="cc-text"><small>E-Mail</small>kyh457869@icloud.com</span>
+        </a>
+        <a class="contact-chip" href="https://www.instagram.com/y___eo_ng/" target="_blank" rel="noopener">
+          <span class="cc-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+          <span class="cc-text"><small>Instagram</small>@y___eo_ng</span>
+        </a>
+        <a class="contact-chip" href="https://github.com/kyh0126" target="_blank" rel="noopener">
+          <span class="cc-icon" aria-hidden="true"><svg class="ico ico-fill" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span>
+          <span class="cc-text"><small>GitHub</small>@kyh0126</span>
+        </a>
+        <a class="contact-chip" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">
+          <span class="cc-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></span>
+          <span class="cc-text"><small>Blog</small>kyh0126.tistory.com</span>
+        </a>
       </div>
     </div>
-  </body>
-  <script src="js/particlesCommon.js" type="text/javascript"></script>
-  <script type="text/javascript">
-    $(document).ready(function() {
-      $('#fullpage').fullpage({
-        autoScrolling:true,
-        scrollHorizontally: true,
-        anchors: ['firstPage', 'secondPage', 'thirdPage', 'fourthPage'],
-				navigation: false,
-				navigationPosition: 'right',
-				navigationTooltips: ['First page', 'Second page', 'Third page', 'Last page']
-      });
-      $.fn.fullpage.setAllowScrolling(true);
-  
-      $("#vision > a").on('click', function (e) {
-        e.preventDefault();
-        $("#openBox").fadeToggle('fast');
-        if($("#vision > a").attr('data-click-state') == 1) {
-          $("#vision > a").css("color","#ffffff");
-          $("#vision > a").attr('data-click-state', 0);
-          location.reload();
 
-        }else{
-          $("#vision > a").css("color","#b5d5fa");
-          $("#vision > a").attr('data-click-state', 1);
-        }
-		  });
-    });
-  </script>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© 2026 김영환 (Kim YeongHwan). All rights reserved.</p>
+        <p><a class="back-top" href="#top">맨 위로 ↑</a></p>
+      </div>
+    </footer>
+  </section>
+
+  <script src="js/main.js"></script>
+</body>
 </html>
