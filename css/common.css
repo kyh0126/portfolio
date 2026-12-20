@@ -1425,6 +1425,11 @@ strong {
     width: 100%;
   }
 
+  .skills-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
   .vision {
     padding: 16px 18px;
     font-size: .95rem;
