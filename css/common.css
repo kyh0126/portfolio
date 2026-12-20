@@ -1327,10 +1327,6 @@ strong {
     min-height: 100svh;
     padding: 120px 0 70px;
   }
-
-  .hero-inner {
-    width: 100%;
-  }
 }
 
 @media (max-width: 1024px) {
