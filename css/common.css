@@ -901,6 +901,12 @@ strong {
   color: #9a6400;
 }
 
+.badge-violet {
+  border-color: #d9cdf7;
+  background: #f1ecfd;
+  color: #5b3bb8;
+}
+
 .topic-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1148,10 +1154,26 @@ strong {
   height: 16px;
 }
 
-/* 무료 웹도구 카드가 둘 이상일 때 데스크톱 2열 배치, 준비 중 카드는 아래 전체 폭 */
-@media (min-width: 880px) {
+/* 무료 웹도구 카드 배치: 모바일 1열 · 태블릿 2열 · 데스크톱 3열, 준비 중 카드는 아래 전체 폭 */
+@media (max-width: 659px) {
+  .tools-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 660px) and (max-width: 1039px) {
   .tools-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1040px) {
+  .tools-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tool-card {
+    padding: 30px 22px;
   }
 }
 
