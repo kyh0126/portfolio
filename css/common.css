@@ -1148,10 +1148,10 @@ strong {
   height: 16px;
 }
 
-/* 라이브 도구 카드가 하나일 때 데스크톱에서 가운데 2칸 폭으로 배치 */
+/* 무료 웹도구 카드가 둘 이상일 때 데스크톱 2열 배치, 준비 중 카드는 아래 전체 폭 */
 @media (min-width: 880px) {
-  .tools-grid .tool-live {
-    grid-column: 2 / span 2;
+  .tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
