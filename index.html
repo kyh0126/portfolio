@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>김영환 (Kim YeongHwan) · AI와 함께 만드는 개발 노트 &amp; 웹도구 허브</title>
   <meta name="description" content="김영환(Kim YeongHwan)의 개인 허브. 늘보의 AI 개발 노트 티스토리 블로그, 대전 여행지 지도 FollowMe, 무료 웹도구를 한곳에 모았습니다.">
-  <meta name="theme-color" content="#0e1c2e">
+  <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="김영환 (Kim YeongHwan) · AI와 함께 만드는 개발 노트 &amp; 웹도구 허브">
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/common.css?v=20261222-1">
+  <link rel="stylesheet" href="css/common.css?v=20261222-2">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -34,7 +34,9 @@
         <a href="#projects">프로젝트</a>
         <a href="#tools">웹 도구</a>
         <a href="#contact">연락처</a>
-        <a class="btn btn-primary btn-sm nav-cta" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">블로그</a>
+        <a class="btn btn-secondary btn-sm nav-cta" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">블로그
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
       </nav>
 
       <button class="nav-toggle" id="navToggle" type="button" aria-label="메뉴 열기" aria-controls="siteNav" aria-expanded="false">
@@ -47,10 +49,9 @@
 
     <!-- ===== Hero ===== -->
     <section class="hero" id="top">
-      <div class="hero-grid" aria-hidden="true"></div>
       <div class="container hero-inner">
         <div class="hero-copy reveal">
-          <p class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span>PERSONAL HUB · 2026</p>
+          <p class="eyebrow">Web Developer · Daejeon, KR</p>
           <h1>김영환 <span class="h1-en">Kim YeongHwan</span></h1>
           <p class="hero-lead">AI와 함께 만드는<br><strong>개발 노트 &amp; 웹도구 허브</strong></p>
           <p class="hero-desc">
@@ -62,7 +63,7 @@
               늘보의 AI 개발 노트
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
             </a>
-            <a class="btn btn-ghost btn-lg" href="https://github.com/kyh0126" target="_blank" rel="noopener">
+            <a class="btn btn-secondary btn-lg" href="https://github.com/kyh0126" target="_blank" rel="noopener">
               <svg class="ico ico-fill" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
               GitHub
             </a>
@@ -75,14 +76,24 @@
         </div>
 
         <div class="hero-visual reveal">
-          <div class="profile-card">
-            <div class="profile-photo">
-              <img src="img/ProfileImg.jpg" alt="김영환 프로필 사진" width="413" height="531">
+          <div class="readme-card">
+            <div class="readme-bar"><span>portfolio / README.md</span><span>main</span></div>
+            <div class="readme-profile">
+              <div class="readme-photo">
+                <img src="img/ProfileImg.jpg" alt="김영환 프로필 사진" width="413" height="531">
+              </div>
+              <div>
+                <strong>김영환</strong>
+                <span>Kim YeongHwan</span>
+              </div>
             </div>
-            <div class="profile-meta">
-              <span class="profile-role">Web Developer</span>
-              <span class="profile-loc">Daejeon, Korea</span>
-            </div>
+            <dl class="readme-rows">
+              <div class="readme-row"><dt>role</dt><dd>Web Developer</dd></div>
+              <div class="readme-row"><dt>location</dt><dd>Daejeon, Korea</dd></div>
+              <div class="readme-row"><dt>blog</dt><dd><a class="btn btn-secondary btn-xs" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">kyh0126.tistory.com</a></dd></div>
+              <div class="readme-row"><dt>github</dt><dd><a class="btn btn-secondary btn-xs" href="https://github.com/kyh0126" target="_blank" rel="noopener">github.com/kyh0126</a></dd></div>
+              <div class="readme-row"><dt>email</dt><dd><a class="btn btn-secondary btn-xs" href="mailto:kyh457869@icloud.com">kyh457869@icloud.com</a></dd></div>
+            </dl>
           </div>
         </div>
       </div>
@@ -92,7 +103,6 @@
     <section class="section" id="about">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">01 — ABOUT ME</p>
           <h2>소개</h2>
           <p class="section-desc">지금까지의 배움과 경험을 정리했습니다.</p>
         </div>
@@ -176,7 +186,6 @@
     <section class="section section-alt" id="skills">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">02 — SKILLS</p>
           <h2>기술</h2>
           <p class="section-desc">포트폴리오에 사용한 언어, 프레임워크, 서버, 도구입니다.</p>
         </div>
@@ -227,19 +236,15 @@
     <section class="section" id="projects">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">03 — PROJECTS &amp; BLOG</p>
-          <h2>프로젝트 &amp; 블로그 허브</h2>
+          <h2>프로젝트 &amp; 블로그</h2>
           <p class="section-desc">운영 중인 블로그와 프로젝트를 한곳에 모았습니다.</p>
         </div>
 
         <div class="hub-stack">
           <!-- Blog hub -->
           <article class="hub-card blog-hub reveal" id="blog">
+            <div class="hub-bar"><span>blog — <b>늘보의 AI 개발 노트</b></span><span>tistory</span></div>
             <div class="hub-main">
-              <div class="hub-badges">
-                <span class="badge badge-blue">BLOG</span>
-                <span class="badge">Tistory</span>
-              </div>
               <h3>늘보의 AI 개발 노트</h3>
               <p>
                 AI와 함께 개발할 때 꼭 검토해야 할 부분과 기초 지식을 쉽게 풀어쓴 티스토리 블로그입니다.
@@ -288,14 +293,11 @@
 
           <!-- FollowMe -->
           <article class="hub-card project-hub reveal" id="followme">
+            <div class="hub-bar"><span>project — <b>FollowMe</b></span><span>2021</span></div>
             <div class="hub-media">
               <img src="img/project1.png" alt="FollowMe 대전 여행지 지도 화면" loading="lazy" width="1920" height="1040">
             </div>
             <div class="hub-main">
-              <div class="hub-badges">
-                <span class="badge badge-green">PROJECT · 2021</span>
-                <span class="badge">Web</span>
-              </div>
               <h3>대전 여행지 지도 · FollowMe</h3>
               <p>
                 2021년에 만든 대전 5개 구 여행지 121곳 지도 프로젝트입니다.
@@ -314,7 +316,7 @@
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
                 현재 지도 API 개편 예정이라 접속 시 지도가 표시되지 않을 수 있습니다.
               </p>
-              <a class="btn btn-outline" href="https://kyh0126.github.io/FollowMe/" target="_blank" rel="noopener">
+              <a class="btn btn-secondary" href="https://kyh0126.github.io/FollowMe/" target="_blank" rel="noopener">
                 FollowMe 바로가기
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
               </a>
@@ -328,17 +330,15 @@
     <section class="section section-alt" id="tools">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">04 — WEB TOOLS</p>
           <h2>무료 웹 도구</h2>
           <p class="section-desc">계산기·체크리스트·이미지 도구처럼 바로 쓸 수 있는 작은 무료 도구를 이곳에 하나씩 추가합니다.</p>
         </div>
 
         <div class="tools-grid">
           <a class="tool-card tool-live reveal" href="./tools/text-checker/">
-            <div class="tool-icon" aria-hidden="true">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 11h10M4 16h7"/><path d="M15.5 17.5l5-5 2 2-5 5-2.5.5z"/></svg>
-            </div>
-            <span class="badge badge-blue">무료 도구</span>
+            <span class="tool-top"><span class="tool-path">tools/text-checker</span>
+              <svg class="ico tool-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
             <h3>블로그·쇼츠 대본 글자 수 &amp; 읽기시간 체크기</h3>
             <p>붙여 넣기만 하면 글자 수·읽기 시간·쇼츠 말하기 시간을 실시간으로 계산해 주는 무료 도구예요.</p>
             <span class="tool-more">도구 열기
@@ -347,10 +347,9 @@
           </a>
 
           <a class="tool-card tool-live reveal" href="./tools/tax-refund/">
-            <div class="tool-icon" aria-hidden="true">
-              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4M15 15h2"/></svg>
-            </div>
-            <span class="badge badge-green">무료 도구</span>
+            <span class="tool-top"><span class="tool-path">tools/tax-refund</span>
+              <svg class="ico tool-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
             <h3>연말정산 월세·연금저축·IRP·고향사랑기부 환급 계산기</h3>
             <p>총급여 구간과 월세·연금저축·IRP·고향사랑기부금을 넣으면 예상 세액공제와 12월 31일 전 추가 환급 가능액을 바로 계산해요.</p>
             <span class="tool-more">도구 열기
@@ -359,10 +358,9 @@
           </a>
 
           <a class="tool-card tool-live reveal" href="./tools/image-optimizer/">
-            <div class="tool-icon" aria-hidden="true">
-              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L6 20"/></svg>
-            </div>
-            <span class="badge badge-violet">무료 도구</span>
+            <span class="tool-top"><span class="tool-path">tools/image-optimizer</span>
+              <svg class="ico tool-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
             <h3>이미지 용량 압축 · WebP 변환기</h3>
             <p>사진을 올리면 브라우저 안에서만 WebP·JPEG로 압축하고 블로그·인스타용 크기로 리사이즈해요. 서버 전송 없이 한 번에 받을 수 있어요.</p>
             <span class="tool-more">도구 열기
@@ -371,10 +369,7 @@
           </a>
 
           <div class="tool-card tool-placeholder reveal">
-            <div class="tool-icon" aria-hidden="true">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-            </div>
-            <span class="badge badge-amber">준비 중</span>
+            <span class="tool-top"><span class="tool-path">tools/next</span><span>준비 중</span></span>
             <h3>다음 무료 웹도구도 준비 중이에요</h3>
             <p>새 도구가 완성되면 이 자리에 카드로 바로 추가됩니다.</p>
           </div>
@@ -388,8 +383,7 @@
   <section class="contact" id="contact">
     <div class="container contact-inner">
       <div class="contact-head reveal">
-        <p class="eyebrow eyebrow-light">05 — CONTACT</p>
-        <h2>연락하고 싶다면</h2>
+        <h2>연락처</h2>
         <p class="contact-desc">이메일이나 인스타그램, GitHub로 편하게 연락해 주세요.</p>
       </div>
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>이미지 용량 압축 · WebP 변환기 (티스토리·블로그 리사이즈) | 늘보의 무료 웹도구</title>
   <meta name="description" content="사진을 올리면 브라우저 안에서만 처리해 WebP·JPEG·PNG로 압축하고 블로그·인스타·썸네일용 가로 크기로 리사이즈하는 무료 도구입니다. 이미지는 서버로 전송되지 않고 EXIF 위치·기기 정보도 자동으로 제거됩니다.">
-  <meta name="theme-color" content="#0b1016">
+  <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="이미지 용량 압축 · WebP 변환기 (티스토리·블로그 리사이즈)">
@@ -17,31 +17,31 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b1016;
-      --bg-soft: #0e151d;
-      --card: #111923;
-      --card-2: #0d141c;
-      --line: #223041;
-      --line-soft: #1b2735;
-      --line-strong: #33475e;
-      --text: #e6edf5;
-      --text-2: #c9d5e3;
-      --muted: #9dacbf;
-      --muted-2: #8a9bb0;
-      --accent: #79adff;
-      --accent-strong: #a3c7ff;
-      --accent-weak: rgba(121, 173, 255, .12);
-      --accent-line: rgba(121, 173, 255, .38);
-      --good: #6bd6a1;
-      --good-weak: rgba(107, 214, 161, .12);
-      --good-line: rgba(107, 214, 161, .34);
-      --warn: #e9ba6a;
-      --warn-weak: rgba(233, 186, 106, .11);
-      --warn-line: rgba(233, 186, 106, .34);
-      --danger: #ff8f8f;
-      --danger-weak: rgba(255, 143, 143, .1);
-      --danger-line: rgba(255, 143, 143, .4);
-      --radius: 14px;
+      --bg: #0d1117;
+      --bg-soft: #161b22;
+      --card: #161b22;
+      --card-2: #0d1117;
+      --line: #30363d;
+      --line-soft: #21262d;
+      --line-strong: #484f58;
+      --text: #e6edf3;
+      --text-2: #c9d1d9;
+      --muted: #8b949e;
+      --muted-2: #6e7681;
+      --accent: #e6edf3;
+      --accent-strong: #f0f6fc;
+      --accent-weak: #21262d;
+      --accent-line: #30363d;
+      --good: #e6edf3;
+      --good-weak: #161b22;
+      --good-line: #30363d;
+      --warn: #e6edf3;
+      --warn-weak: #161b22;
+      --warn-line: #30363d;
+      --danger: #f0f6fc;
+      --danger-weak: #21262d;
+      --danger-line: #8b949e;
+      --radius: 8px;
       --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
     }
@@ -111,7 +111,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 16, 22, .92);
+      background: rgba(13, 17, 23, .92);
       -webkit-backdrop-filter: saturate(140%) blur(10px);
       backdrop-filter: saturate(140%) blur(10px);
       border-bottom: 1px solid var(--line-soft);
@@ -450,7 +450,7 @@
     .dropzone:hover,
     .dropzone:focus-visible {
       border-color: var(--accent-line);
-      background: #0f1722;
+      background: #0d1117;
     }
 
     .dropzone.is-drag {
@@ -493,7 +493,7 @@
       padding: 8px 15px;
       border-radius: 8px;
       background: var(--accent);
-      color: #0a1119;
+      color: #0d1117;
       font-size: .82rem;
       font-weight: 800;
       white-space: nowrap;
@@ -659,7 +659,7 @@
 
     .amount-box:focus-within {
       border-color: var(--accent);
-      background: #0f1722;
+      background: #0d1117;
     }
 
     .amount-box input {
@@ -797,7 +797,7 @@
     /* ===== Result summary card ===== */
     .result-card {
       padding: 22px;
-      background: #141f2d;
+      background: #161b22;
       border-color: var(--line-strong);
       color: var(--text);
     }
@@ -837,7 +837,7 @@
       font-weight: 800;
       letter-spacing: -.02em;
       font-variant-numeric: tabular-nums;
-      color: #f2f7fd;
+      color: #f0f6fc;
       overflow-wrap: anywhere;
     }
 
@@ -919,7 +919,7 @@
       border-radius: 10px;
       border: 1px solid var(--accent);
       background: var(--accent);
-      color: #0a1119;
+      color: #0d1117;
       font-size: .92rem;
       font-weight: 800;
       cursor: pointer;
@@ -994,7 +994,7 @@
       border-radius: 8px;
       border: 1px solid var(--line);
       overflow: hidden;
-      background: repeating-conic-gradient(#182331 0% 25%, #101923 0% 50%) 50% / 14px 14px;
+      background: #21262d;
     }
 
     .thumb-img.is-wait { background: var(--card-2); }
@@ -1295,13 +1295,13 @@
     .btn-cta.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #0a1119;
+      color: #0d1117;
     }
 
     .btn-cta.primary:hover {
       background: var(--accent-strong);
       border-color: var(--accent-strong);
-      color: #0a1119;
+      color: #0d1117;
     }
 
     .btn-cta .ico { width: 14px; height: 14px; }
@@ -1427,6 +1427,132 @@
         animation: none !important;
       }
     }
+
+    /* ===== 모노크롬 다크 테마: 클릭형 버튼 · 표면 정리 ===== */
+    .eyebrow,
+    .scope-kicker,
+    .privacy-kicker {
+      text-transform: none;
+      color: var(--muted);
+      letter-spacing: .04em;
+    }
+
+    .btn-mini,
+    .btn-cta,
+    .btn-dl,
+    .btn-remove {
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      background: #21262d;
+      color: #f0f6fc;
+      font-weight: 600;
+    }
+
+    .btn-mini:hover,
+    .btn-cta:hover,
+    .btn-dl:hover,
+    .btn-remove:hover {
+      border-color: #8b949e;
+      background: #30363d;
+      color: #f0f6fc;
+    }
+
+    .btn-mini.primary,
+    .btn-cta.primary,
+    .btn-dl-main,
+    .dropzone-cta {
+      border: 1px solid #f0f6fc;
+      border-radius: 6px;
+      background: #f0f6fc;
+      color: #0d1117;
+      font-weight: 600;
+    }
+
+    .btn-mini.primary:hover,
+    .btn-cta.primary:hover,
+    .btn-dl-main:hover {
+      border-color: #ffffff;
+      background: #ffffff;
+      color: #0d1117;
+    }
+
+    .btn-mini:disabled,
+    .btn-dl:disabled,
+    .btn-dl-main:disabled {
+      border-color: #30363d;
+      background: #161b22;
+      color: #6e7681;
+      opacity: 1;
+    }
+
+    .topnav .nav-portfolio,
+    .topnav .nav-blog {
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      background: #21262d;
+      color: #f0f6fc;
+      font-weight: 600;
+    }
+
+    .topnav .nav-portfolio:hover,
+    .topnav .nav-blog:hover {
+      border-color: #8b949e;
+      background: #30363d;
+      color: #f0f6fc;
+    }
+
+    .foot-links { gap: 8px; }
+
+    .foot-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      background: #21262d;
+      font-size: .76rem;
+      font-weight: 600;
+      color: #f0f6fc;
+    }
+
+    .foot-links a:hover {
+      border-color: #8b949e;
+      background: #30363d;
+      color: #f0f6fc;
+      text-decoration: none;
+    }
+
+    .tier-box,
+    .toggle-check,
+    .unit-switch,
+    .unit-switch span,
+    .amount-box,
+    .tier-list,
+    .b-status,
+    .result-tile,
+    .dropzone,
+    .mobile-total {
+      border-radius: 6px;
+    }
+
+    .card,
+    .cta-strip,
+    .scope-box,
+    .privacy-box {
+      border-radius: 8px;
+    }
+
+    .result-card {
+      background: #161b22;
+      border-color: #8b949e;
+    }
+
+    .brand-mark {
+      border-radius: 6px;
+      background: #21262d;
+      border: 1px solid #30363d;
+      color: #f0f6fc;
+    }
   </style>
 </head>
 <body>
@@ -1453,7 +1579,7 @@
   <main>
     <section class="hero">
       <div class="container">
-        <p class="eyebrow">Free Web Tool · 03</p>
+        <p class="eyebrow">tools/image-optimizer</p>
         <h1>이미지 용량 압축 · WebP 변환기</h1>
         <p class="hero-lead">사진 여러 장을 한 번에 올리면 브라우저 안에서 WebP·JPEG·PNG로 다시 저장하고, 블로그·인스타에 맞는 가로 크기로 줄여 줍니다. 변환 전후 용량과 해상도를 나란히 비교하고 한 번에 내려받으세요.</p>
         <p class="hero-meta">서버 전송 없음 · 100% 브라우저 처리 · EXIF 자동 제거 · 무료 · 회원가입 없음</p>
