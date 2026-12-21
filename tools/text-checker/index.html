@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>블로그·쇼츠 대본 글자 수 &amp; 읽기시간 체크기 | 늘보의 무료 웹도구</title>
+  <meta name="description" content="블로그 글과 쇼츠·릴스 대본을 붙여 넣으면 글자 수, 읽기 시간, 말하기 시간을 실시간으로 계산해 주는 무료 웹도구입니다. 입력한 내용은 서버로 보내지 않고 브라우저에만 자동 저장됩니다.">
+  <meta name="theme-color" content="#0e1c2e">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="블로그·쇼츠 대본 글자 수 &amp; 읽기시간 체크기">
+  <meta property="og:description" content="글자 수·읽기 시간·쇼츠 말하기 시간을 실시간으로 확인하는 무료 웹도구">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/text-checker/">
+  <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root {
+      --ink: #0e1c2e;
+      --ink-2: #1c3350;
+      --text: #1b2a3d;
+      --muted: #5d6d82;
+      --muted-2: #8290a3;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --line: #e2e8f1;
+      --line-strong: #cbd7e6;
+      --accent: #2f7df6;
+      --accent-dark: #1f6be8;
+      --accent-weak: #e8f0fe;
+      --accent-line: #cddffb;
+      --green: #12a150;
+      --green-dark: #0c7a3b;
+      --green-weak: #e7f7ee;
+      --amber: #b07700;
+      --amber-weak: #fff4d6;
+      --amber-line: #f1d58a;
+      --coral: #e5484d;
+      --coral-dark: #c62828;
+      --coral-weak: #fdecec;
+      --radius: 22px;
+      --shadow: 0 1px 2px rgba(15, 28, 46, .04), 0 18px 44px -30px rgba(15, 28, 46, .22);
+      --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background:
+        radial-gradient(900px 480px at 88% -8%, rgba(47, 125, 246, .13), transparent 62%),
+        radial-gradient(700px 420px at 0% 0%, rgba(47, 125, 246, .07), transparent 60%),
+        var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a { color: inherit; }
+    button, input, textarea { font: inherit; color: inherit; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: min(1120px, 100% - 40px);
+      margin: 0 auto;
+    }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    /* ===== Top bar ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246, 248, 251, .86);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 241, .9);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 62px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      color: var(--ink);
+      font-size: .95rem;
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2f7df6, #0e1c2e);
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .topnav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: .86rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .topnav .nav-portfolio {
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .topnav .nav-portfolio:hover {
+      border-color: var(--accent-line);
+      color: var(--accent-dark);
+    }
+
+    .topnav .nav-blog {
+      color: #fff;
+      background: var(--ink);
+    }
+
+    .topnav .nav-blog:hover {
+      background: var(--accent-dark);
+    }
+
+    .topnav .ico { width: 14px; height: 14px; }
+
+    /* ===== Hero ===== */
+    .hero { padding: 34px 0 22px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .74rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      color: var(--accent-dark);
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hero h1 {
+      margin-top: 10px;
+      font-size: clamp(1.55rem, 3.6vw, 2.3rem);
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.02em;
+      max-width: 840px;
+    }
+
+    .h1-emoji { margin-right: 2px; }
+    .h1-amp { color: var(--accent); }
+
+    .hero-lead {
+      margin-top: 12px;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: .98rem;
+      line-height: 1.75;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      list-style: none;
+    }
+
+    .hero-chips li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    .hero-chips .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      flex: none;
+    }
+
+    /* ===== Cards & workspace ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.01em;
+    }
+
+    .title-ico {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+    }
+
+    /* ===== Editor ===== */
+    .editor-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px;
+      height: 100%;
+    }
+
+    .autosave {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f2f6fb;
+      font-size: .76rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .autosave-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex: none;
+    }
+
+    .autosave.saving .autosave-dot {
+      background: var(--accent);
+      animation: pulse .8s ease infinite;
+    }
+
+    @keyframes pulse {
+      50% { opacity: .3; }
+    }
+
+    textarea#editor {
+      display: block;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 430px;
+      resize: vertical;
+      padding: 18px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      background: #fbfcfe;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--text);
+      outline: none;
+      overflow-wrap: anywhere;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    textarea#editor::placeholder { color: #94a3b6; }
+
+    textarea#editor:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(47, 125, 246, .14);
+    }
+
+    .editor-note {
+      font-size: .74rem;
+      color: var(--muted-2);
+      line-height: 1.55;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar .spacer { flex: 1 1 auto; }
+
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--ink-2);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease, border-color .15s ease, transform .12s ease, box-shadow .15s ease;
+    }
+
+    .btn-tool:hover {
+      border-color: var(--accent-line);
+      color: var(--accent-dark);
+      background: #f7faff;
+      transform: translateY(-1px);
+    }
+
+    .btn-tool:active { transform: translateY(0); }
+
+    .btn-tool.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 18px -10px rgba(47, 125, 246, .7);
+    }
+
+    .btn-tool.primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+
+    .btn-tool.danger {
+      color: var(--coral-dark);
+      border-color: #f3c7c9;
+    }
+
+    .btn-tool.danger:hover {
+      background: var(--coral-weak);
+      border-color: var(--coral);
+      color: var(--coral-dark);
+    }
+
+    .btn-tool .ico { width: 15px; height: 15px; }
+
+    .btn-tool:focus-visible,
+    .speed-pill input:focus-visible + span,
+    a:focus-visible,
+    .toast-undo:focus-visible {
+      outline: 3px solid rgba(47, 125, 246, .4);
+      outline-offset: 2px;
+    }
+
+    /* ===== Side column ===== */
+    .side {
+      display: grid;
+      gap: 22px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    .stats-card,
+    .blog-card { padding: 22px; }
+
+    .badge-soft {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-weak);
+      border: 1px solid var(--accent-line);
+      white-space: nowrap;
+    }
+
+    .stat-featured {
+      margin-top: 14px;
+      padding: 14px 18px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #edf4ff, #f8fbff);
+      border: 1px solid var(--accent-line);
+    }
+
+    .stat-featured-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-label {
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-hint {
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--muted-2);
+      white-space: nowrap;
+    }
+
+    .stat-big {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 2px;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .stat-big strong {
+      font-size: clamp(2.1rem, 4vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-big > span {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--muted);
+      flex: none;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-tile {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f7f9fc;
+      border: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .stat-value {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      margin-top: 2px;
+      min-width: 0;
+    }
+
+    .stat-value strong {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.01em;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-value .unit {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--muted);
+      flex: none;
+    }
+
+    .card-note {
+      margin-top: 12px;
+      font-size: .74rem;
+      color: var(--muted-2);
+      line-height: 1.6;
+    }
+
+    /* ===== Blog reading time ===== */
+    .read-time-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .read-time {
+      font-size: clamp(1.9rem, 3.4vw, 2.4rem);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.02em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .read-basis {
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--muted-2);
+    }
+
+    .gauge-block { margin-top: 14px; }
+
+    .gauge-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-zone {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--green-dark);
+    }
+
+    .legend-zone::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: rgba(18, 161, 80, .22);
+      border: 1px solid rgba(18, 161, 80, .6);
+      flex: none;
+    }
+
+    .gauge-track {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: #eaf0f8;
+      overflow: hidden;
+    }
+
+    .gauge-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 58.3333%;
+      width: 16.6667%;
+      background: rgba(18, 161, 80, .16);
+      border-left: 2px solid rgba(18, 161, 80, .62);
+      border-right: 2px solid rgba(18, 161, 80, .62);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .gauge-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6aa8ff, var(--accent));
+      transition: width .18s ease, background .2s ease;
+      z-index: 1;
+    }
+
+    .gauge-fill.is-in { background: linear-gradient(90deg, #52d18a, var(--green)); }
+    .gauge-fill.is-over { background: linear-gradient(90deg, #ffc56b, #f0a020); }
+
+    .gauge-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: .68rem;
+      color: var(--muted-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gauge-status {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: #f4f7fb;
+      font-size: .84rem;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .gauge-status.is-in { background: var(--green-weak); color: var(--green-dark); }
+    .gauge-status.is-over { background: var(--amber-weak); color: #8a5c00; }
+
+    /* ===== Shorts timer ===== */
+    .shorts-card {
+      margin-top: 22px;
+      padding: 24px;
+    }
+
+    .shorts-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px 20px;
+      flex-wrap: wrap;
+    }
+
+    .shorts-head .card-title { font-size: 1.1rem; }
+
+    .shorts-desc {
+      margin-top: 5px;
+      font-size: .84rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .speed-fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .speed-options {
+      display: flex;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 14px;
+      background: #edf2f9;
+      border: 1px solid var(--line);
+    }
+
+    .speed-pill {
+      position: relative;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .speed-pill input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .speed-pill span {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 76px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      line-height: 1.2;
+      text-align: center;
+      transition: background .15s ease, box-shadow .15s ease;
+    }
+
+    .speed-pill strong {
+      font-size: .84rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .speed-pill small {
+      margin-top: 1px;
+      font-size: .67rem;
+      font-weight: 600;
+      color: var(--muted-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speed-pill input:checked + span {
+      background: #fff;
+      box-shadow: 0 2px 8px -2px rgba(15, 28, 46, .18), 0 1px 2px rgba(15, 28, 46, .06);
+    }
+
+    .speed-pill input:checked + span strong { color: var(--accent-dark); }
+    .speed-pill input:checked + span small { color: var(--accent); }
+
+    .shorts-body {
+      display: grid;
+      grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+      margin-top: 18px;
+    }
+
+    .speak-now {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(150deg, #0e1c2e, #1c3a63);
+      color: #fff;
+      min-width: 0;
+    }
+
+    .speak-label {
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      color: #a9c2e6;
+    }
+
+    .speak-time {
+      margin-top: 4px;
+      font-size: clamp(2.2rem, 4.2vw, 2.9rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .speak-time.is-compact {
+      font-size: clamp(1.55rem, 3vw, 2.05rem);
+    }
+
+    .speak-sub {
+      margin-top: 8px;
+      font-size: .76rem;
+      font-weight: 600;
+      line-height: 1.65;
+      color: #c4d6f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speak-sub b { color: #fff; font-weight: 800; }
+
+    .targets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .target {
+      display: flex;
+      flex-direction: column;
+      padding: 14px 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fbfcfe;
+      min-width: 0;
+      transition: border-color .18s ease, background .18s ease;
+    }
+
+    .target-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .target-sec {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .target-budget {
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--muted-2);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .target-status {
+      margin-top: 6px;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--accent-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .target-track {
+      height: 9px;
+      margin-top: 9px;
+      border-radius: 999px;
+      background: #e6edf6;
+      overflow: hidden;
+    }
+
+    .target-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6aa8ff, var(--accent));
+      transition: width .18s ease, background .2s ease;
+    }
+
+    .target-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--muted-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .target.is-near {
+      border-color: var(--amber-line);
+      background: #fffbf0;
+    }
+    .target.is-near .target-status { color: #8a5c00; }
+    .target.is-near .target-fill { background: linear-gradient(90deg, #ffc56b, #f0a020); }
+
+    .target.is-over {
+      border-color: #f3c7c9;
+      background: #fff8f8;
+    }
+    .target.is-over .target-status { color: var(--coral-dark); }
+    .target.is-over .target-fill { background: linear-gradient(90deg, #ff8f8f, var(--coral)); }
+
+    .target.is-exact {
+      border-color: #b4e2c6;
+      background: var(--green-weak);
+    }
+    .target.is-exact .target-status { color: var(--green-dark); }
+    .target.is-exact .target-fill { background: linear-gradient(90deg, #52d18a, var(--green)); }
+
+    /* ===== Footer ===== */
+    .site-foot { padding: 28px 0 44px; }
+
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .foot-links a {
+      font-weight: 700;
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+
+    .foot-links a:hover {
+      color: var(--accent-dark);
+      text-decoration: underline;
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: calc(100vw - 28px);
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(14, 28, 46, .95);
+      color: #fff;
+      font-size: .86rem;
+      font-weight: 700;
+      box-shadow: 0 18px 40px -16px rgba(14, 28, 46, .55);
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .toast-msg { min-width: 0; }
+
+    .toast-undo {
+      flex: none;
+      padding: 2px;
+      border: 0;
+      background: none;
+      color: #9ec3ff;
+      font-size: .86rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+    }
+
+    .toast-undo:hover { color: #fff; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .editor-card { height: auto; }
+      textarea#editor { min-height: 300px; }
+    }
+
+    @media (max-width: 760px) {
+      .shorts-body { grid-template-columns: 1fr; }
+      .speed-fieldset { width: 100%; }
+      .shorts-head { align-items: stretch; }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(1120px, 100% - 32px); }
+      .hero { padding: 24px 0 18px; }
+      .hero-lead { font-size: .92rem; }
+      .editor-card,
+      .stats-card,
+      .blog-card,
+      .shorts-card { padding: 18px; border-radius: 20px; }
+      textarea#editor { min-height: 260px; padding: 15px; }
+      .speed-pill span { min-width: 0; padding: 7px 8px; }
+      .targets { grid-template-columns: 1fr; gap: 10px; }
+      .shorts-body { gap: 12px; }
+      .workspace, .side { gap: 16px; }
+      .shorts-card { margin-top: 16px; }
+      .site-foot { padding: 22px 0 36px; }
+    }
+
+    @media (max-width: 560px) {
+      .toolbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .toolbar .spacer { display: none; }
+      .btn-tool { width: 100%; padding: 11px 10px; }
+    }
+
+    @media (max-width: 480px) {
+      .brand-name { display: none; }
+      .topnav { gap: 6px; }
+      .topnav a { padding: 7px 10px; font-size: .8rem; }
+      .topbar-inner { min-height: 56px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../" aria-label="포트폴리오 홈으로">
+        <span class="brand-mark" aria-hidden="true">YH</span>
+        <span class="brand-name">무료 웹도구</span>
+      </a>
+      <nav class="topnav" aria-label="바로가기">
+        <a class="nav-portfolio" href="../../">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          포트폴리오
+        </a>
+        <a class="nav-blog" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">
+          늘보의 AI 개발 노트
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Free Web Tool · 01</p>
+        <h1><span class="h1-emoji" aria-hidden="true">✍️</span> 블로그·쇼츠 대본 글자 수 <span class="h1-amp">&amp;</span> 읽기시간 체크기</h1>
+        <p class="hero-lead">붙여 넣기만 하면 글자 수, 블로그 읽기 시간, 쇼츠·릴스 말하기 시간을 실시간으로 계산해요. 입력한 글은 서버로 보내지 않고 이 브라우저에만 자동 저장돼요.</p>
+        <ul class="hero-chips" aria-label="도구 특징">
+          <li><span class="dot" aria-hidden="true"></span>실시간 자동 계산</li>
+          <li><span class="dot" aria-hidden="true"></span>브라우저에만 자동 저장</li>
+          <li><span class="dot" aria-hidden="true"></span>무료 · 회원가입 없음</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="container workspace" aria-label="글자 수 도구">
+      <article class="card editor-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="ico title-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            대본 입력
+          </h2>
+          <span class="autosave" id="autosave"><span class="autosave-dot" aria-hidden="true"></span><span id="autosaveText">자동 저장됨</span></span>
+        </div>
+        <label class="sr-only" for="editor">블로그 글 또는 쇼츠·릴스 대본</label>
+        <textarea id="editor" spellcheck="false" placeholder="여기에 블로그 글이나 쇼츠·릴스 대본을 붙여 넣어 보세요.&#10;입력하는 즉시 글자 수와 읽기·말하기 시간이 계산돼요." aria-describedby="editorNote"></textarea>
+        <p class="editor-note" id="editorNote">입력 내용은 이 브라우저에만 자동 저장돼요. 다른 사람에게 전송되지 않습니다.</p>
+        <div class="toolbar">
+          <button class="btn-tool" id="btnSample" type="button">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            샘플 넣기
+          </button>
+          <button class="btn-tool" id="btnClean" type="button" title="연속된 빈 줄을 한 줄로 줄이고 앞뒤 빈 줄을 지워요">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
+            빈 줄 정리
+          </button>
+          <span class="spacer"></span>
+          <button class="btn-tool danger" id="btnClear" type="button">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+            지우기
+          </button>
+          <button class="btn-tool primary" id="btnCopy" type="button">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            복사
+          </button>
+        </div>
+      </article>
+
+      <div class="side">
+        <section class="card stats-card" aria-labelledby="statsTitle">
+          <div class="card-head">
+            <h2 class="card-title" id="statsTitle">
+              <svg class="ico title-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15v-4M12 15V7M16 15v-6"/></svg>
+              실시간 글자 수
+            </h2>
+            <span class="badge-soft">실시간</span>
+          </div>
+          <div class="stat-featured">
+            <div class="stat-featured-head">
+              <span class="stat-label">공백 포함 글자 수</span>
+              <span class="stat-hint">줄바꿈 포함</span>
+            </div>
+            <div class="stat-big"><strong id="statWithSpace">0</strong><span>자</span></div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-tile">
+              <span class="stat-label">공백 제외</span>
+              <div class="stat-value"><strong id="statNoSpace">0</strong><span class="unit">자</span></div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">줄 수</span>
+              <div class="stat-value"><strong id="statLines">0</strong><span class="unit">줄</span></div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">단어 수</span>
+              <div class="stat-value"><strong id="statWords">0</strong><span class="unit">개</span></div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">UTF-8 바이트</span>
+              <div class="stat-value"><strong id="statBytes">0</strong><span class="unit">B</span></div>
+            </div>
+          </div>
+          <p class="card-note">띄어쓰기와 줄바꿈도 글자 하나로 셉니다. 이모지는 한 글자로 계산해요.</p>
+        </section>
+
+        <section class="card blog-card" aria-labelledby="blogTitle">
+          <div class="card-head">
+            <h2 class="card-title" id="blogTitle">
+              <svg class="ico title-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              블로그 읽기 시간
+            </h2>
+            <span class="badge-soft">약 500자/분</span>
+          </div>
+          <div class="read-time-row">
+            <span class="read-time" id="readTime">0초</span>
+            <span class="read-basis">공백 제외 글자 수 기준</span>
+          </div>
+          <div class="gauge-block">
+            <div class="gauge-legend">
+              <span class="legend-zone">권장 구간 3,500–4,500자</span>
+              <span id="blogNow">현재 0자</span>
+            </div>
+            <div class="gauge-track" id="blogTrack" role="progressbar" aria-label="권장 구간 대비 글자 수" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="gauge-zone"></div>
+              <div class="gauge-fill" id="blogFill"></div>
+            </div>
+            <div class="gauge-ticks" aria-hidden="true">
+              <span>0</span><span>1,500</span><span>3,000</span><span>4,500</span><span>6,000</span>
+            </div>
+            <p class="gauge-status" id="blogStatus">글을 입력하면 3,500–4,500자 권장 구간과 비교해 드려요.</p>
+          </div>
+          <p class="card-note">권장 구간과 눈금은 공백 포함 글자 수 기준이에요. 읽기 좋은 블로그 분량의 대표적인 구간입니다.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="container">
+      <article class="card shorts-card" aria-labelledby="shortsTitle">
+        <div class="shorts-head">
+          <div>
+            <h2 class="card-title" id="shortsTitle">
+              <svg class="ico title-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>
+              쇼츠 · 릴스 대본 말하기 타이머
+            </h2>
+            <p class="shorts-desc">15초 · 30초 · 60초 영상에 맞는 대본 분량을 확인해 보세요. 말하기 속도에 따라 목표 글자 수가 달라져요.</p>
+          </div>
+          <fieldset class="speed-fieldset">
+            <legend class="sr-only">말하기 속도</legend>
+            <div class="speed-options">
+              <label class="speed-pill">
+                <input type="radio" name="speed" value="slow">
+                <span><strong>느림</strong><small>250자/분</small></span>
+              </label>
+              <label class="speed-pill">
+                <input type="radio" name="speed" value="normal" checked>
+                <span><strong>보통</strong><small>300자/분</small></span>
+              </label>
+              <label class="speed-pill">
+                <input type="radio" name="speed" value="fast">
+                <span><strong>빠름</strong><small>350자/분</small></span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="shorts-body">
+          <div class="speak-now">
+            <span class="speak-label">예상 말하기 시간</span>
+            <div class="speak-time" id="speakTime">0초</div>
+            <div class="speak-sub"><span id="speakClock">0:00</span> · 공백 제외 <b id="speakChars">0</b>자<br><b id="speakRate">보통 300자/분</b> 기준</div>
+          </div>
+          <div class="targets">
+            <div class="target" data-sec="15">
+              <div class="target-head"><span class="target-sec">15초</span><span class="target-budget">75자 기준</span></div>
+              <p class="target-status">75자 남음</p>
+              <div class="target-track" role="progressbar" aria-label="15초 목표 대비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="target-fill"></div></div>
+              <div class="target-foot"><span class="target-now">현재 0자 / 75자</span><span class="target-pct">0%</span></div>
+            </div>
+            <div class="target" data-sec="30">
+              <div class="target-head"><span class="target-sec">30초</span><span class="target-budget">150자 기준</span></div>
+              <p class="target-status">150자 남음</p>
+              <div class="target-track" role="progressbar" aria-label="30초 목표 대비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="target-fill"></div></div>
+              <div class="target-foot"><span class="target-now">현재 0자 / 150자</span><span class="target-pct">0%</span></div>
+            </div>
+            <div class="target" data-sec="60">
+              <div class="target-head"><span class="target-sec">60초</span><span class="target-budget">300자 기준</span></div>
+              <p class="target-status">300자 남음</p>
+              <div class="target-track" role="progressbar" aria-label="60초 목표 대비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="target-fill"></div></div>
+              <div class="target-foot"><span class="target-now">현재 0자 / 300자</span><span class="target-pct">0%</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="card-note">말하기 시간은 공백 제외 글자 수를 기준으로 계산한 예상값이에요. 목표 글자 수는 말하기 속도 × 초 ÷ 60을 반올림해요.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="container foot-inner">
+      <p>© 2026 김영환 (Kim YeongHwan) · 늘보의 무료 웹도구</p>
+      <div class="foot-links">
+        <a href="../../">포트폴리오 홈</a>
+        <a href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">늘보의 AI 개발 노트 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg"></span>
+    <button class="toast-undo" id="toastUndo" type="button" hidden>되돌리기</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'sloth-text-checker-v1';
+      var BLOG_MIN = 3500;
+      var BLOG_MAX = 4500;
+      var BLOG_SCALE = 6000;
+      var BLOG_READ_CPM = 500;
+      var SPEEDS = {
+        slow: { label: '느림', rate: 250 },
+        normal: { label: '보통', rate: 300 },
+        fast: { label: '빠름', rate: 350 }
+      };
+      var TARGET_SECS = [15, 30, 60];
+      var SAMPLE_TEXT = '퇴근 후 30분, AI로 쇼츠 대본을 쓰는 가장 쉬운 방법\n\n' +
+        '많은 분들이 쇼츠를 시작할 때 가장 어려워하는 게 첫 문장이에요. 시청자는 3초 안에 계속 볼지 말지를 결정한대요. 그래서 첫 문장은 질문으로 시작하는 게 좋아요.\n\n' +
+        '"혹시 영상 편집에 매번 2시간씩 쓰고 계신가요?"\n\n' +
+        '이렇게 궁금증을 남기면 시청자가 다음 말을 듣기 위해 멈춰요. 그다음에는 해결책을 짧고 분명하게 말해 주세요. 오늘은 이 방법을 3단계로 정리해 볼게요.\n\n' +
+        '1. 핵심 메시지를 한 문장으로 적는다.\n' +
+        '2. 그 문장을 15초 분량의 말로 바꾼다.\n' +
+        '3. 남는 문장은 과감히 지운다.\n\n' +
+        '말이 길어질수록 시청자는 이탈해요. 대본을 다 쓴 뒤에는 글자 수 체크기로 말하는 시간을 꼭 확인해 보세요. 15초 쇼츠라면 보통 75자 안팎이 가장 알맞아요.';
+
+      function $(id) { return document.getElementById(id); }
+
+      var editor = $('editor');
+      var statWithSpace = $('statWithSpace');
+      var statNoSpace = $('statNoSpace');
+      var statLines = $('statLines');
+      var statWords = $('statWords');
+      var statBytes = $('statBytes');
+      var readTime = $('readTime');
+      var blogNow = $('blogNow');
+      var blogFill = $('blogFill');
+      var blogStatus = $('blogStatus');
+      var blogTrack = $('blogTrack');
+      var speakTime = $('speakTime');
+      var speakClock = $('speakClock');
+      var speakChars = $('speakChars');
+      var speakRate = $('speakRate');
+      var autosave = $('autosave');
+      var autosaveText = $('autosaveText');
+      var toast = $('toast');
+      var toastMsg = $('toastMsg');
+      var toastUndo = $('toastUndo');
+
+      var targets = TARGET_SECS.map(function (sec) {
+        var root = document.querySelector('.target[data-sec="' + sec + '"]');
+        return {
+          sec: sec,
+          root: root,
+          budget: root.querySelector('.target-budget'),
+          status: root.querySelector('.target-status'),
+          track: root.querySelector('.target-track'),
+          fill: root.querySelector('.target-fill'),
+          now: root.querySelector('.target-now'),
+          pct: root.querySelector('.target-pct')
+        };
+      });
+
+      var encoder = new TextEncoder();
+      var currentSpeed = 'normal';
+      var saveTimer = null;
+      var toastTimer = null;
+      var pendingUndo = null;
+
+      function fmt(n) {
+        return n.toLocaleString('ko-KR');
+      }
+
+      function calcLines(text) {
+        if (text.length === 0) return 0;
+        return text.split('\n').length;
+      }
+
+      function calcWords(text) {
+        var trimmed = text.trim();
+        return trimmed ? trimmed.split(/\s+/).length : 0;
+      }
+
+      function formatReadTime(noSpace) {
+        if (noSpace === 0) return '0초';
+        var sec = Math.round(noSpace / BLOG_READ_CPM * 60);
+        if (sec < 60) return '약 ' + fmt(sec) + '초';
+        var minutes = Math.floor(sec / 60);
+        var seconds = sec % 60;
+        return seconds === 0 ? '약 ' + fmt(minutes) + '분' : '약 ' + fmt(minutes) + '분 ' + fmt(seconds) + '초';
+      }
+
+      function update() {
+        var text = editor.value;
+        var chars = Array.from(text);
+        var withSpace = chars.length;
+        var noSpace = 0;
+        for (var i = 0; i < chars.length; i++) {
+          if (!/\s/.test(chars[i])) noSpace++;
+        }
+        var lines = calcLines(text);
+        var words = calcWords(text);
+        var bytes = text.length ? encoder.encode(text).length : 0;
+
+        statWithSpace.textContent = fmt(withSpace);
+        statNoSpace.textContent = fmt(noSpace);
+        statLines.textContent = fmt(lines);
+        statWords.textContent = fmt(words);
+        statBytes.textContent = fmt(bytes);
+
+        // 블로그 읽기 시간 & 권장 구간 (공백 포함 기준)
+        readTime.textContent = formatReadTime(noSpace);
+        var blogIn = withSpace >= BLOG_MIN && withSpace <= BLOG_MAX;
+        var blogOver = withSpace > BLOG_MAX;
+        var blogPct = Math.min(withSpace, BLOG_SCALE) / BLOG_SCALE * 100;
+        blogFill.style.width = blogPct.toFixed(2) + '%';
+        blogFill.classList.toggle('is-in', blogIn);
+        blogFill.classList.toggle('is-over', blogOver);
+        blogNow.textContent = '현재 ' + fmt(withSpace) + '자';
+        blogTrack.setAttribute('aria-valuenow', String(Math.round(blogPct)));
+        blogTrack.setAttribute('aria-valuetext', '현재 ' + fmt(withSpace) + '자, 권장 구간 3,500–4,500자');
+        blogStatus.classList.toggle('is-in', blogIn);
+        blogStatus.classList.toggle('is-over', blogOver);
+        if (withSpace === 0) {
+          blogStatus.textContent = '글을 입력하면 3,500–4,500자 권장 구간과 비교해 드려요.';
+        } else if (withSpace < BLOG_MIN) {
+          blogStatus.textContent = '권장 구간까지 ' + fmt(BLOG_MIN - withSpace) + '자 남았어요.';
+        } else if (blogIn) {
+          blogStatus.textContent = '권장 구간에 들어왔어요. 지금이 읽기 좋은 분량이에요!';
+        } else {
+          blogStatus.textContent = '권장 구간을 ' + fmt(withSpace - BLOG_MAX) + '자 넘었어요. 문단을 나누거나 덜어내 보세요.';
+        }
+
+        // 쇼츠 · 릴스 말하기 타이머 (공백 제외 기준)
+        var speed = SPEEDS[currentSpeed] || SPEEDS.normal;
+        var rate = speed.rate;
+        var sec = Math.round(noSpace / rate * 60);
+        var speakStr = noSpace === 0 ? '0초' : '약 ' + fmt(sec) + '초';
+        speakTime.textContent = speakStr;
+        speakTime.classList.toggle('is-compact', speakStr.length > 6);
+        speakClock.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        speakChars.textContent = fmt(noSpace);
+        speakRate.textContent = speed.label + ' ' + rate + '자/분';
+
+        for (var j = 0; j < targets.length; j++) {
+          var t = targets[j];
+          var allowed = Math.max(1, Math.round(rate * t.sec / 60));
+          var remaining = allowed - noSpace;
+          var pct = noSpace / allowed * 100;
+          var state = '';
+          if (noSpace > 0 && remaining === 0) state = 'exact';
+          else if (remaining < 0) state = 'over';
+          else if (pct >= 85) state = 'near';
+
+          t.root.classList.toggle('is-exact', state === 'exact');
+          t.root.classList.toggle('is-over', state === 'over');
+          t.root.classList.toggle('is-near', state === 'near');
+
+          t.budget.textContent = fmt(allowed) + '자 기준';
+          if (state === 'exact') t.status.textContent = '딱 맞아요!';
+          else if (remaining < 0) t.status.textContent = fmt(-remaining) + '자 초과';
+          else t.status.textContent = fmt(remaining) + '자 남음';
+
+          t.fill.style.width = Math.min(100, pct).toFixed(1) + '%';
+          t.now.textContent = '현재 ' + fmt(noSpace) + '자 / ' + fmt(allowed) + '자';
+          t.pct.textContent = Math.round(pct) + '%';
+          t.track.setAttribute('aria-valuenow', String(Math.min(100, Math.round(pct))));
+          t.track.setAttribute('aria-valuetext', t.status.textContent + ' (' + Math.round(pct) + '%)');
+        }
+      }
+
+      function saveNow() {
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ text: editor.value, speed: currentSpeed }));
+          autosave.classList.remove('saving');
+          autosaveText.textContent = '자동 저장됨';
+        } catch (e) {
+          autosave.classList.remove('saving');
+          autosaveText.textContent = '저장 불가';
+        }
+      }
+
+      function queueSave() {
+        autosave.classList.add('saving');
+        autosaveText.textContent = '저장 중…';
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveNow, 250);
+      }
+
+      function hideToast() {
+        toast.classList.remove('show');
+        pendingUndo = null;
+        toastUndo.hidden = true;
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+      }
+
+      function showToast(message, undoFn) {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastMsg.textContent = message;
+        pendingUndo = typeof undoFn === 'function' ? undoFn : null;
+        toastUndo.hidden = !pendingUndo;
+        toast.classList.add('show');
+        toastTimer = setTimeout(hideToast, pendingUndo ? 6000 : 2600);
+      }
+
+      toastUndo.addEventListener('click', function () {
+        var fn = pendingUndo;
+        if (!fn) return;
+        hideToast();
+        fn();
+      });
+
+      function cleanBlankLines(text) {
+        var lines = text.replace(/\r\n?/g, '\n').split('\n');
+        var out = [];
+        var pendingBlank = false;
+        for (var k = 0; k < lines.length; k++) {
+          var line = lines[k].replace(/[ \t\u00a0]+$/g, '');
+          if (line.trim() === '') {
+            if (out.length > 0) pendingBlank = true;
+          } else {
+            if (pendingBlank) {
+              out.push('');
+              pendingBlank = false;
+            }
+            out.push(line);
+          }
+        }
+        return out.join('\n');
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      $('btnSample').addEventListener('click', function () {
+        var prev = editor.value;
+        if (prev === SAMPLE_TEXT) {
+          showToast('이미 샘플 대본이 들어 있어요.');
+          return;
+        }
+        editor.value = SAMPLE_TEXT;
+        update();
+        saveNow();
+        if (prev.length > 0) {
+          showToast('샘플 대본을 넣었어요.', function () {
+            editor.value = prev;
+            update();
+            saveNow();
+            showToast('원래 내용으로 되돌렸어요.');
+          });
+        } else {
+          showToast('샘플 대본을 넣었어요.');
+        }
+      });
+
+      $('btnClean').addEventListener('click', function () {
+        var prev = editor.value;
+        if (!prev) {
+          showToast('정리할 내용이 없어요.');
+          return;
+        }
+        var cleaned = cleanBlankLines(prev);
+        if (cleaned === prev) {
+          showToast('정리할 빈 줄이 없어요.');
+          return;
+        }
+        editor.value = cleaned;
+        update();
+        saveNow();
+        showToast('빈 줄을 정리했어요.', function () {
+          editor.value = prev;
+          update();
+          saveNow();
+          showToast('원래 내용으로 되돌렸어요.');
+        });
+      });
+
+      $('btnClear').addEventListener('click', function () {
+        var prev = editor.value;
+        if (!prev) {
+          showToast('이미 비어 있어요.');
+          return;
+        }
+        editor.value = '';
+        update();
+        saveNow();
+        showToast('내용을 지웠어요.', function () {
+          editor.value = prev;
+          update();
+          saveNow();
+          showToast('내용을 되돌렸어요.');
+        });
+      });
+
+      $('btnCopy').addEventListener('click', function () {
+        var text = editor.value;
+        if (!text) {
+          showToast('복사할 내용이 없어요.');
+          return;
+        }
+        function done(ok) {
+          showToast(ok ? '클립보드에 복사했어요.' : '복사에 실패했어요. 직접 선택해서 복사해 주세요.');
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            done(true);
+          }, function () {
+            done(fallbackCopy(text));
+          });
+        } else {
+          done(fallbackCopy(text));
+        }
+      });
+
+      var speedRadios = document.querySelectorAll('input[name="speed"]');
+      for (var r = 0; r < speedRadios.length; r++) {
+        speedRadios[r].addEventListener('change', function () {
+          if (!this.checked) return;
+          currentSpeed = this.value;
+          update();
+          saveNow();
+        });
+      }
+
+      editor.addEventListener('input', function () {
+        update();
+        queueSave();
+      });
+
+      window.addEventListener('beforeunload', function () {
+        if (saveTimer) saveNow();
+      });
+
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var data = JSON.parse(raw);
+          if (data && typeof data === 'object') {
+            if (typeof data.text === 'string') editor.value = data.text;
+            if (typeof data.speed === 'string' && SPEEDS[data.speed]) {
+              currentSpeed = data.speed;
+              var savedRadio = document.querySelector('input[name="speed"][value="' + data.speed + '"]');
+              if (savedRadio) savedRadio.checked = true;
+            }
+          }
+        }
+      } catch (e) {}
+
+      update();
+    })();
+  </script>
+</body>
+</html>
