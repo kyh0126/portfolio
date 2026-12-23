@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON 포맷터 · 비교기 · 에러 진단 (무료 웹도구) | 늘보의 AI 개발 노트</title>
+  <meta name="description" content="JSON을 2칸·4칸 들여쓰기로 정리하고, 마지막 쉼표·홑따옴표·주석·따옴표 없는 키 같은 오류를 자동으로 찾아 고쳐 줍니다. 두 JSON의 차이 비교, 공백 제거(Minify), 이스케이프 변환, 키 정렬까지 브라우저 안에서만 처리하는 무료 도구입니다.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="JSON 포맷터 · 비교기 · 에러 진단 (무료 웹도구)">
+  <meta property="og:description" content="JSON 문법 오류 자동 진단·수정, 구조 비교(차이 보기), 압축·이스케이프·키 정렬까지 서버 전송 없이 브라우저에서 처리하는 무료 도구">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/json-toolkit/">
+  <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+  <style>
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('./PretendardVariable.woff2') format('woff2-variations');
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: dark;
+      --canvas: #010409;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #21262d;
+      --border: #30363d;
+      --border-soft: #21262d;
+      --border-strong: #8b949e;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --faint: #6e7681;
+      --inv-bg: #e6edf3;
+      --inv-text: #0d1117;
+      --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'Pretendard', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: 'ss06' 1, 'ss07' 1;
+    }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    a { color: inherit; }
+    svg { display: block; flex: none; }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* ---------- top bar ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(13, 17, 23, .92);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; height: 54px; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; min-width: 0; }
+    .brand-mark {
+      width: 27px; height: 27px; flex: none; border-radius: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .02em;
+    }
+    .brand-name { font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+    .topnav { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .nav-link {
+      height: 31px; padding: 0 10px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 11.5px; font-weight: 600; letter-spacing: -.01em;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; text-decoration: none;
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .nav-link:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-2); }
+    .nav-link svg { width: 12px; height: 12px; }
+
+    /* ---------- app shell ---------- */
+    .app {
+      width: 100%; max-width: 1180px; margin: 0 auto;
+      padding: 24px 24px 0;
+      flex: 1; display: flex; flex-direction: column;
+    }
+    .app-head { padding: 2px 2px 0; }
+    .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .head-title { min-width: 0; }
+    .kicker { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; color: var(--faint); margin-bottom: 6px; }
+    .app-title { font-size: 23px; font-weight: 750; letter-spacing: -.025em; line-height: 1.2; white-space: nowrap; }
+    .local-badge {
+      height: 28px; flex: none; margin-top: 3px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 0 9px;
+      border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+      color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap;
+    }
+    .local-badge svg { width: 12px; height: 12px; color: var(--faint); }
+
+    .tabs-wrap { padding: 15px 2px 0; }
+    .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 440px; }
+    .tab {
+      height: 40px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: -.015em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      white-space: nowrap; min-width: 0; padding: 0 4px;
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .tab:hover { border-color: var(--border-strong); color: var(--text); }
+    .tab.active { background: var(--inv-bg); border-color: var(--inv-bg); color: var(--inv-text); font-weight: 700; }
+    .panel { padding-top: 14px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+
+    /* ---------- shared buttons ---------- */
+    .abtn {
+      height: 38px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 12.5px; font-weight: 600; letter-spacing: -.02em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      white-space: nowrap; padding: 0 10px; min-width: 0;
+      transition: border-color .15s ease, background .15s ease, color .15s ease;
+    }
+    .abtn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .abtn svg { width: 13px; height: 13px; color: var(--muted); }
+    .abtn.primary { background: var(--inv-bg); border-color: var(--inv-bg); color: var(--inv-text); font-weight: 700; }
+    .abtn.primary svg { color: var(--inv-text); }
+    .abtn.primary:hover { background: #f0f6fc; border-color: #f0f6fc; }
+    .abtn[aria-pressed="true"]:not(.primary) { border-color: var(--border-strong); background: var(--surface-2); }
+
+    .btn {
+      height: 42px; border-radius: 8px; padding: 0 10px;
+      font-size: 12.5px; font-weight: 650; letter-spacing: -.02em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      white-space: nowrap; min-width: 0; text-decoration: none;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .btn.primary { background: var(--inv-bg); border: 1px solid var(--inv-bg); color: var(--inv-text); font-weight: 700; }
+    .btn.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn.secondary:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .btn svg { width: 13px; height: 13px; color: var(--muted); }
+
+    /* ---------- section head ---------- */
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 16px 2px 9px; }
+    .sec-head .t { font-size: 13.5px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; }
+    .sec-head .c {
+      font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+      font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    }
+
+    /* ---------- editor card ---------- */
+    .editor { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; min-width: 0; }
+    .editor-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      height: 34px; padding: 0 10px 0 12px;
+      border-bottom: 1px solid var(--border-soft); background: rgba(13, 17, 23, .38);
+    }
+    .file { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; min-width: 0; }
+    .file svg { width: 12px; height: 12px; color: var(--faint); }
+    .badge-err {
+      height: 21px; padding: 0 8px; border-radius: 5px; border: 1px solid var(--border-strong); color: var(--text);
+      font-family: var(--mono); font-size: 10px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex: none;
+    }
+    .badge-err.ok { border-color: var(--border); color: var(--muted); }
+    .badge-err svg { width: 10px; height: 10px; }
+
+    .ed-code { position: relative; display: flex; height: 300px; background: var(--surface); }
+    .ed-gutter {
+      width: 38px; flex: none; overflow: hidden; border-right: 1px solid var(--border-soft);
+      background: rgba(13, 17, 23, .28);
+      font-family: var(--mono); font-size: 10.5px; line-height: 22px; color: var(--faint);
+      text-align: right; user-select: none;
+    }
+    .ed-gutter-in { padding: 12px 8px 12px 0; will-change: transform; }
+    .ed-gutter-in div { height: 22px; font-variant-numeric: tabular-nums; }
+    .ed-gutter-in div.err { color: var(--text); font-weight: 700; }
+    .ed-ta-wrap { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+    .ed-errline {
+      position: absolute; left: 0; right: 0; height: 22px;
+      background: rgba(230, 237, 243, .075); box-shadow: inset 2px 0 0 var(--inv-bg);
+      pointer-events: none; display: none;
+    }
+    .ed-ta {
+      position: relative; display: block; width: 100%; height: 100%;
+      background: transparent; color: var(--text); border: 0; outline: 0; resize: none;
+      font-family: var(--mono); font-size: 12.5px; line-height: 22px;
+      padding: 12px 14px 12px 12px; white-space: pre; overflow: auto; tab-size: 2;
+      caret-color: var(--inv-bg);
+      scrollbar-width: thin; scrollbar-color: #30363d transparent;
+    }
+    .ed-ta:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--border); }
+    .ed-ta::-webkit-scrollbar { width: 8px; height: 8px; }
+    .ed-ta::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+    .ed-ta::-webkit-scrollbar-track { background: transparent; }
+
+    /* ---------- actions strip ---------- */
+    .actions { display: grid; grid-template-columns: 1.5fr .62fr 1.05fr .8fr; gap: 6px; padding-bottom: 0; }
+
+    /* ---------- format layout ---------- */
+    .fmt-layout {
+      display: grid; grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "editor" "side" "examples"; min-width: 0;
+    }
+    .fmt-editor-wrap { grid-area: editor; min-width: 0; }
+    .fmt-side { grid-area: side; min-width: 0; }
+    .fmt-examples { grid-area: examples; min-width: 0; }
+
+    /* ---------- diagnosis card ---------- */
+    .diag {
+      margin-top: 14px; border: 1px solid #444c56; border-radius: 12px;
+      background: linear-gradient(180deg, rgba(230, 237, 243, .055) 0%, rgba(230, 237, 243, 0) 55%), var(--surface);
+      padding: 15px 14px;
+    }
+    .diag.valid { border-color: var(--border); }
+    .diag.is-empty { border-color: var(--border); }
+    .diag-head { display: flex; align-items: center; gap: 10px; }
+    .diag-ico {
+      width: 34px; height: 34px; flex: none; border-radius: 8px;
+      background: var(--inv-bg); color: var(--inv-text);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .diag-ico svg { width: 19px; height: 19px; }
+    .diag.valid .diag-ico, .diag.is-empty .diag-ico { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+    .diag-headtxt { min-width: 0; flex: 1; }
+    .diag-title { display: block; font-size: 14.5px; font-weight: 750; letter-spacing: -.02em; line-height: 1.3; }
+    .diag-pos { display: block; margin-top: 2px; font-family: var(--mono); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .diag-tag {
+      flex: none; height: 21px; padding: 0 7px; border-radius: 5px;
+      border: 1px solid var(--border); background: rgba(13, 17, 23, .4);
+      display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap;
+    }
+    .diag-msg { margin-top: 13px; font-size: 14px; font-weight: 650; letter-spacing: -.02em; line-height: 1.4; }
+    .diag-sub { margin-top: 5px; font-size: 12px; color: var(--muted); letter-spacing: -.01em; line-height: 1.55; }
+    .diag-issues { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+    .issue-chip {
+      height: 22px; padding: 0 8px; border-radius: 5px; border: 1px solid var(--border);
+      background: rgba(13, 17, 23, .4); color: var(--muted); font-size: 10px; font-weight: 600;
+      display: inline-flex; align-items: center; white-space: nowrap;
+    }
+    .fixprev {
+      margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; background: rgba(13, 17, 23, .55);
+      padding: 9px 10px 10px; font-family: var(--mono); font-size: 10.5px; line-height: 20px;
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .fixprev .ph { font-family: var(--sans); font-size: 10px; font-weight: 600; color: var(--faint); letter-spacing: .02em; line-height: 1.4; margin-bottom: 4px; }
+    .fixprev .fl { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: pre; }
+    .fixprev .mk { width: 9px; flex: none; font-weight: 700; text-align: center; }
+    .fixprev .tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+    .fixprev .fl.del .mk, .fixprev .fl.del .tx { color: var(--muted); }
+    .fixprev .fl.add .mk { color: var(--text); }
+    .fixprev .fl.add .tx { color: var(--text); font-weight: 600; }
+    .fix-btn {
+      margin-top: 13px; width: 100%; height: 44px; border-radius: 8px;
+      background: var(--inv-bg); border: 1px solid var(--inv-bg); color: var(--inv-text);
+      font-size: 13.5px; font-weight: 700; letter-spacing: -.02em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background .15s ease;
+    }
+    .fix-btn:hover { background: #f0f6fc; }
+    .fix-btn svg { width: 15px; height: 15px; }
+
+    /* ---------- examples ---------- */
+    .examples { display: flex; align-items: center; gap: 6px; padding: 14px 2px 0; flex-wrap: wrap; }
+    .examples .lb { font-size: 11.5px; color: var(--faint); margin-right: 2px; white-space: nowrap; }
+    .ex-chip {
+      height: 31px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 550; letter-spacing: -.015em;
+      display: inline-flex; align-items: center; white-space: nowrap;
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .ex-chip:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface); }
+
+    /* ---------- stats bar ---------- */
+    .statsbar {
+      flex: none; margin-top: 16px; border-top: 1px solid var(--border); background: var(--bg);
+      padding: 13px 4px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .statsbar .nums { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .statsbar b { color: var(--text); font-weight: 650; font-family: var(--mono); font-size: 11.5px; }
+    .statsbar .sep { color: var(--faint); margin: 0 3px; }
+    .statsbar .enc { font-family: var(--mono); font-size: 10px; color: var(--faint); letter-spacing: .04em; flex: none; }
+
+    /* ---------- compare tab ---------- */
+    .strip {
+      background: linear-gradient(180deg, rgba(230, 237, 243, .05) 0%, rgba(230, 237, 243, 0) 60%), var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .strip-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .strip-label { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; line-height: 1.25; }
+    .summary-badge {
+      display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: -.02em; color: var(--text);
+      white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.3;
+    }
+    .summary-badge .muted { color: var(--muted); font-weight: 550; margin: 0 2px; }
+    .summary-badge .sm-n { font-weight: 750; }
+    .summary-badge.is-alert { color: var(--text); font-size: 13px; white-space: normal; }
+    .strip-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
+    .strip-meta {
+      font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap;
+      font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .strip-meta b { color: var(--text); font-weight: 600; }
+    .strip-meta svg { width: 10px; height: 10px; color: var(--faint); }
+    .mini-bars { display: flex; gap: 2px; width: 104px; height: 4px; }
+    .mini-bars i { border-radius: 2px; height: 4px; min-width: 3px; }
+    .mini-bars .mb1 { background: var(--border-strong); }
+    .mini-bars .mb2 { background: var(--inv-bg); }
+    .mini-bars .mb3 { background: var(--surface-2); border: 1px solid var(--border); }
+
+    .abs { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: stretch; }
+    .ab {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; min-width: 0; display: flex; flex-direction: column;
+    }
+    .ab-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      height: 32px; padding: 0 10px 0 12px;
+      border-bottom: 1px solid var(--border-soft); background: rgba(13, 17, 23, .38);
+    }
+    .ab .k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+    .ab .k svg { width: 10px; height: 10px; color: var(--faint); }
+    .ab-head .n { font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .ab textarea {
+      display: block; width: 100%; height: 158px; min-height: 110px; resize: vertical;
+      background: transparent; border: 0; outline: 0; color: var(--text);
+      font-family: var(--mono); font-size: 12px; line-height: 21px; padding: 10px 12px;
+      white-space: pre; overflow: auto; tab-size: 2;
+      scrollbar-width: thin; scrollbar-color: #30363d transparent;
+    }
+    .ab textarea:focus-visible { box-shadow: inset 0 0 0 1px var(--border); }
+    .ab-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 12px; border-top: 1px solid var(--border-soft);
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+    }
+    .ab-arrow { display: none; align-items: center; justify-content: center; color: var(--faint); }
+    .ab-arrow svg { width: 15px; height: 15px; }
+
+    .cmp-alert {
+      margin-top: 13px; display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+      border: 1px solid #444c56; border-radius: 10px;
+      background: linear-gradient(180deg, rgba(230, 237, 243, .05) 0%, rgba(230, 237, 243, 0) 60%), var(--surface);
+      padding: 13px 14px;
+    }
+    .cmp-alert .ico { width: 18px; height: 18px; color: var(--text); margin-top: 1px; flex: none; display: inline-flex; }
+    .cmp-alert-body { flex: 1; min-width: 180px; }
+    .cmp-alert-title { font-size: 13px; font-weight: 700; letter-spacing: -.015em; line-height: 1.4; }
+    .cmp-alert-sub { margin-top: 3px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+    .cmp-alert .btn { height: 36px; padding: 0 12px; font-size: 11.5px; flex: none; }
+
+    .cmp-bottom { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+    .diff { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; min-width: 0; }
+    .diff-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      height: 34px; padding: 0 12px; border-bottom: 1px solid var(--border-soft); background: rgba(13, 17, 23, .38);
+    }
+    .diff-head .t { font-size: 11.5px; font-weight: 650; color: var(--text); letter-spacing: -.01em; white-space: nowrap; }
+    .legend { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+    .legend .lg-m { font-weight: 700; margin-right: 3px; }
+    .legend .lg-d .lg-m { color: var(--muted); }
+    .legend .lg-a .lg-m { color: var(--text); }
+    .diff-body { max-height: 440px; overflow: auto; scrollbar-width: thin; scrollbar-color: #30363d transparent; }
+    .drow {
+      display: flex; align-items: flex-start; min-height: 32px; padding: 6px 10px 6px 0;
+      font-family: var(--mono); font-size: 11.5px; line-height: 20px; white-space: pre;
+      border-left: 2px solid transparent;
+    }
+    .drow .no { width: 28px; flex: none; text-align: right; font-size: 9.5px; color: var(--faint); font-variant-numeric: tabular-nums; user-select: none; }
+    .drow .no.n2 { margin-left: 4px; }
+    .drow .mk { width: 20px; flex: none; text-align: center; font-weight: 700; user-select: none; }
+    .drow .src { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+    .drow.ctx .src { color: var(--muted); }
+    .drow.del { background: rgba(139, 148, 158, .09); border-left-color: var(--border-strong); }
+    .drow.del .mk, .drow.del .src { color: var(--muted); }
+    .drow.add { background: rgba(230, 237, 243, .065); border-left-color: var(--inv-bg); }
+    .drow.add .mk { color: var(--text); }
+    .drow.add .src { color: var(--text); }
+    .diff-empty, .ch-empty { padding: 22px 14px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .diff-empty svg, .ch-empty svg { width: 15px; height: 15px; color: var(--text); }
+
+    .changes { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; min-width: 0; }
+    .ch-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      height: 34px; padding: 0 12px; border-bottom: 1px solid var(--border-soft); background: rgba(13, 17, 23, .38);
+    }
+    .ch-head .t { font-size: 11.5px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+    .ch-head .c { font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .ch-row {
+      display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 10px 6px 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .ch-head + #cmpChangesBody .ch-row:first-child { border-top: 0; }
+    .ch-key {
+      width: 96px; flex: none; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ch-val {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px;
+      font-family: var(--mono); font-size: 11px; white-space: nowrap; overflow: hidden;
+    }
+    .ch-old { color: var(--muted); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .ch-arrow { color: var(--faint); flex: none; display: inline-flex; }
+    .ch-arrow svg { width: 11px; height: 11px; }
+    .ch-new { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .ch-tag {
+      flex: none; height: 20px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--border-strong);
+      font-size: 9.5px; font-weight: 650; color: var(--text); letter-spacing: -.01em;
+      display: inline-flex; align-items: center; white-space: nowrap;
+    }
+    .ch-tag.add { background: var(--inv-bg); border-color: var(--inv-bg); color: var(--inv-text); }
+    .ch-tag.del { border-style: dashed; color: var(--muted); }
+
+    .bottom-bar {
+      display: grid; grid-template-columns: 1.06fr .86fr 1.24fr; gap: 7px;
+      margin-top: 16px; padding: 12px 0 16px; border-top: 1px solid var(--border); background: var(--bg);
+      max-width: 640px;
+    }
+
+    /* ---------- convert tab ---------- */
+    .cv-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-items: start; min-width: 0; }
+    .cv-col { min-width: 0; }
+    .cv-ta {
+      display: block; width: 100%; height: 270px; min-height: 160px; resize: vertical;
+      background: transparent; border: 0; outline: 0; color: var(--text);
+      font-family: var(--mono); font-size: 12.5px; line-height: 22px; padding: 12px 14px;
+      white-space: pre; overflow: auto; tab-size: 2; caret-color: var(--inv-bg);
+      scrollbar-width: thin; scrollbar-color: #30363d transparent;
+    }
+    .cv-ta:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--border); }
+    .cv-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 10px; }
+    .cv-actions .abtn { height: 40px; padding: 0 8px; font-size: 12px; }
+    .cv-actions .abtn svg { width: 13px; height: 13px; }
+    .cv-out-acts { display: flex; align-items: center; gap: 5px; }
+    .mini-btn {
+      height: 25px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 10px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .mini-btn:hover { border-color: var(--border-strong); }
+    .mini-btn svg { width: 11px; height: 11px; color: var(--muted); }
+    .mini-btn.primary { background: var(--inv-bg); border-color: var(--inv-bg); color: var(--inv-text); font-weight: 700; }
+    .mini-btn.primary svg { color: var(--inv-text); }
+    .cv-out-wrap { min-height: 270px; display: flex; flex-direction: column; }
+    .cv-out {
+      flex: 1; margin: 0; padding: 12px 14px; min-height: 270px; max-height: 440px; overflow: auto;
+      font-family: var(--mono); font-size: 12px; line-height: 20px; white-space: pre-wrap; word-break: break-word;
+      color: var(--text); outline: 0; scrollbar-width: thin; scrollbar-color: #30363d transparent;
+    }
+    .cv-out.is-empty { color: var(--faint); font-family: var(--sans); font-size: 12.5px; }
+    .cv-out:focus-visible { box-shadow: inset 0 0 0 1px var(--border); }
+    .cv-notice { min-height: 270px; padding: 16px 14px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; }
+    .cv-notice-head { display: flex; align-items: center; gap: 8px; }
+    .cv-notice .ico { width: 20px; height: 20px; color: var(--text); display: inline-flex; flex: none; }
+    .cv-notice-title { font-size: 13.5px; font-weight: 700; letter-spacing: -.015em; line-height: 1.4; }
+    .cv-notice-sub { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .cv-notice .btn { margin-top: 8px; height: 38px; padding: 0 14px; font-size: 12px; }
+    .savebar {
+      margin-top: 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: linear-gradient(180deg, rgba(230, 237, 243, .05) 0%, rgba(230, 237, 243, 0) 60%), var(--surface);
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .save-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .save-label { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .save-value { font-size: 12.5px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.45; }
+    .save-value b { font-family: var(--mono); font-size: 12px; font-weight: 700; }
+    .save-value.is-muted { color: var(--muted); font-weight: 500; }
+    .savebar .enc { font-family: var(--mono); font-size: 9.5px; color: var(--faint); letter-spacing: .04em; }
+
+    /* ---------- toast ---------- */
+    .toast {
+      position: fixed; left: 50%; bottom: 78px; transform: translate(-50%, 8px);
+      z-index: 60; display: inline-flex; align-items: center; gap: 6px;
+      max-width: calc(100vw - 32px); padding: 9px 14px; border-radius: 8px;
+      background: var(--inv-bg); color: var(--inv-text); font-size: 12px; font-weight: 700; letter-spacing: -.015em;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, .5);
+      opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast svg { width: 13px; height: 13px; }
+
+    /* ---------- desktop ---------- */
+    @media (min-width: 900px) {
+      .app { padding: 28px 24px 0; }
+      .app-title { font-size: 25px; }
+      .tabs-wrap { padding-top: 18px; }
+      .panel { padding-top: 16px; }
+      .actions { max-width: 560px; }
+      .fmt-layout {
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+        grid-template-areas: "editor side" "examples side";
+        column-gap: 18px; align-items: start;
+      }
+      .fmt-side { padding-top: 46px; }
+      .fmt-side .diag { margin-top: 0; }
+      .diag { padding: 16px 16px; }
+      .ed-code { height: 356px; }
+      .statsbar { padding: 13px 4px 20px; }
+      .abs { grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr); gap: 4px; align-items: center; }
+      .ab-arrow { display: flex; }
+      .ab { align-items: stretch; }
+      .cmp-bottom { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: 16px; }
+      .cv-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; }
+      .bottom-bar { padding: 12px 0 20px; }
+    }
+    @media (min-width: 1100px) {
+      .cv-ta { height: 320px; }
+      .cv-out, .cv-out-wrap, .cv-notice { min-height: 320px; }
+      .drow { font-size: 12px; }
+    }
+
+    /* ---------- mobile ---------- */
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 0 14px; height: 50px; }
+      .nav-blog { display: none; }
+      .app { padding: 16px 16px 0; }
+      .app-title { font-size: 21px; }
+      .kicker { font-size: 9.5px; letter-spacing: .16em; margin-bottom: 5px; }
+      .local-badge { height: 25px; font-size: 9.5px; padding: 0 7px; }
+      .local-badge svg { width: 11px; height: 11px; }
+      .tabs-wrap { padding-top: 13px; }
+      .tabs { max-width: none; }
+      .tab { height: 38px; font-size: 12.5px; }
+      .panel { padding-top: 12px; }
+      .abtn { height: 36px; font-size: 11.5px; letter-spacing: -.02em; padding: 0 4px; gap: 4px; }
+      .abtn svg { width: 12px; height: 12px; }
+      .sec-head { padding: 15px 2px 9px; }
+      .ed-code { height: 292px; }
+      .ed-ta { font-size: 12px; }
+      .diag { padding: 15px 14px; }
+      .diag-title { font-size: 14px; }
+      .diag-msg { font-size: 13.5px; }
+      .diag-sub { font-size: 11.5px; }
+      .fixprev { font-size: 10px; }
+      .statsbar {
+        position: sticky; bottom: 0; z-index: 8;
+        margin: 14px -16px 0; padding: 12px 20px 14px;
+        background: var(--bg);
+      }
+      .bottom-bar {
+        position: sticky; bottom: 0; z-index: 8;
+        margin: 14px -16px 0; padding: 11px 16px 14px; max-width: none;
+        grid-template-columns: 1.06fr .86fr 1.24fr;
+      }
+      .btn { height: 40px; font-size: 12px; padding: 0 6px; gap: 4px; }
+      .strip { padding: 12px 12px; }
+      .summary-badge { font-size: 13px; }
+      .ab textarea { height: 148px; padding: 8px 12px; }
+      .ch-key { width: 82px; }
+      .cv-actions .abtn { font-size: 11px; }
+      .toast { bottom: 70px; }
+    }
+    @media (max-width: 360px) {
+      .app-title { font-size: 19px; }
+      .tab { font-size: 11.5px; }
+      .abtn { font-size: 10.5px; }
+      .cv-actions .abtn { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html" aria-label="포트폴리오 홈으로">
+        <span class="brand-mark" aria-hidden="true">YH</span>
+        <span class="brand-name">무료 웹도구</span>
+      </a>
+      <nav class="topnav" aria-label="바로가기">
+        <a class="nav-link nav-portfolio" href="../../index.html#tools">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          포트폴리오
+        </a>
+        <a class="nav-link nav-blog" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">
+          늘보의 AI 개발 노트
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app">
+    <header class="app-head">
+      <div class="head-row">
+        <div class="head-title">
+          <div class="kicker">FREE WEB TOOL</div>
+          <h1 class="app-title">JSON 포맷터 · 비교기</h1>
+        </div>
+        <span class="local-badge">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l4.8 1.8v3.6c0 2.8-1.9 5.1-4.8 6.1-2.9-1-4.8-3.3-4.8-6.1V3.6L8 1.8z"/><path d="M5.7 8.1l1.6 1.6 3-3.4"/></svg>
+          브라우저 로컬 처리
+        </span>
+      </div>
+    </header>
+
+    <div class="tabs-wrap">
+      <nav class="tabs" role="tablist" aria-label="도구 탭">
+        <button class="tab active" type="button" role="tab" id="tab-format" data-tab="format" aria-selected="true" aria-controls="panel-format">포맷 · 진단</button>
+        <button class="tab" type="button" role="tab" id="tab-compare" data-tab="compare" aria-selected="false" tabindex="-1" aria-controls="panel-compare">JSON 비교</button>
+        <button class="tab" type="button" role="tab" id="tab-convert" data-tab="convert" aria-selected="false" tabindex="-1" aria-controls="panel-convert">압축 · 변환</button>
+      </nav>
+    </div>
+
+    <!-- ============ TAB 1 : 포맷 · 진단 ============ -->
+    <section class="panel" id="panel-format" role="tabpanel" aria-labelledby="tab-format">
+      <div class="actions" role="group" aria-label="편집 동작">
+        <button class="abtn" type="button" id="fmtIndent2" aria-pressed="true">2칸 들여쓰기</button>
+        <button class="abtn" type="button" id="fmtIndent4" aria-pressed="false">4칸</button>
+        <button class="abtn primary" type="button" id="fmtRun">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.6c-1.2 0-1.7.6-1.7 1.8v1.3c0 .9-.5 1.4-1.4 1.4.9 0 1.4.5 1.4 1.4v1.3c0 1.2.5 1.8 1.7 1.8"/><path d="M10 2.6c1.2 0 1.7.6 1.7 1.8v1.3c0 .9.5 1.4 1.4 1.4-.9 0-1.4.5-1.4 1.4v1.3c0 1.2-.5 1.8-1.7 1.8"/></svg>
+          정리하기
+        </button>
+        <button class="abtn" type="button" id="fmtCopy">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.4" y="5.4" width="8.2" height="8.2" rx="1.8"/><path d="M10.6 5.4V4a1.6 1.6 0 0 0-1.6-1.6H4A1.6 1.6 0 0 0 2.4 4v5a1.6 1.6 0 0 0 1.6 1.6h1.4"/></svg>
+          복사
+        </button>
+      </div>
+
+      <div class="fmt-layout">
+        <div class="fmt-editor-wrap">
+          <div class="sec-head">
+            <span class="t">입력 JSON</span>
+            <span class="c" id="fmtMeta">sample.json · 줄 6</span>
+          </div>
+          <section class="editor" aria-label="입력한 JSON 코드">
+            <div class="editor-head">
+              <span class="file">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8h5l3 3v9.4H4z"/><path d="M9 1.8v3h3"/></svg>
+                <span id="fmtFile">sample.json</span>
+              </span>
+              <span class="badge-err ok" id="fmtBadge"><span>대기</span></span>
+            </div>
+            <div class="ed-code">
+              <div class="ed-gutter" aria-hidden="true"><div class="ed-gutter-in" id="fmtGutter"></div></div>
+              <div class="ed-ta-wrap">
+                <div class="ed-errline" id="fmtErrLine" aria-hidden="true"></div>
+                <label class="sr-only" for="fmtInput">입력 JSON</label>
+                <textarea class="ed-ta" id="fmtInput" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="여기에 JSON을 붙여 넣어 보세요"></textarea>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="fmt-side">
+          <section class="diag" id="fmtDiag" aria-label="오류 진단"></section>
+        </aside>
+
+        <div class="fmt-examples">
+          <div class="examples" role="group" aria-label="예시 JSON">
+            <span class="lb">예시</span>
+            <button class="ex-chip" type="button" data-example="order">주문 응답</button>
+            <button class="ex-chip" type="button" data-example="config">앱 설정</button>
+            <button class="ex-chip" type="button" data-example="errorlog">에러 로그</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="statsbar">
+        <span class="nums">
+          <span>크기 <b id="fmtBytes">0 B</b></span> <span class="sep">·</span>
+          <span>키 <b id="fmtKeys">0개</b></span> <span class="sep">·</span>
+          <span>줄 <b id="fmtLines">0줄</b></span>
+        </span>
+        <span class="enc">UTF-8</span>
+      </footer>
+    </section>
+
+    <!-- ============ TAB 2 : JSON 비교 ============ -->
+    <section class="panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <section class="strip" aria-label="비교 결과 요약">
+        <div class="strip-left">
+          <span class="strip-label">비교 결과</span>
+          <span class="summary-badge" id="cmpSummary">변경 0건 · 추가 0건 · 삭제 0건</span>
+        </div>
+        <div class="strip-right">
+          <span class="strip-meta"><b>A</b> <span id="cmpLinesA">0줄</span>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 8h10.4"/><path d="M9 3.8L13.2 8 9 12.2"/></svg>
+            <b>B</b> <span id="cmpLinesB">0줄</span>
+          </span>
+          <span class="mini-bars" id="cmpBars" role="img" aria-label="변경 0건, 추가 0건, 삭제 0건"><i class="mb1"></i><i class="mb2"></i><i class="mb3"></i></span>
+        </div>
+      </section>
+
+      <section class="abs" aria-label="비교 대상">
+        <div class="ab">
+          <div class="ab-head">
+            <label class="k" for="cmpA">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8h5l3 3v9.4H4z"/><path d="M9 1.8v3h3"/></svg>
+              원본 A
+            </label>
+            <span class="n" id="cmpAMeta">a.json · 5줄</span>
+          </div>
+          <textarea id="cmpA" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="원본 A JSON"></textarea>
+          <div class="ab-foot"><span>a.json</span><span id="cmpABytes">0 B</span></div>
+        </div>
+        <span class="ab-arrow" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8h10.4"/><path d="M9 3.8L13.2 8 9 12.2"/></svg>
+        </span>
+        <div class="ab">
+          <div class="ab-head">
+            <label class="k" for="cmpB">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8h5l3 3v9.4H4z"/><path d="M9 1.8v3h3"/></svg>
+              수정 B
+            </label>
+            <span class="n" id="cmpBMeta">b.json · 6줄</span>
+          </div>
+          <textarea id="cmpB" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="수정 B JSON"></textarea>
+          <div class="ab-foot"><span>b.json</span><span id="cmpBBytes">0 B</span></div>
+        </div>
+      </section>
+
+      <div class="cmp-alert" id="cmpAlert" hidden></div>
+
+      <div class="cmp-bottom">
+        <section class="diff" id="cmpDiffWrap" aria-label="JSON 차이 비교">
+          <div class="diff-head">
+            <span class="t">통합 비교</span>
+            <span class="legend">
+              <span class="lg-d"><span class="lg-m">−</span>원본 A</span>
+              <span class="lg-a"><span class="lg-m">+</span>수정 B</span>
+            </span>
+          </div>
+          <div class="diff-body" id="cmpDiffBody"></div>
+        </section>
+
+        <section class="changes" id="cmpChangesWrap" aria-label="키별 변경 요약">
+          <div class="ch-head">
+            <span class="t">변경된 키</span>
+            <span class="c" id="cmpChangesCount">최상위 키 · 0개</span>
+          </div>
+          <div id="cmpChangesBody"></div>
+        </section>
+      </div>
+
+      <footer class="bottom-bar">
+        <button class="btn primary" type="button" id="cmpOnlyDiff" aria-pressed="true">차이만 보기</button>
+        <button class="btn secondary" type="button" id="cmpShowAll" aria-pressed="false">전체 보기</button>
+        <a class="btn secondary" href="../../index.html#tools">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 3.4L3 8l4.6 4.6"/><path d="M3 8h10"/></svg>
+          허브로 돌아가기
+        </a>
+      </footer>
+    </section>
+
+    <!-- ============ TAB 3 : 압축 · 변환 ============ -->
+    <section class="panel" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert" hidden>
+      <div class="cv-layout">
+        <div class="cv-col">
+          <div class="sec-head">
+            <span class="t">입력 JSON</span>
+            <span class="c" id="cvInputMeta">input.json · 줄 0 · 0 B</span>
+          </div>
+          <section class="editor" aria-label="변환할 JSON 입력">
+            <div class="editor-head">
+              <span class="file">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8h5l3 3v9.4H4z"/><path d="M9 1.8v3h3"/></svg>
+                input.json
+              </span>
+              <span class="badge-err ok" id="cvInputBadge"><span>대기</span></span>
+            </div>
+            <label class="sr-only" for="cvInput">변환할 JSON 입력</label>
+            <textarea class="cv-ta" id="cvInput" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder='{"hello": "JSON"}'></textarea>
+          </section>
+          <div class="cv-actions" role="group" aria-label="변환 동작">
+            <button class="abtn primary" type="button" id="cvMinify">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5h12"/><path d="M2 10.5h12"/><path d="M5.5 2.5L8 5.5l2.5-3"/><path d="M5.5 13.5L8 10.5l2.5 3"/></svg>
+              공백 제거 (Minify)
+            </button>
+            <button class="abtn" type="button" id="cvSort">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h6"/><path d="M2.5 8h4"/><path d="M2.5 12h3"/><path d="M11 3v10"/><path d="M8.6 5.4L11 3l2.4 2.4"/><path d="M13.4 10.6L11 13l-2.4-2.4"/></svg>
+              키 알파벳 정렬
+            </button>
+            <button class="abtn" type="button" id="cvEscape">JSON → 이스케이프 문자열</button>
+            <button class="abtn" type="button" id="cvUnescape">이스케이프 문자열 → JSON</button>
+          </div>
+        </div>
+
+        <div class="cv-col">
+          <div class="sec-head">
+            <span class="t">변환 결과</span>
+            <span class="c" id="cvOutMeta">result.json · 0 B</span>
+          </div>
+          <section class="editor" aria-label="변환 결과">
+            <div class="editor-head">
+              <span class="file">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8h5l3 3v9.4H4z"/><path d="M9 1.8v3h3"/></svg>
+                output
+              </span>
+              <span class="cv-out-acts">
+                <button class="mini-btn" type="button" id="cvCopy">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.4" y="5.4" width="8.2" height="8.2" rx="1.8"/><path d="M10.6 5.4V4a1.6 1.6 0 0 0-1.6-1.6H4A1.6 1.6 0 0 0 2.4 4v5a1.6 1.6 0 0 0 1.6 1.6h1.4"/></svg>
+                  복사
+                </button>
+                <button class="mini-btn primary" type="button" id="cvDownload">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.4v7.4"/><path d="M5 7.2L8 10.2l3-3"/><path d="M2.8 12.6h10.4"/></svg>
+                  .json 다운로드
+                </button>
+              </span>
+            </div>
+            <div class="cv-out-wrap">
+              <pre class="cv-out is-empty" id="cvOut" tabindex="0">변환 결과가 여기에 표시됩니다.</pre>
+              <div class="cv-notice" id="cvNotice" hidden></div>
+            </div>
+          </section>
+          <div class="savebar" aria-live="polite">
+            <div class="save-left">
+              <span class="save-label" id="saveLabel">용량 변화</span>
+              <span class="save-value is-muted" id="saveValue">공백 제거를 실행하면 원본 대비 용량 변화가 표시됩니다</span>
+            </div>
+            <span class="enc">UTF-8</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.4l3.2 3.2 6.8-7.2"/></svg>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var enc = new TextEncoder();
+    var LINE_H = 22;
+    var PAD_TOP = 12;
+
+    var ICON = {
+      check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-7"/></svg>',
+      warnSm: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.3l6.1 10.6H1.9L8 2.3z"/><path d="M8 6.3v3.1"/><path d="M8 11.5h.01"/></svg>',
+      warnBig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.4"/><path d="M12 17h.01"/></svg>',
+      wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+      code: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4L2 8l3.5 4"/><path d="M10.5 4L14 8l-3.5 4"/></svg>',
+      arrowSm: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 8h10.4"/><path d="M9 3.8L13.2 8 9 12.2"/></svg>'
+    };
+
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined && text !== null) n.textContent = text;
+      return n;
+    }
+
+    function byteLen(str) { return enc.encode(str).length; }
+
+    function T(arr) { return arr.join('\n'); }
+
+    var toastTimer = null;
+    function toast(msg) {
+      var t = $('toast');
+      $('toastMsg').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1900);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+    function legacyCopy(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+
+    function insertTab(ta) {
+      ta.addEventListener('keydown', function (e) {
+        if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          var s = ta.selectionStart, en = ta.selectionEnd;
+          ta.setRangeText('  ', s, en, 'end');
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+    }
+
+    /* ============================================================
+       JSON analysis & repair engine
+       ============================================================ */
+
+    var ISSUE_META = {
+      comma: { chip: '마지막 쉼표', title: '마지막 쉼표(trailing comma) 제거 필요', desc: '닫는 대괄호 ] 또는 중괄호 } 바로 앞의 쉼표는 JSON 문법에서 허용되지 않아요.' },
+      single: { chip: '홑따옴표', title: '홑따옴표를 큰따옴표로 바꿔야 해요', desc: '문자열과 키는 큰따옴표(")로 감싸야 JSON 문법에 맞아요.' },
+      unquoted: { chip: '키 따옴표 누락', title: '따옴표 없는 키에 큰따옴표가 필요해요', desc: '객체의 키 이름은 항상 큰따옴표로 감싸야 해요. 예: "name": "값"' },
+      comments: { chip: '주석', title: 'JSON에는 주석을 쓸 수 없어요', desc: '// 한 줄 주석과 /* */ 블록 주석은 JSON 문법에서 허용되지 않아요.' }
+    };
+
+    function posToLineCol(text, pos) {
+      if (pos < 0) pos = 0;
+      if (pos > text.length) pos = text.length;
+      var line = 1, last = 0;
+      for (var i = 0; i < pos; i++) {
+        if (text.charCodeAt(i) === 10) { line++; last = i + 1; }
+      }
+      return { line: line, col: pos - last + 1 };
+    }
+
+    /* strict JSON grammar locator: returns the exact index of the first syntax error */
+    function locateError(s) {
+      var n = s.length, i = 0;
+      function isWs(c) { return c === ' ' || c === '\n' || c === '\r' || c === '\t'; }
+      function fail(pos, kind) { return { pos: pos, kind: kind }; }
+      function ws() { while (i < n && isWs(s[i])) i++; }
+      function str() {
+        i++;
+        while (i < n) {
+          var c = s[i];
+          if (c === '"') { i++; return null; }
+          if (c === '\\') {
+            i++;
+            if (i >= n) return fail(i, 'unterminated-string');
+            var e = s[i];
+            if (e === '"' || e === '\\' || e === '/' || e === 'b' || e === 'f' || e === 'n' || e === 'r' || e === 't') { i++; continue; }
+            if (e === 'u') {
+              for (var k = 1; k <= 4; k++) {
+                if (i + k >= n || !/[0-9a-fA-F]/.test(s[i + k])) return fail(i + k, 'bad-escape');
+              }
+              i += 5; continue;
+            }
+            return fail(i, 'bad-escape');
+          }
+          if (c.charCodeAt(0) < 0x20) return fail(i, 'control-char');
+          i++;
+        }
+        return fail(i, 'unterminated-string');
+      }
+      function num() {
+        if (s[i] === '-') i++;
+        if (i >= n) return fail(i, 'bad-number');
+        if (s[i] === '0') i++;
+        else if (s[i] >= '1' && s[i] <= '9') { while (i < n && s[i] >= '0' && s[i] <= '9') i++; }
+        else return fail(i, 'bad-number');
+        if (s[i] === '.') {
+          i++;
+          if (!(s[i] >= '0' && s[i] <= '9')) return fail(i, 'bad-number');
+          while (i < n && s[i] >= '0' && s[i] <= '9') i++;
+        }
+        if (s[i] === 'e' || s[i] === 'E') {
+          i++;
+          if (s[i] === '+' || s[i] === '-') i++;
+          if (!(s[i] >= '0' && s[i] <= '9')) return fail(i, 'bad-number');
+          while (i < n && s[i] >= '0' && s[i] <= '9') i++;
+        }
+        return null;
+      }
+      function val(depth) {
+        if (depth > 400) return fail(i, 'too-deep');
+        ws();
+        if (i >= n) return fail(i, 'unexpected-end');
+        var c = s[i], r;
+        if (c === '{') return obj(depth + 1);
+        if (c === '[') return arr(depth + 1);
+        if (c === '"') return str();
+        if (c === '-' || (c >= '0' && c <= '9')) return num();
+        if (s.substr(i, 4) === 'true') { i += 4; return null; }
+        if (s.substr(i, 5) === 'false') { i += 5; return null; }
+        if (s.substr(i, 4) === 'null') { i += 4; return null; }
+        return fail(i, 'unexpected-token');
+      }
+      function obj(depth) {
+        i++; ws();
+        if (i >= n) return fail(i, 'unexpected-end');
+        if (s[i] === '}') { i++; return null; }
+        for (;;) {
+          ws();
+          if (i >= n) return fail(i, 'unexpected-end');
+          if (s[i] !== '"') return fail(i, 'expected-key');
+          var r = str(); if (r) return r;
+          ws();
+          if (i >= n) return fail(i, 'unexpected-end');
+          if (s[i] !== ':') return fail(i, 'expected-colon');
+          i++;
+          r = val(depth); if (r) return r;
+          ws();
+          if (i >= n) return fail(i, 'unexpected-end');
+          if (s[i] === ',') {
+            i++; ws();
+            if (i < n && s[i] === '}') return fail(i, 'trailing-comma');
+            continue;
+          }
+          if (s[i] === '}') { i++; return null; }
+          return fail(i, 'expected-comma-or-brace');
+        }
+      }
+      function arr(depth) {
+        i++; ws();
+        if (i >= n) return fail(i, 'unexpected-end');
+        if (s[i] === ']') { i++; return null; }
+        for (;;) {
+          var r = val(depth); if (r) return r;
+          ws();
+          if (i >= n) return fail(i, 'unexpected-end');
+          if (s[i] === ',') {
+            i++; ws();
+            if (i < n && s[i] === ']') return fail(i, 'trailing-comma');
+            continue;
+          }
+          if (s[i] === ']') { i++; return null; }
+          return fail(i, 'expected-comma-or-bracket');
+        }
+      }
+      try {
+        ws();
+        if (i >= n) return fail(0, 'empty');
+        var r0 = val(0); if (r0) return r0;
+        ws();
+        if (i < n) return fail(i, 'extra-content');
+        return null;
+      } catch (err) {
+        return fail(i, 'too-deep');
+      }
+    }
+
+    function parseError(text) {
+      try { JSON.parse(text); return null; }
+      catch (e) {
+        var msg = String((e && e.message) || '');
+        var loc = locateError(text);
+        if (loc) return { message: msg, pos: Math.max(0, Math.min(loc.pos, text.length)), kind: loc.kind };
+        var pos = text.length;
+        var m = msg.match(/position\s+(\d+)/i);
+        if (m) pos = parseInt(m[1], 10);
+        return { message: msg, pos: pos, kind: '' };
+      }
+    }
+
+    function stripComments(src) {
+      var out = '', i = 0, inD = false;
+      while (i < src.length) {
+        var c = src[i];
+        if (inD) {
+          out += c;
+          if (c === '\\') { out += (src[i + 1] !== undefined ? src[i + 1] : ''); i += 2; continue; }
+          if (c === '"') inD = false;
+          i++; continue;
+        }
+        if (c === '"') { inD = true; out += c; i++; continue; }
+        if (c === '/' && src[i + 1] === '/') {
+          while (i < src.length && src[i] !== '\n') i++;
+          continue;
+        }
+        if (c === '/' && src[i + 1] === '*') {
+          i += 2;
+          while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) {
+            if (src[i] === '\n') out += '\n';
+            i++;
+          }
+          i += 2; continue;
+        }
+        out += c; i++;
+      }
+      return out;
+    }
+
+    function convertSingleQuotes(src) {
+      var out = '', i = 0, inD = false;
+      while (i < src.length) {
+        var c = src[i];
+        if (inD) {
+          out += c;
+          if (c === '\\') { out += (src[i + 1] !== undefined ? src[i + 1] : ''); i += 2; continue; }
+          if (c === '"') inD = false;
+          i++; continue;
+        }
+        if (c === '"') { inD = true; out += c; i++; continue; }
+        if (c === "'") {
+          var j = i + 1, body = '';
+          while (j < src.length) {
+            var d = src[j];
+            if (d === '\\') {
+              var n = src[j + 1] !== undefined ? src[j + 1] : '';
+              if (n === "'") { body += "'"; j += 2; continue; }
+              if (n === '"') { body += '\\"'; j += 2; continue; }
+              body += '\\' + n; j += 2; continue;
+            }
+            if (d === "'") { j++; break; }
+            if (d === '"') { body += '\\"'; j++; continue; }
+            body += d; j++;
+          }
+          out += '"' + body + '"';
+          i = j; continue;
+        }
+        out += c; i++;
+      }
+      return out;
+    }
+
+    function quoteUnquotedKeys(src) {
+      var out = '', i = 0, inD = false;
+      var isStart = function (ch) { return /[A-Za-z_$]/.test(ch); };
+      var isPart = function (ch) { return /[A-Za-z0-9_$]/.test(ch); };
+      while (i < src.length) {
+        var c = src[i];
+        if (inD) {
+          out += c;
+          if (c === '\\') { out += (src[i + 1] !== undefined ? src[i + 1] : ''); i += 2; continue; }
+          if (c === '"') inD = false;
+          i++; continue;
+        }
+        if (c === '"') { inD = true; out += c; i++; continue; }
+        if (isStart(c)) {
+          var j = i + 1;
+          while (j < src.length && isPart(src[j])) j++;
+          var word = src.slice(i, j);
+          var k = out.length - 1;
+          while (k >= 0 && /\s/.test(out[k])) k--;
+          var prev = k >= 0 ? out[k] : '';
+          var m = j;
+          while (m < src.length && /\s/.test(src[m])) m++;
+          var next = src[m];
+          if ((prev === '{' || prev === ',') && next === ':') out += '"' + word + '"';
+          else out += word;
+          i = j; continue;
+        }
+        out += c; i++;
+      }
+      return out;
+    }
+
+    function removeTrailingCommas(src) {
+      var out = '', i = 0, inD = false;
+      while (i < src.length) {
+        var c = src[i];
+        if (inD) {
+          out += c;
+          if (c === '\\') { out += (src[i + 1] !== undefined ? src[i + 1] : ''); i += 2; continue; }
+          if (c === '"') inD = false;
+          i++; continue;
+        }
+        if (c === '"') { inD = true; out += c; i++; continue; }
+        if (c === ',') {
+          var j = i + 1;
+          while (j < src.length && /\s/.test(src[j])) j++;
+          if (src[j] === '}' || src[j] === ']') {
+            var pk = out.length - 1;
+            while (pk >= 0 && /\s/.test(out[pk])) pk--;
+            var prevCh = pk >= 0 ? out[pk] : '';
+            if (prevCh && prevCh !== ':' && prevCh !== ',' && prevCh !== '[' && prevCh !== '{') { i++; continue; }
+          }
+        }
+        out += c; i++;
+      }
+      return out;
+    }
+
+    function firstDiff(a, b) {
+      var n = Math.min(a.length, b.length);
+      for (var i = 0; i < n; i++) { if (a[i] !== b[i]) return i; }
+      return n < a.length ? n : Math.max(0, a.length - 1);
+    }
+
+    function applyRepairs(text) {
+      var cur = text;
+      var steps = [];
+      var run = function (type, fn) {
+        var next = fn(cur);
+        if (next !== cur) {
+          steps.push({ type: type, pos: firstDiff(cur, next) });
+          cur = next;
+        }
+      };
+      run('comments', stripComments);
+      run('single', convertSingleQuotes);
+      run('unquoted', quoteUnquotedKeys);
+      run('comma', removeTrailingCommas);
+      return { text: cur, steps: steps };
+    }
+
+    function friendlyHint(err) {
+      var map = {
+        'unexpected-end': '입력이 중간에 끝났어요. 닫는 괄호 } 또는 ] 가 빠지지 않았는지 확인해 보세요.',
+        'expected-key': '객체 안에서 키 이름(큰따옴표)을 기대했는데 다른 문자가 나왔어요. 쉼표나 따옴표 위치를 확인해 보세요.',
+        'expected-colon': '키 이름 뒤에 콜론(:)이 빠졌거나 위치가 맞지 않아요.',
+        'expected-comma-or-brace': '값 뒤에 쉼표(,)가 빠졌거나 닫는 중괄호 } 의 짝이 맞지 않아요.',
+        'expected-comma-or-bracket': '배열 요소 사이에 쉼표(,)가 빠졌거나 닫는 대괄호 ] 의 짝이 맞지 않아요.',
+        'extra-content': '하나의 JSON 값 뒤에 다른 내용이 더 있어요. 여러 값이라면 배열 [ ] 로 묶어 주세요.',
+        'unterminated-string': '문자열의 닫는 큰따옴표(")가 빠졌어요.',
+        'bad-escape': '문자열 안의 이스케이프(\")가 올바르지 않아요.',
+        'control-char': '문자열 안에 줄바꿈 같은 제어 문자가 그대로 들어 있어요.',
+        'unexpected-token': '값이 들어가야 할 자리에 다른 문자가 나왔어요. 쉼표, 따옴표, 괄호 짝을 확인해 보세요.',
+        'bad-number': '숫자 형식이 올바르지 않아요. 예: 12, -3.5, 1e3',
+        'trailing-comma': '닫는 괄호 바로 앞의 마지막 쉼표를 제거해 주세요.',
+        'too-deep': '중첩이 너무 깊어요. 괄호를 줄여 다시 시도해 주세요.'
+      };
+      if (err && err.kind && map[err.kind]) return map[err.kind];
+      var msg = (err && err.message) || '';
+      if (/Unexpected end of JSON input/i.test(msg)) return map['unexpected-end'];
+      return '쉼표, 따옴표, 괄호 짝을 확인해 보세요.';
+    }
+
+    function diagnose(text) {
+      if (!text.trim()) return { state: 'empty' };
+      var parsed, err = null;
+      try { parsed = JSON.parse(text); }
+      catch (e) { err = parseError(text); }
+      if (!err) return { state: 'valid', value: parsed };
+
+      var rep = applyRepairs(text);
+      var fixedOk = false;
+      if (rep.steps.length) {
+        try { JSON.parse(rep.text); fixedOk = true; } catch (e2) { fixedOk = false; }
+      }
+      if (fixedOk) {
+        var steps = rep.steps.slice().sort(function (a, b) { return a.pos - b.pos; });
+        var primary = steps[0];
+        var meta = ISSUE_META[primary.type];
+        var p = posToLineCol(text, primary.pos);
+        var origLines = text.split('\n');
+        var fixedLines = rep.text.split('\n');
+        var before = (origLines[p.line - 1] !== undefined ? origLines[p.line - 1] : '').trim();
+        var after = (fixedLines[p.line - 1] !== undefined ? fixedLines[p.line - 1] : '').trim();
+        return {
+          state: 'fixable', steps: steps, primary: primary, meta: meta,
+          line: p.line, col: p.col, before: before, after: after, fixedText: rep.text, error: err
+        };
+      }
+
+      var ep = posToLineCol(text, err.pos);
+      return {
+        state: 'error', line: ep.line, col: ep.col, error: err,
+        steps: rep.steps, hint: friendlyHint(err)
+      };
+    }
+
+    function countKeys(v) {
+      if (Array.isArray(v)) {
+        return v.reduce(function (s, x) { return s + countKeys(x); }, 0);
+      }
+      if (v && typeof v === 'object') {
+        return Object.keys(v).length + Object.keys(v).reduce(function (s, k) { return s + countKeys(v[k]); }, 0);
+      }
+      return 0;
+    }
+
+    function countKeysFor(text, d) {
+      var obj;
+      if (d.state === 'valid') return countKeys(d.value);
+      if (d.state === 'fixable') {
+        try { obj = JSON.parse(d.fixedText); return countKeys(obj); } catch (e) { /* fall through */ }
+      }
+      var n = 0, re = /"((?:[^"\\]|\\.)*)"\s*:/g, m;
+      while ((m = re.exec(text)) !== null) n++;
+      return n;
+    }
+
+    /* ============================================================
+       FORMAT TAB
+       ============================================================ */
+
+    var fmtInput = $('fmtInput');
+    var fmtGutterIn = $('fmtGutter');
+    var fmtErrLine = $('fmtErrLine');
+    var fmtBadge = $('fmtBadge');
+    var fmtDiag = $('fmtDiag');
+    var indent = 2;
+    var currentFile = 'sample.json';
+    var fmtState = { diag: null, line: null };
+
+    var EXAMPLES = {
+      sample: {
+        file: 'sample.json',
+        text: T([
+          '{',
+          '  "name": "늘보 JSON 포맷터 · 비교기 자동 진단 무료 도구",',
+          '  "tools": ["포맷과 자동 진단", "비교와 압축·변환",],',
+          '  "price": 12000,',
+          '  "status": "draft"',
+          '}'
+        ])
+      },
+      order: {
+        file: 'order-response.json',
+        text: T([
+          '{',
+          '  "orderId": "ORD-20261224-0042",',
+          '  "status": "PAID",',
+          '  "customer": {',
+          '    "name": "김늘보",',
+          '    "email": "sloth@example.com"',
+          '  },',
+          '  "items": [',
+          '    { "sku": "SLOTH-HOODIE-M", "name": "회색 후드티", "qty": 1, "price": 39000 },',
+          '    { "sku": "ACORN-MUG", "name": "도토리 머그컵", "qty": 2, "price": 12000 }',
+          '  ],',
+          '  "total": 63000,',
+          '  "currency": "KRW"',
+          '}'
+        ])
+      },
+      config: {
+        file: 'app-config.json',
+        text: T([
+          '{',
+          '  "app": "sloth-toolkit",',
+          '  "theme": "dark",',
+          '  "locale": "ko-KR",',
+          '  "features": {',
+          '    "autoSave": true,',
+          '    "shortcuts": ["copy", "format", "diff"],',
+          '    "maxHistory": 20',
+          '  },',
+          '  "limits": { "timeoutMs": 3000, "retries": 2 }',
+          '}'
+        ])
+      },
+      errorlog: {
+        file: 'error-log.json',
+        text: T([
+          '{',
+          '  // 12월 24일 배치 작업 실패 로그',
+          '  "level": "error",',
+          "  'job': 'sync-orders',",
+          '  "message": "결제 동기화 시간 초과",',
+          '  "attempt": 3,',
+          '  "tags": ["batch", "timeout",],',
+          '}'
+        ])
+      }
+    };
+
+    function updateFormat() {
+      var text = fmtInput.value;
+      var d = diagnose(text);
+      var lineTotal = text.length ? text.split('\n').length : 0;
+      var gutterLines = Math.max(1, lineTotal);
+
+      var gHtml = '';
+      for (var i = 1; i <= gutterLines; i++) {
+        var isErr = (d.state === 'fixable' || d.state === 'error') && d.line === i;
+        gHtml += '<div' + (isErr ? ' class="err"' : '') + '>' + i + '</div>';
+      }
+      fmtGutterIn.innerHTML = gHtml;
+
+      var k = countKeysFor(text, d);
+      $('fmtBytes').textContent = byteLen(text) + ' B';
+      $('fmtKeys').textContent = k + '개';
+      $('fmtLines').textContent = lineTotal + '줄';
+      $('fmtMeta').textContent = currentFile + ' · 줄 ' + lineTotal;
+      $('fmtFile').textContent = currentFile;
+
+      if (d.state === 'valid') {
+        fmtBadge.className = 'badge-err ok';
+        fmtBadge.innerHTML = ICON.check + '<span>정상</span>';
+      } else if (d.state === 'fixable') {
+        fmtBadge.className = 'badge-err';
+        fmtBadge.innerHTML = ICON.warnSm + '<span>오류 ' + d.steps.length + '</span>';
+      } else if (d.state === 'error') {
+        fmtBadge.className = 'badge-err';
+        fmtBadge.innerHTML = ICON.warnSm + '<span>오류 1</span>';
+      } else {
+        fmtBadge.className = 'badge-err ok';
+        fmtBadge.innerHTML = '<span>대기</span>';
+      }
+
+      fmtState = { diag: d, line: (d.state === 'fixable' || d.state === 'error') ? d.line : null };
+      renderDiag(d, k, lineTotal);
+      syncFmtScroll();
+    }
+
+    function renderDiag(d, keyCount, lineTotal) {
+      fmtDiag.className = 'diag';
+      fmtDiag.textContent = '';
+
+      var head, txt;
+
+      if (d.state === 'empty') {
+        fmtDiag.classList.add('is-empty');
+        head = el('div', 'diag-head');
+        var ico0 = el('span', 'diag-ico'); ico0.innerHTML = ICON.code; head.appendChild(ico0);
+        txt = el('span', 'diag-headtxt');
+        txt.appendChild(el('span', 'diag-title', 'JSON을 입력해 주세요'));
+        txt.appendChild(el('span', 'diag-pos', '붙여 넣기 또는 예시 선택'));
+        head.appendChild(txt);
+        head.appendChild(el('span', 'diag-tag', '대기'));
+        fmtDiag.appendChild(head);
+        fmtDiag.appendChild(el('div', 'diag-msg', '붙여 넣은 JSON을 즉시 검사해요'));
+        fmtDiag.appendChild(el('div', 'diag-sub', '문법 오류, 마지막 쉼표, 홑따옴표, 주석, 따옴표 없는 키를 찾아 자동으로 고칠 수 있어요.'));
+        return;
+      }
+
+      if (d.state === 'valid') {
+        fmtDiag.classList.add('valid');
+        head = el('div', 'diag-head');
+        var ico1 = el('span', 'diag-ico'); ico1.innerHTML = ICON.check; head.appendChild(ico1);
+        txt = el('span', 'diag-headtxt');
+        txt.appendChild(el('span', 'diag-title', 'JSON 문법 정상'));
+        txt.appendChild(el('span', 'diag-pos', lineTotal + '줄 · 키 ' + keyCount + '개 · 오류 없음'));
+        head.appendChild(txt);
+        head.appendChild(el('span', 'diag-tag', '유효'));
+        fmtDiag.appendChild(head);
+        fmtDiag.appendChild(el('div', 'diag-msg', '올바른 JSON입니다'));
+        fmtDiag.appendChild(el('div', 'diag-sub', '정리하기로 들여쓰기를 맞추거나 복사해 바로 사용할 수 있어요.'));
+        return;
+      }
+
+      if (d.state === 'fixable') {
+        fmtDiag.classList.add('fixable');
+        head = el('div', 'diag-head');
+        var ico2 = el('span', 'diag-ico'); ico2.innerHTML = ICON.warnBig; head.appendChild(ico2);
+        txt = el('span', 'diag-headtxt');
+        txt.appendChild(el('span', 'diag-title', d.line + '번째 줄 오류 발견'));
+        txt.appendChild(el('span', 'diag-pos', d.line + '번째 줄 · ' + d.col + '번째 문자'));
+        head.appendChild(txt);
+        head.appendChild(el('span', 'diag-tag', '문법 오류'));
+        fmtDiag.appendChild(head);
+        fmtDiag.appendChild(el('div', 'diag-msg', d.meta.title));
+
+        var sub = d.meta.desc;
+        if (d.steps.length > 1) {
+          var others = d.steps.slice(1).map(function (s) { return ISSUE_META[s.type].chip; });
+          sub += ' 자동 수정 시 ' + others.join(', ') + ' 문제도 함께 고쳐요.';
+        }
+        fmtDiag.appendChild(el('div', 'diag-sub', sub));
+
+        if (d.steps.length > 1) {
+          var chips = el('div', 'diag-issues');
+          d.steps.forEach(function (s) { chips.appendChild(el('span', 'issue-chip', ISSUE_META[s.type].chip)); });
+          fmtDiag.appendChild(chips);
+        }
+
+        var prev = el('div', 'fixprev');
+        prev.appendChild(el('span', 'ph', '자동 수정 미리보기'));
+        prev.appendChild(makeFixLine('del', '-', d.before));
+        prev.appendChild(makeFixLine('add', '+', d.after));
+        fmtDiag.appendChild(prev);
+
+        var btn = el('button', 'fix-btn');
+        btn.type = 'button';
+        btn.id = 'fmtFixBtn';
+        btn.innerHTML = ICON.wrench + '<span>자동 수정하기</span>';
+        btn.addEventListener('click', applyAutoFix);
+        fmtDiag.appendChild(btn);
+        return;
+      }
+
+      /* state === 'error' */
+      fmtDiag.classList.add('error');
+      head = el('div', 'diag-head');
+      var ico3 = el('span', 'diag-ico'); ico3.innerHTML = ICON.warnBig; head.appendChild(ico3);
+      txt = el('span', 'diag-headtxt');
+      txt.appendChild(el('span', 'diag-title', d.line + '번째 줄 오류 발견'));
+      txt.appendChild(el('span', 'diag-pos', d.line + '번째 줄 · ' + d.col + '번째 문자'));
+      head.appendChild(txt);
+      head.appendChild(el('span', 'diag-tag', '문법 오류'));
+      fmtDiag.appendChild(head);
+      fmtDiag.appendChild(el('div', 'diag-msg', '자동으로 고칠 수 없는 문법 오류가 발견됐어요'));
+      var esub = d.hint;
+      if (d.steps.length) {
+        esub += ' 감지된 문제(' + d.steps.map(function (s) { return ISSUE_META[s.type].chip; }).join(', ') + ')도 있지만 다른 오류가 남아 있어요.';
+      }
+      fmtDiag.appendChild(el('div', 'diag-sub', esub));
+    }
+
+    function makeFixLine(cls, mk, tx) {
+      var row = el('div', 'fl ' + cls);
+      row.appendChild(el('span', 'mk', mk));
+      var t = el('span', 'tx', tx);
+      t.title = tx;
+      row.appendChild(t);
+      return row;
+    }
+
+    function applyAutoFix() {
+      var d = fmtState.diag;
+      if (!d || d.state !== 'fixable') return;
+      fmtInput.value = d.fixedText;
+      fmtInput.scrollTop = 0;
+      updateFormat();
+      if (fmtState.diag && fmtState.diag.state === 'valid') toast('자동 수정 완료 · JSON 문법이 정상입니다');
+      else toast('일부만 수정했어요. 남은 오류를 확인해 주세요');
+      fmtInput.focus();
+    }
+
+    function syncFmtScroll() {
+      var st = fmtInput.scrollTop;
+      fmtGutterIn.style.transform = 'translateY(' + (-st) + 'px)';
+      var line = fmtState && fmtState.line;
+      if (!line) { fmtErrLine.style.display = 'none'; return; }
+      var top = PAD_TOP + (line - 1) * LINE_H - st;
+      if (top + LINE_H <= 0 || top >= fmtInput.clientHeight) { fmtErrLine.style.display = 'none'; return; }
+      fmtErrLine.style.display = 'block';
+      fmtErrLine.style.top = top + 'px';
+    }
+
+    function setIndent(n) {
+      indent = n;
+      $('fmtIndent2').setAttribute('aria-pressed', n === 2 ? 'true' : 'false');
+      $('fmtIndent4').setAttribute('aria-pressed', n === 4 ? 'true' : 'false');
+      var text = fmtInput.value;
+      if (text.trim()) {
+        try {
+          var obj = JSON.parse(text);
+          fmtInput.value = JSON.stringify(obj, null, indent);
+          updateFormat();
+          toast(indent + '칸 들여쓰기로 정리했어요');
+          return;
+        } catch (e) { /* invalid: keep text, just remember indent */ }
+      }
+      updateFormat();
+    }
+
+    function doFormat() {
+      var text = fmtInput.value;
+      if (!text.trim()) { toast('JSON을 먼저 입력해 주세요'); fmtInput.focus(); return; }
+      var obj;
+      try { obj = JSON.parse(text); }
+      catch (e) {
+        updateFormat();
+        toast('문법 오류를 먼저 수정해 주세요');
+        if (window.innerWidth < 900 && fmtDiag.scrollIntoView) {
+          fmtDiag.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        return;
+      }
+      fmtInput.value = JSON.stringify(obj, null, indent);
+      fmtInput.scrollTop = 0;
+      updateFormat();
+      toast('JSON을 ' + indent + '칸 들여쓰기로 정리했어요');
+    }
+
+    fmtInput.addEventListener('input', updateFormat);
+    fmtInput.addEventListener('scroll', syncFmtScroll);
+    insertTab(fmtInput);
+
+    $('fmtIndent2').addEventListener('click', function () { setIndent(2); });
+    $('fmtIndent4').addEventListener('click', function () { setIndent(4); });
+    $('fmtRun').addEventListener('click', doFormat);
+    $('fmtCopy').addEventListener('click', function () {
+      var text = fmtInput.value;
+      if (!text) { toast('복사할 내용이 없어요'); return; }
+      copyText(text).then(function (ok) {
+        if (ok) toast('JSON을 클립보드에 복사했어요');
+        else toast('복사에 실패했어요. 직접 선택해 복사해 주세요');
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.ex-chip'), function (btn) {
+      btn.addEventListener('click', function () {
+        var ex = EXAMPLES[btn.getAttribute('data-example')];
+        if (!ex) return;
+        fmtInput.value = ex.text;
+        currentFile = ex.file;
+        fmtInput.scrollTop = 0;
+        updateFormat();
+        toast(btn.textContent.trim() + ' 예시를 불러왔어요');
+      });
+    });
+
+    /* ============================================================
+       COMPARE TAB
+       ============================================================ */
+
+    var cmpA = $('cmpA');
+    var cmpB = $('cmpB');
+    var cmpMode = 'diff';
+
+    var SAMPLE_A = T([
+      '{',
+      '  "name": "sloth-toolkit",',
+      '  "price": 12000,',
+      '  "status": "draft"',
+      '}'
+    ]);
+    var SAMPLE_B = T([
+      '{',
+      '  "name": "sloth-toolkit",',
+      '  "price": 15000,',
+      '  "status": "done",',
+      '  "tags": ["git"]',
+      '}'
+    ]);
+
+    function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+    function isArr(v) { return Array.isArray(v); }
+    function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+    function deepEqual(a, b) {
+      if (a === b) return true;
+      if (typeof a !== typeof b || a === null || b === null) return false;
+      if (Array.isArray(a) !== Array.isArray(b)) return false;
+      if (Array.isArray(a)) {
+        if (a.length !== b.length) return false;
+        for (var i = 0; i < a.length; i++) { if (!deepEqual(a[i], b[i])) return false; }
+        return true;
+      }
+      if (typeof a === 'object') {
+        var ka = Object.keys(a), kb = Object.keys(b);
+        if (ka.length !== kb.length) return false;
+        for (var j = 0; j < ka.length; j++) {
+          if (!hasOwn(b, ka[j]) || !deepEqual(a[ka[j]], b[ka[j]])) return false;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function structuralDiff(a, b) {
+      var out = { changed: [], added: [], removed: [] };
+      walk(a, b, '', out);
+      return out;
+    }
+
+    function walk(a, b, path, out) {
+      if (isObj(a) && isObj(b)) {
+        Object.keys(a).forEach(function (k) {
+          var p = path ? path + '.' + k : k;
+          if (!hasOwn(b, k)) out.removed.push({ key: p, old: a[k] });
+          else if (isObj(a[k]) && isObj(b[k])) walk(a[k], b[k], p, out);
+          else if (isArr(a[k]) && isArr(b[k])) walkArr(a[k], b[k], p, out);
+          else if (!deepEqual(a[k], b[k])) out.changed.push({ key: p, old: a[k], new: b[k] });
+        });
+        Object.keys(b).forEach(function (k) {
+          if (!hasOwn(a, k)) {
+            var p = path ? path + '.' + k : k;
+            out.added.push({ key: p, new: b[k] });
+          }
+        });
+      } else if (isArr(a) && isArr(b)) {
+        walkArr(a, b, path, out);
+      } else if (!deepEqual(a, b)) {
+        out.changed.push({ key: path || '(root)', old: a, new: b });
+      }
+    }
+
+    function walkArr(a, b, path, out) {
+      var max = Math.max(a.length, b.length);
+      for (var i = 0; i < max; i++) {
+        var p = path + '[' + i + ']';
+        if (i >= a.length) out.added.push({ key: p, new: b[i] });
+        else if (i >= b.length) out.removed.push({ key: p, old: a[i] });
+        else if (isObj(a[i]) && isObj(b[i])) walk(a[i], b[i], p, out);
+        else if (isArr(a[i]) && isArr(b[i])) walkArr(a[i], b[i], p, out);
+        else if (!deepEqual(a[i], b[i])) out.changed.push({ key: p, old: a[i], new: b[i] });
+      }
+    }
+
+    function lineDiff(aLines, bLines) {
+      var n = aLines.length, m = bLines.length;
+      var raw = [];
+      if (n * m > 4000000) {
+        for (var x = 0; x < n; x++) raw.push({ t: 'del', a: x + 1, text: aLines[x] });
+        for (var y = 0; y < m; y++) raw.push({ t: 'add', b: y + 1, text: bLines[y] });
+      } else {
+        var dp = new Array(n + 1);
+        for (var r = 0; r <= n; r++) dp[r] = new Uint32Array(m + 1);
+        for (var i = n - 1; i >= 0; i--) {
+          for (var j = m - 1; j >= 0; j--) {
+            dp[i][j] = aLines[i] === bLines[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+          }
+        }
+        var p = 0, q = 0;
+        while (p < n && q < m) {
+          if (aLines[p] === bLines[q]) { raw.push({ t: 'ctx', a: p + 1, b: q + 1, text: aLines[p] }); p++; q++; }
+          else if (dp[p + 1][q] >= dp[p][q + 1]) { raw.push({ t: 'del', a: p + 1, text: aLines[p] }); p++; }
+          else { raw.push({ t: 'add', b: q + 1, text: bLines[q] }); q++; }
+        }
+        while (p < n) { raw.push({ t: 'del', a: p + 1, text: aLines[p] }); p++; }
+        while (q < m) { raw.push({ t: 'add', b: q + 1, text: bLines[q] }); q++; }
+      }
+      /* pair deleted and added lines inside each change hunk */
+      var out = [], k = 0;
+      while (k < raw.length) {
+        if (raw[k].t === 'ctx') { out.push(raw[k]); k++; continue; }
+        var dels = [], adds = [];
+        while (k < raw.length && raw[k].t !== 'ctx') {
+          if (raw[k].t === 'del') dels.push(raw[k]); else adds.push(raw[k]);
+          k++;
+        }
+        var mx = Math.max(dels.length, adds.length);
+        for (var z = 0; z < mx; z++) {
+          if (dels[z]) out.push(dels[z]);
+          if (adds[z]) out.push(adds[z]);
+        }
+      }
+      return out;
+    }
+
+    function fmtVal(v) {
+      var s;
+      try { s = JSON.stringify(v); } catch (e) { s = String(v); }
+      if (s === undefined) s = 'null';
+      if (s.length > 36) s = s.slice(0, 35) + '…';
+      return s;
+    }
+
+    function runCompare() {
+      var ta = cmpA.value, tb = cmpB.value;
+      var la = ta.length ? ta.split('\n') : [];
+      var lb = tb.length ? tb.split('\n') : [];
+      $('cmpLinesA').textContent = la.length + '줄';
+      $('cmpLinesB').textContent = lb.length + '줄';
+      $('cmpAMeta').textContent = 'a.json · ' + la.length + '줄';
+      $('cmpBMeta').textContent = 'b.json · ' + lb.length + '줄';
+      $('cmpABytes').textContent = byteLen(ta) + ' B';
+      $('cmpBBytes').textContent = byteLen(tb) + ' B';
+
+      var a, b, errA = null, errB = null;
+      try { a = JSON.parse(ta); } catch (e) { errA = parseError(ta); }
+      try { b = JSON.parse(tb); } catch (e) { errB = parseError(tb); }
+
+      var alert = $('cmpAlert');
+      var summary = $('cmpSummary');
+
+      if (errA || errB) {
+        alert.hidden = false;
+        alert.textContent = '';
+        var ico = el('span', 'ico'); ico.innerHTML = ICON.warnSm; alert.appendChild(ico);
+        var body = el('div', 'cmp-alert-body');
+        var parts = [];
+        if (errA) { var pa = posToLineCol(ta, errA.pos); parts.push('원본 A의 ' + pa.line + '번째 줄 · ' + pa.col + '번째 문자'); }
+        if (errB) { var pb = posToLineCol(tb, errB.pos); parts.push('수정 B의 ' + pb.line + '번째 줄 · ' + pb.col + '번째 문자'); }
+        body.appendChild(el('div', 'cmp-alert-title', parts.join(', ') + '에서 JSON 문법 오류가 있어요'));
+        body.appendChild(el('div', 'cmp-alert-sub', 'A와 B 모두 올바른 JSON이어야 정확히 비교할 수 있어요. 포맷 · 진단 탭에서 자동 수정한 뒤 다시 비교해 보세요.'));
+        alert.appendChild(body);
+        var fixBtn = el('button', 'btn secondary', '포맷 · 진단 탭에서 수정');
+        fixBtn.type = 'button';
+        var badText = errA ? ta : tb;
+        fixBtn.addEventListener('click', function () { sendToFormat(badText); });
+        alert.appendChild(fixBtn);
+
+        summary.textContent = 'JSON 문법 오류를 확인해 주세요';
+        summary.classList.add('is-alert');
+        $('cmpDiffWrap').hidden = true;
+        $('cmpChangesWrap').hidden = true;
+        $('cmpBars').hidden = true;
+        $('cmpBars').setAttribute('aria-label', '비교할 수 없음');
+        return;
+      }
+
+      alert.hidden = true;
+      alert.textContent = '';
+      $('cmpDiffWrap').hidden = false;
+      $('cmpChangesWrap').hidden = false;
+      $('cmpBars').hidden = false;
+      summary.classList.remove('is-alert');
+
+      var sd = structuralDiff(a, b);
+      var chg = sd.changed.length, add = sd.added.length, del = sd.removed.length;
+      summary.innerHTML = '변경 <span class="sm-n">' + chg + '건</span> <span class="muted">·</span> 추가 <span class="sm-n">' + add + '건</span> <span class="muted">·</span> 삭제 <span class="sm-n">' + del + '건</span>';
+
+      var bars = $('cmpBars');
+      bars.children[0].style.flex = Math.max(chg, 0.3) + ' 1 0';
+      bars.children[1].style.flex = Math.max(add, 0.3) + ' 1 0';
+      bars.children[2].style.flex = Math.max(del, 0.3) + ' 1 0';
+      bars.setAttribute('aria-label', '변경 ' + chg + '건, 추가 ' + add + '건, 삭제 ' + del + '건');
+
+      renderDiff(lineDiff(la, lb));
+      renderChanges(sd);
+    }
+
+    function renderDiff(ops) {
+      var body = $('cmpDiffBody');
+      body.textContent = '';
+      var rows = ops.filter(function (o) { return cmpMode === 'all' || o.t !== 'ctx'; });
+      if (!rows.length) {
+        var empty = el('div', 'diff-empty');
+        empty.innerHTML = ICON.check + '<span>두 JSON 사이에 차이가 없습니다.</span>';
+        body.appendChild(empty);
+        return;
+      }
+      var frag = document.createDocumentFragment();
+      rows.forEach(function (o) {
+        var row = el('div', 'drow ' + (o.t === 'ctx' ? 'ctx' : o.t === 'del' ? 'del' : 'add'));
+        row.appendChild(el('span', 'no', o.a ? String(o.a) : ''));
+        row.appendChild(el('span', 'no n2', o.b ? String(o.b) : ''));
+        row.appendChild(el('span', 'mk', o.t === 'del' ? '-' : o.t === 'add' ? '+' : ''));
+        var src = el('span', 'src', o.text);
+        src.title = o.text;
+        row.appendChild(src);
+        frag.appendChild(row);
+      });
+      body.appendChild(frag);
+    }
+
+    function renderChanges(sd) {
+      var body = $('cmpChangesBody');
+      body.textContent = '';
+      var items = [];
+      sd.changed.forEach(function (x) { items.push({ key: x.key, type: 'changed', old: x.old, new: x.new }); });
+      sd.added.forEach(function (x) { items.push({ key: x.key, type: 'added', new: x.new }); });
+      sd.removed.forEach(function (x) { items.push({ key: x.key, type: 'removed', old: x.old }); });
+      var countEl = $('cmpChangesCount');
+      if (!items.length) {
+        countEl.textContent = '변경 없음';
+        var empty = el('div', 'ch-empty');
+        empty.innerHTML = ICON.check + '<span>변경된 키가 없습니다. 두 JSON이 완전히 같아요.</span>';
+        body.appendChild(empty);
+        return;
+      }
+      var allTop = items.every(function (it) { return !/[.\[]/.test(it.key); });
+      countEl.textContent = (allTop ? '최상위 키' : '전체 키') + ' · ' + items.length + '개';
+      items.forEach(function (it) {
+        var row = el('div', 'ch-row');
+        var key = el('span', 'ch-key', '"' + it.key + '"');
+        key.title = it.key;
+        var val = el('span', 'ch-val');
+        var oldTxt = it.type === 'added' ? '없음' : fmtVal(it.old);
+        var newTxt = it.type === 'removed' ? '없음' : fmtVal(it.new);
+        var oldEl = el('span', 'ch-old', oldTxt); oldEl.title = oldTxt;
+        var arrow = el('span', 'ch-arrow'); arrow.innerHTML = ICON.arrowSm;
+        var newEl = el('span', 'ch-new', newTxt); newEl.title = newTxt;
+        val.appendChild(oldEl); val.appendChild(arrow); val.appendChild(newEl);
+        var tagTxt = it.type === 'changed' ? '변경' : it.type === 'added' ? '추가' : '삭제';
+        var tag = el('span', 'ch-tag' + (it.type === 'added' ? ' add' : it.type === 'removed' ? ' del' : ''), tagTxt);
+        row.appendChild(key); row.appendChild(val); row.appendChild(tag);
+        body.appendChild(row);
+      });
+    }
+
+    function setCmpMode(mode) {
+      cmpMode = mode;
+      var od = $('cmpOnlyDiff'), sa = $('cmpShowAll');
+      od.classList.toggle('primary', mode === 'diff');
+      od.classList.toggle('secondary', mode !== 'diff');
+      sa.classList.toggle('primary', mode === 'all');
+      sa.classList.toggle('secondary', mode !== 'all');
+      od.setAttribute('aria-pressed', mode === 'diff' ? 'true' : 'false');
+      sa.setAttribute('aria-pressed', mode === 'all' ? 'true' : 'false');
+      runCompare();
+    }
+
+    cmpA.addEventListener('input', runCompare);
+    cmpB.addEventListener('input', runCompare);
+    insertTab(cmpA);
+    insertTab(cmpB);
+    $('cmpOnlyDiff').addEventListener('click', function () { setCmpMode('diff'); });
+    $('cmpShowAll').addEventListener('click', function () { setCmpMode('all'); });
+
+    function sendToFormat(text) {
+      fmtInput.value = text;
+      currentFile = 'input.json';
+      fmtInput.scrollTop = 0;
+      updateFormat();
+      setTab('format');
+      toast('포맷 · 진단 탭으로 옮겼어요');
+      if (fmtInput.scrollIntoView) fmtInput.scrollIntoView({ block: 'nearest' });
+    }
+
+    /* ============================================================
+       CONVERT TAB
+       ============================================================ */
+
+    var cvInput = $('cvInput');
+    var cvOut = $('cvOut');
+    var cvNoticeEl = $('cvNotice');
+    var cvLast = '';
+
+    function updateCvInputMeta() {
+      var t = cvInput.value;
+      var lines = t.length ? t.split('\n').length : 0;
+      $('cvInputMeta').textContent = 'input.json · 줄 ' + lines + ' · ' + byteLen(t) + ' B';
+      var badge = $('cvInputBadge');
+      if (!t.trim()) {
+        badge.className = 'badge-err ok';
+        badge.innerHTML = '<span>대기</span>';
+        return;
+      }
+      try {
+        JSON.parse(t);
+        badge.className = 'badge-err ok';
+        badge.innerHTML = ICON.check + '<span>정상</span>';
+      } catch (e) {
+        badge.className = 'badge-err';
+        badge.innerHTML = ICON.warnSm + '<span>오류</span>';
+      }
+    }
+
+    function setSave(info) {
+      var lab = $('saveLabel'), val = $('saveValue');
+      if (!info) {
+        lab.textContent = '용량 변화';
+        val.textContent = '공백 제거를 실행하면 원본 대비 용량 변화가 표시됩니다';
+        val.classList.add('is-muted');
+        return;
+      }
+      val.classList.remove('is-muted');
+      if (info.kind === 'minify') {
+        lab.textContent = '압축 결과';
+        var o = info.orig, n = info.out, pctTxt;
+        if (n < o) {
+          var pct = Math.round((1 - n / o) * 100);
+          pctTxt = pct <= 0 ? '1% 미만 감소' : '<b>' + pct + '%</b> 감소';
+        } else if (n === o) {
+          pctTxt = '변화 없음';
+        } else {
+          pctTxt = '<b>' + Math.round((n / o - 1) * 100) + '%</b> 증가';
+        }
+        val.innerHTML = '원본 <b>' + o + ' B</b> → 압축 <b>' + n + ' B</b> · ' + pctTxt;
+      } else {
+        lab.textContent = info.label || '변환 결과';
+        val.innerHTML = '원본 <b>' + info.orig + ' B</b> → <b>' + info.out + ' B</b>';
+      }
+    }
+
+    function cvShowNotice(title, sub, rawForFix) {
+      cvOut.hidden = true;
+      cvOut.textContent = '';
+      cvLast = '';
+      $('cvOutMeta').textContent = 'result.json · 0 B';
+      cvNoticeEl.hidden = false;
+      cvNoticeEl.textContent = '';
+      var head = el('div', 'cv-notice-head');
+      var ico = el('span', 'ico'); ico.innerHTML = ICON.warnSm; head.appendChild(ico);
+      head.appendChild(el('strong', 'cv-notice-title', title));
+      cvNoticeEl.appendChild(head);
+      cvNoticeEl.appendChild(el('p', 'cv-notice-sub', sub));
+      if (rawForFix !== null && rawForFix !== undefined) {
+        var b = el('button', 'btn secondary', '포맷 · 진단 탭에서 고치기');
+        b.type = 'button';
+        b.addEventListener('click', function () { sendToFormat(rawForFix); });
+        cvNoticeEl.appendChild(b);
+      }
+      setSave(null);
+    }
+
+    function cvOutput(text) {
+      cvLast = text;
+      cvNoticeEl.hidden = true;
+      cvNoticeEl.textContent = '';
+      cvOut.hidden = false;
+      cvOut.classList.remove('is-empty');
+      cvOut.textContent = text;
+      $('cvOutMeta').textContent = 'result.json · ' + byteLen(text) + ' B';
+    }
+
+    function cvGetParsed() {
+      var text = cvInput.value;
+      if (!text.trim()) {
+        cvShowNotice('JSON을 먼저 입력해 주세요', '왼쪽 입력란에 JSON을 붙여 넣거나 예시를 불러온 뒤 다시 실행해 주세요.', null);
+        return { ok: false };
+      }
+      try { return { ok: true, value: JSON.parse(text) }; }
+      catch (e) {
+        var pe = parseError(text);
+        var lc = posToLineCol(text, pe.pos);
+        cvShowNotice(lc.line + '번째 줄 · ' + lc.col + '번째 문자에서 JSON 문법 오류',
+          '괄호·쉼표·따옴표를 확인하거나, 포맷 · 진단 탭에서 자동 수정한 뒤 다시 시도해 보세요.', text);
+        return { ok: false };
+      }
+    }
+
+    function sortKeysDeep(v) {
+      if (Array.isArray(v)) return v.map(sortKeysDeep);
+      if (v && typeof v === 'object') {
+        var o = {};
+        Object.keys(v).sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; }).forEach(function (k) {
+          o[k] = sortKeysDeep(v[k]);
+        });
+        return o;
+      }
+      return v;
+    }
+
+    function cvMinify() {
+      var r = cvGetParsed();
+      if (!r.ok) return;
+      var out = JSON.stringify(r.value);
+      cvOutput(out);
+      setSave({ kind: 'minify', orig: byteLen(cvInput.value), out: byteLen(out) });
+      toast('공백을 제거했어요');
+    }
+
+    function cvSortKeys() {
+      var r = cvGetParsed();
+      if (!r.ok) return;
+      var out = JSON.stringify(sortKeysDeep(r.value), null, 2);
+      cvOutput(out);
+      setSave({ label: '키 정렬 결과', orig: byteLen(cvInput.value), out: byteLen(out) });
+      toast('키를 알파벳순으로 정렬했어요');
+    }
+
+    function cvEscape() {
+      var raw = cvInput.value;
+      if (!raw.trim()) {
+        cvShowNotice('문자열로 바꿀 JSON을 먼저 입력해 주세요', '왼쪽 입력란에 JSON을 붙여 넣어 주세요.', null);
+        return;
+      }
+      var out = JSON.stringify(raw.trim());
+      cvOutput(out);
+      setSave({ label: '이스케이프 결과', orig: byteLen(raw.trim()), out: byteLen(out) });
+      toast('이스케이프 문자열로 변환했어요');
+    }
+
+    function cvUnescape() {
+      var raw = cvInput.value.trim();
+      if (!raw) {
+        cvShowNotice('디코딩할 이스케이프 문자열을 먼저 입력해 주세요', '예: "{\\"name\\": \\"sloth\\"}"', null);
+        return;
+      }
+      var decoded = null;
+      if (raw.length >= 2 && raw[0] === '"' && raw[raw.length - 1] === '"') {
+        try { var v1 = JSON.parse(raw); if (typeof v1 === 'string') decoded = v1; } catch (e1) { /* try next */ }
+      }
+      if (decoded === null) {
+        try { var v2 = JSON.parse('"' + raw + '"'); if (typeof v2 === 'string') decoded = v2; } catch (e2) { /* invalid */ }
+      }
+      if (decoded === null) {
+        cvShowNotice('이스케이프된 문자열 형식이 아니에요',
+          '예: "{\\"name\\": \\"sloth\\"}" 처럼 따옴표로 감싸거나 \\" 로 이스케이프된 텍스트를 넣어 주세요.', null);
+        return;
+      }
+      var out = decoded, parsedOk = false;
+      try { out = JSON.stringify(JSON.parse(decoded), null, 2); parsedOk = true; } catch (e3) { parsedOk = false; }
+      cvOutput(out);
+      setSave({ label: parsedOk ? '디코딩 · 정리 결과' : '디코딩 결과', orig: byteLen(raw), out: byteLen(out) });
+      if (parsedOk) toast('이스케이프 문자열을 JSON으로 되돌렸어요');
+      else toast('문자열을 디코딩했어요 (JSON 문법은 아님)');
+    }
+
+    cvInput.addEventListener('input', updateCvInputMeta);
+    insertTab(cvInput);
+    $('cvMinify').addEventListener('click', cvMinify);
+    $('cvSort').addEventListener('click', cvSortKeys);
+    $('cvEscape').addEventListener('click', cvEscape);
+    $('cvUnescape').addEventListener('click', cvUnescape);
+
+    $('cvCopy').addEventListener('click', function () {
+      if (!cvLast) { toast('복사할 변환 결과가 없어요'); return; }
+      copyText(cvLast).then(function (ok) {
+        if (ok) toast('변환 결과를 클립보드에 복사했어요');
+        else toast('복사에 실패했어요. 결과 영역을 직접 선택해 복사해 주세요');
+      });
+    });
+
+    $('cvDownload').addEventListener('click', function () {
+      if (!cvLast) { toast('내려받을 변환 결과가 없어요'); return; }
+      try {
+        var blob = new Blob([cvLast], { type: 'application/json;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'json-toolkit-result.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        toast('.json 파일을 내려받았어요');
+      } catch (e) {
+        toast('파일을 만들지 못했어요');
+      }
+    });
+
+    /* ============================================================
+       TABS & INIT
+       ============================================================ */
+
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    var TAB_NAMES = ['format', 'compare', 'convert'];
+
+    function setTab(name, opts) {
+      if (TAB_NAMES.indexOf(name) === -1) name = 'format';
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-tab') === name;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+      TAB_NAMES.forEach(function (n) {
+        $('panel-' + n).hidden = n !== name;
+      });
+      if (!opts || !opts.silent) {
+        try { history.replaceState(null, '', '#' + name); } catch (e) { /* ignore */ }
+      }
+      if (name === 'compare') runCompare();
+      if (name === 'convert') updateCvInputMeta();
+      syncFmtScroll();
+    }
+
+    tabs.forEach(function (t, idx) {
+      t.addEventListener('click', function () { setTab(t.getAttribute('data-tab')); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        var next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[next].focus();
+        setTab(tabs[next].getAttribute('data-tab'));
+      });
+    });
+
+    /* init */
+    fmtInput.value = EXAMPLES.sample.text;
+    currentFile = EXAMPLES.sample.file;
+    updateFormat();
+
+    cmpA.value = SAMPLE_A;
+    cmpB.value = SAMPLE_B;
+    setCmpMode('diff');
+
+    updateCvInputMeta();
+    setSave(null);
+
+    var initial = (location.hash || '').replace('#', '');
+    setTab(TAB_NAMES.indexOf(initial) !== -1 ? initial : 'format', { silent: true });
+  })();
+  </script>
+</body>
+</html>
