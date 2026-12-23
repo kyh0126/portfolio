@@ -1147,7 +1147,7 @@ strong {
   font-size: .9rem;
 }
 
-/* 무료 웹도구 카드 배치: 모바일 1열 · 태블릿 2열 · 데스크톱 3열, 준비 중 카드는 아래 전체 폭 */
+/* 무료 웹도구 카드 배치: 모바일 1열 · 태블릿 2열 · 데스크톱 4열, 준비 중 카드는 아래 전체 폭 */
 @media (max-width: 659px) {
   .tools-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1162,7 +1162,7 @@ strong {
 
 @media (min-width: 1040px) {
   .tools-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

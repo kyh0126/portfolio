@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>대출 이자 · 상환 시뮬레이터 (원리금균등·원금균등·만기일시·중도상환) | 늘보의 무료 웹도구</title>
+  <meta name="description" content="대출 원금·연 이자율·기간을 입력하면 원리금균등·원금균등·만기일시 상환의 월 납입금과 총 이자를 비교하고, 중도상환으로 아끼는 이자와 단축되는 만기, 회차별 상환표(CSV 저장)까지 계산해 주는 무료 웹도구입니다. 입력값은 서버로 전송되지 않습니다.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="대출 이자 · 상환 시뮬레이터 (원리금균등·원금균등·만기일시·중도상환)">
+  <meta property="og:description" content="월 납입금과 총 이자를 비교하고 중도상환 절감액·회차별 상환표를 브라우저에서 바로 계산하는 무료 웹도구">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/loan-calculator/">
+  <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* palette — portfolio monochrome dark */
+      --ink: #f0f6fc;
+      --text: #e6edf3;
+      --text-2: #c9d1d9;
+      --muted: #8b949e;
+      --muted-2: #6e7681;
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #21262d;
+      --line: #30363d;
+      --line-soft: #21262d;
+      --line-strong: #484f58;
+
+      /* clickable buttons */
+      --btn-bg: #21262d;
+      --btn-border: #30363d;
+      --btn-text: #f0f6fc;
+      --btn-hover-bg: #30363d;
+      --btn-hover-border: #8b949e;
+      --btn-primary-bg: #f0f6fc;
+      --btn-primary-text: #0d1117;
+
+      --inv-bg: #e6edf3;
+      --inv-text: #0d1117;
+
+      --radius: 8px;
+      --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a { color: inherit; }
+    button, input { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    svg { display: block; flex: none; }
+
+    ::selection { background: #30363d; color: #f0f6fc; }
+
+    :focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: min(1120px, 100% - 40px);
+      margin: 0 auto;
+    }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    /* ===== Top bar ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13, 17, 23, .92);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 60px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      color: var(--ink);
+      font-size: .95rem;
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .topnav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      text-decoration: none;
+      font-size: .85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .topnav a:hover {
+      border-color: var(--btn-hover-border);
+      background: var(--btn-hover-bg);
+      color: var(--btn-text);
+    }
+
+    .topnav .ico { width: 13px; height: 13px; }
+
+    /* ===== Hero ===== */
+    .hero { padding: 34px 0 22px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: .74rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--muted);
+    }
+
+    .hero h1 {
+      margin-top: 10px;
+      font-size: clamp(1.55rem, 3.6vw, 2.3rem);
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.02em;
+      max-width: 840px;
+    }
+
+    .h1-dot { color: var(--muted); }
+
+    .hero-lead {
+      margin-top: 12px;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: .98rem;
+      line-height: 1.75;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      list-style: none;
+    }
+
+    .hero-chips li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .hero-chips .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex: none;
+    }
+
+    /* ===== Layout ===== */
+    .tool-wrap { padding-bottom: 10px; }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .col-input,
+    .col-result {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .local-badge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(22, 27, 34, .6);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .local-badge svg { width: 11px; height: 11px; color: var(--muted); }
+
+    /* ===== Tabs ===== */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .tab {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .tab:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 700;
+    }
+
+    .tab.active:hover { color: var(--inv-text); }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.015em;
+      color: var(--text);
+    }
+
+    .title-ico {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 27px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--btn-hover-border);
+      background: var(--btn-hover-bg);
+      color: var(--text);
+    }
+
+    .btn-mini svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== Input card ===== */
+    .input-card { padding: 15px 14px 14px; }
+
+    .field { min-width: 0; }
+
+    .field-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .f-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .f-hint {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--muted-2);
+      white-space: nowrap;
+    }
+
+    .input-box {
+      height: 42px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 11px;
+      gap: 6px;
+      min-width: 0;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--muted);
+      box-shadow: 0 0 0 3px rgba(139, 148, 158, .18);
+    }
+
+    .input-box.invalid,
+    .ebox.invalid { border-color: var(--text-2); }
+
+    .f-input {
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      padding: 0;
+      outline: none;
+    }
+
+    .input-box.big .f-input { font-size: 20px; }
+
+    .f-input::placeholder { color: var(--muted-2); font-weight: 600; }
+
+    .input-box .f-unit {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .chip {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex: none;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--card-2);
+      border-color: var(--muted);
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    .chip.ghost {
+      color: var(--muted-2);
+      border-style: dashed;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chips-term { margin-top: 7px; }
+    .chips-term .chip { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+
+    .form-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 9px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: var(--card-2);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .form-error[hidden] { display: none; }
+
+    .form-error svg {
+      width: 13px;
+      height: 13px;
+      margin-top: 2px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== Early repayment input card ===== */
+    .early-card { padding: 14px 13px 13px; }
+    .early-card[hidden] { display: none; }
+
+    .early-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, .9fr);
+      gap: 6px;
+    }
+
+    .ebox {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 8px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .ebox:focus-within {
+      border-color: var(--muted);
+      box-shadow: 0 0 0 3px rgba(139, 148, 158, .18);
+    }
+
+    .eb-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eb-val {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .eb-val input {
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      padding: 0;
+      outline: none;
+    }
+
+    .eb-val input::placeholder { color: var(--muted-2); font-weight: 600; }
+
+    .eb-val .eb-unit {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .early-note {
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .early-note:empty { display: none; }
+
+    /* ===== Hero (monthly payment) card ===== */
+    .hero-card {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(230, 237, 243, .055) 0%, rgba(230, 237, 243, 0) 58%),
+        var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 16px 15px;
+      min-width: 0;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .hero-label .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--inv-bg);
+      flex: none;
+    }
+
+    .hero-badge {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: rgba(13, 17, 23, .4);
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+
+    .hero-amount .num {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -.035em;
+      line-height: 1.12;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .hero-amount .unit {
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -.01em;
+      color: var(--text);
+      flex: none;
+    }
+
+    .hero-sub {
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: -.02em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.5;
+    }
+
+    .hero-sub b { color: var(--text); font-weight: 600; }
+
+    .stack {
+      margin-top: 13px;
+      height: 14px;
+      display: flex;
+      gap: 2px;
+    }
+
+    .stack i {
+      display: block;
+      flex-basis: 0;
+      flex-shrink: 1;
+      border-radius: 3px;
+      min-width: 0;
+    }
+
+    .stack .s1 { background: var(--inv-bg); }
+    .stack .s2 { background: var(--muted-2); min-width: 2px; }
+    .stack.zero-i .s2 { min-width: 0; }
+
+    .legend {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .lg {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .lg-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 550;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .lg-sw {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex: none;
+    }
+
+    .lg-sw.sw1 { background: var(--inv-bg); }
+    .lg-sw.sw2 { background: var(--muted-2); }
+
+    .lg-val {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+
+    .lg-val b {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: var(--text);
+    }
+
+    .lg-val span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* ===== Split card ===== */
+    .split-card { padding: 13px 13px 13px; }
+
+    .split-head,
+    .amort-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-t {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.015em;
+      color: var(--text);
+    }
+
+    .card-c {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .split-cell {
+      border: 1px solid var(--line-soft);
+      background: var(--bg);
+      border-radius: 9px;
+      padding: 10px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .split-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .split-name {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .split-idx {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--muted-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .split-amt {
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -.025em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .split-amt .s-unit {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .mini-stack {
+      height: 5px;
+      display: flex;
+      gap: 1px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--card-2);
+    }
+
+    .mini-stack i { display: block; height: 100%; }
+    .mini-stack .p { background: var(--inv-bg); }
+    .mini-stack .i { background: var(--muted-2); min-width: 2px; }
+    .mini-stack.zero-i .i { min-width: 0; }
+
+    .split-meta {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .split-meta b { color: var(--text); font-weight: 600; }
+
+    .foot-note {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 2px;
+      font-size: 10.5px;
+      color: var(--muted-2);
+      letter-spacing: -.01em;
+      line-height: 1.5;
+    }
+
+    .foot-note svg {
+      width: 12px;
+      height: 12px;
+      color: var(--muted-2);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== Early comparison ===== */
+    .early-results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .early-results[hidden] { display: none; }
+
+    .calc-results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .calc-results[hidden] { display: none; }
+
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .cmp {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .cmp-best {
+      border-color: var(--line-strong);
+      background:
+        linear-gradient(180deg, rgba(230, 237, 243, .055) 0%, rgba(230, 237, 243, 0) 52%),
+        var(--card);
+    }
+
+    .cmp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 22px;
+    }
+
+    .cmp-tag {
+      font-size: 11.5px;
+      font-weight: 650;
+      letter-spacing: -.01em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .cmp-best .cmp-tag { color: var(--text); }
+
+    .cmp-badge {
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 9.5px;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .cmp-badge svg {
+      width: 10px;
+      height: 10px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .cmp-label {
+      margin-top: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .cmp-amt {
+      margin-top: 2px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.18;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .cmp-amt .c-unit {
+      font-size: 12px;
+      font-weight: 650;
+      margin-left: 2px;
+      letter-spacing: 0;
+      color: var(--text);
+    }
+
+    .cmp-best .cmp-amt { font-size: 21px; }
+    .cmp-best .cmp-amt .c-unit { font-size: 13px; }
+
+    .cmp-rows {
+      margin-top: 9px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .crow {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 23px;
+      padding: 4px 0 3px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 10.5px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .crow span {
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .crow b {
+      font-weight: 650;
+      font-size: 11px;
+      letter-spacing: -.015em;
+      color: var(--text);
+    }
+
+    .cmp-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 9.5px;
+      color: var(--muted-2);
+      letter-spacing: -.01em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .cmp-best .cmp-foot { color: var(--muted); }
+
+    .save-strip {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(22, 27, 34, .6);
+      padding: 10px 12px 10px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .save-ico {
+      width: 32px;
+      height: 32px;
+      flex: none;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .save-ico svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .save-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .save-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      letter-spacing: -.015em;
+      line-height: 1.35;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .save-title b { font-weight: 800; color: var(--ink); }
+
+    .save-sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== Amortization preview ===== */
+    .amort-card { padding: 12px 13px 12px; }
+
+    .amort-table {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #amortRows {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .arow {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: center;
+      min-height: 28px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 10.5px;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .arow > span {
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .arow > span:first-child { text-align: left; }
+
+    .arow.ahead {
+      min-height: 24px;
+      border-top: 0;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--muted-2);
+      letter-spacing: 0;
+    }
+
+    .arow .c-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .arow.ins {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      background: rgba(230, 237, 243, .05);
+      border-top: 1px dashed var(--line-strong);
+      border-bottom: 1px dashed var(--line-strong);
+      border-radius: 5px;
+      padding: 5px 8px;
+      margin: 1px 0;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -.01em;
+      white-space: normal;
+    }
+
+    .arow.ins svg {
+      width: 11px;
+      height: 11px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .arow.ins .ins-bal {
+      margin-left: auto;
+      padding-left: 6px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .arow.last {
+      border-top: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    .arow.last .c-k { color: var(--text); }
+
+    .amort-note {
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--muted-2);
+      letter-spacing: -.01em;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== Action bar ===== */
+    .action-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      height: 46px;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: -.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex: 1 1 0;
+      min-width: 0;
+      text-decoration: none;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .btn-action.primary {
+      background: var(--inv-bg);
+      border: 1px solid var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 700;
+    }
+
+    .btn-action.primary:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: var(--inv-text);
+    }
+
+    .btn-action.primary:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .btn-action.secondary {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .btn-action.secondary:hover {
+      border-color: var(--muted);
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .btn-action .ico { width: 15px; height: 15px; }
+
+    /* ===== Invalid panel ===== */
+    .invalid-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 20px 16px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    .invalid-card[hidden] { display: none; }
+
+    .invalid-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+
+    .invalid-ico svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .invalid-card h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -.015em;
+    }
+
+    .invalid-card p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ===== Notes ===== */
+    .notes-section { margin-top: 20px; }
+
+    .notes-card {
+      padding: 18px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .note-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .note-item svg {
+      width: 15px;
+      height: 15px;
+      margin-top: 3px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .note-item b {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--text);
+      font-weight: 650;
+      font-size: 12.5px;
+    }
+
+    /* ===== Modal ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(1, 4, 9, .72);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop[hidden] { display: none; }
+
+    .modal {
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 14px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      flex: none;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .modal-sub {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.55;
+    }
+
+    .modal-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+
+    .btn-csv {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .btn-csv:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    .btn-csv svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card-2);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--muted);
+      background: var(--btn-hover-bg);
+      color: var(--text);
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 0 16px;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .sched-wrap {
+      padding: 0 14px;
+    }
+
+    .sched-table {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .srow {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: center;
+      min-height: 32px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 11px;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .srow > span {
+      text-align: right;
+      padding: 0 2px;
+    }
+
+    .srow > span:first-child { text-align: left; }
+
+    .srow.head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg);
+      border-top: 0;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--muted-2);
+      letter-spacing: 0;
+    }
+
+    .srow .c-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .srow.ins {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      border-top: 1px dashed var(--line-strong);
+      border-bottom: 1px dashed var(--line-strong);
+      border-radius: 5px;
+      background: rgba(230, 237, 243, .05);
+      padding: 5px 8px;
+      margin: 1px 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: normal;
+    }
+
+    .srow.ins svg {
+      width: 11px;
+      height: 11px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .srow.ins .ins-bal {
+      margin-left: auto;
+      padding-left: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .srow.total {
+      border-top: 1px solid var(--line);
+      font-weight: 750;
+      color: var(--ink);
+      min-height: 36px;
+    }
+
+    .srow.total .c-k { color: var(--ink); }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      padding: 11px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--card);
+      flex: none;
+    }
+
+    .modal-foot p {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--muted-2);
+      line-height: 1.5;
+    }
+
+    .modal-foot p svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== Footer ===== */
+    .site-foot {
+      padding: 28px 0 44px;
+      border-top: 1px solid var(--line-soft);
+      margin-top: 20px;
+    }
+
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .foot-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--btn-text);
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .foot-links a:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--btn-text);
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 28px);
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--ink);
+      font-size: .86rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-msg { min-width: 0; }
+
+    /* ===== Responsive ===== */
+    @media (min-width: 641px) and (max-width: 999px) {
+      .tool-grid { max-width: 680px; margin: 0 auto; }
+    }
+
+    @media (min-width: 1000px) {
+      .tool-grid {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        gap: 22px;
+      }
+      .col-input, .col-result { gap: 14px; }
+      .tab { height: 42px; font-size: 13px; }
+      .input-card { padding: 18px; }
+      .early-card { padding: 16px 18px 16px; }
+      .hero-card { padding: 20px 20px 18px; }
+      .hero-amount .num { font-size: 42px; }
+      .hero-amount .unit { font-size: 22px; }
+      .split-card, .amort-card { padding: 16px; }
+      .cmp { padding: 14px 15px 14px; }
+      .save-strip { padding: 12px 14px; }
+      .btn-action { height: 48px; font-size: 13.5px; }
+      .arow { min-height: 30px; font-size: 11px; }
+      .notes-card { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 20px; gap: 16px; }
+      .modal-backdrop { align-items: center; padding: 20px; }
+      .modal { width: min(760px, 100%); max-height: min(86vh, 820px); border: 1px solid var(--line); border-radius: 14px; }
+      .srow { grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); min-height: 34px; font-size: 12px; }
+      .modal-head { padding: 18px 20px 14px; }
+      .sched-wrap { padding: 0 20px; }
+      .modal-foot { padding: 12px 20px; }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(1120px, 100% - 32px); }
+      .hero { padding: 24px 0 18px; }
+      .hero-lead { font-size: .92rem; }
+    }
+
+    @media (max-width: 480px) {
+      .brand-name { display: none; }
+      .topnav { gap: 6px; }
+      .topnav a { padding: 7px 10px; font-size: .8rem; }
+      .topbar-inner { min-height: 56px; }
+    }
+
+    @media (max-width: 360px) {
+      .hero-amount .num { font-size: 32px; }
+      .cmp-best .cmp-amt { font-size: 18px; }
+      .cmp-amt { font-size: 17px; }
+      .early-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .9fr); }
+      .eb-label { font-size: 9.5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../" aria-label="포트폴리오 홈으로">
+        <span class="brand-mark" aria-hidden="true">YH</span>
+        <span class="brand-name">무료 웹도구</span>
+      </a>
+      <nav class="topnav" aria-label="바로가기">
+        <a class="nav-portfolio" href="../../">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          포트폴리오
+        </a>
+        <a class="nav-blog" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">
+          늘보의 AI 개발 노트
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">tools/loan-calculator</p>
+        <h1>대출 이자 <span class="h1-dot">·</span> 상환 시뮬레이터</h1>
+        <p class="hero-lead">원리금균등·원금균등·만기일시 상환의 월 납입금과 총 이자를 비교하고, 중도상환으로 아끼는 이자와 단축되는 만기까지 계산해요. 입력값은 서버로 보내지 않고 이 브라우저 안에서만 계산돼요.</p>
+        <ul class="hero-chips" aria-label="도구 특징">
+          <li><span class="dot" aria-hidden="true"></span>3가지 상환 방식 + 중도상환 비교</li>
+          <li><span class="dot" aria-hidden="true"></span>원 단위 반올림 · 마지막 회차 차액 정산</li>
+          <li><span class="dot" aria-hidden="true"></span>회차별 상환표 CSV 저장</li>
+          <li><span class="dot" aria-hidden="true"></span>무료 · 회원가입 없음</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="container tool-wrap" aria-label="대출 이자 · 상환 시뮬레이터">
+      <div class="tool-grid">
+
+        <!-- ===== Left column: inputs ===== -->
+        <div class="col-input">
+          <div class="local-badge">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="7.2" width="9.2" height="6.6" rx="1.6"/><path d="M5.5 7.2V5.3a2.5 2.5 0 0 1 5 0v1.9"/></svg>
+            <span>로컬 계산 · 서버 전송 없음</span>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="상환 방식">
+            <button class="tab active" type="button" role="tab" id="tab-equal" data-mode="equal" aria-selected="true" aria-controls="calcResults">원리금균등</button>
+            <button class="tab" type="button" role="tab" id="tab-principal" data-mode="principal" aria-selected="false" aria-controls="calcResults" tabindex="-1">원금균등</button>
+            <button class="tab" type="button" role="tab" id="tab-bullet" data-mode="bullet" aria-selected="false" aria-controls="calcResults" tabindex="-1">만기일시</button>
+            <button class="tab" type="button" role="tab" id="tab-early" data-mode="early" aria-selected="false" aria-controls="earlyResults" tabindex="-1">중도상환</button>
+          </div>
+
+          <section class="card input-card" aria-label="대출 조건 입력">
+            <div class="card-head">
+              <h2 class="card-title">
+                <svg class="title-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.6" y="1.8" width="10.8" height="12.4" rx="2"/><path d="M5.2 5.4h5.6"/><path d="M5.2 9h.01M8 9h.01M10.8 9h.01M5.2 11.4h.01M8 11.4h.01M10.8 11.4h.01"/></svg>
+                대출 조건
+              </h2>
+              <button class="btn-mini" id="btnResetAll" type="button" title="모든 입력값을 기본값으로 되돌려요">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.4-3.4"/><path d="M3 2.8v2.6h2.6"/></svg>
+                초기화
+              </button>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label class="f-label" for="principal">대출 원금</label>
+                <span class="f-hint">1만원 단위</span>
+              </div>
+              <div class="input-box big">
+                <input id="principal" class="f-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="20,000,000" aria-label="대출 원금 (원)">
+                <span class="f-unit">원</span>
+              </div>
+              <div class="chips" id="principalChips">
+                <button class="chip" type="button" data-add="1000000">+100만</button>
+                <button class="chip" type="button" data-add="5000000">+500만</button>
+                <button class="chip" type="button" data-add="10000000">+1,000만</button>
+                <button class="chip ghost" id="btnPrincipalReset" type="button">초기화</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <div class="field-top">
+                  <label class="f-label" for="rate">연 이자율</label>
+                </div>
+                <div class="input-box">
+                  <input id="rate" class="f-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="6.0" aria-label="연 이자율 (퍼센트)">
+                  <span class="f-unit">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-top">
+                  <label class="f-label" for="term">대출 기간</label>
+                </div>
+                <div class="input-box">
+                  <input id="term" class="f-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="36" aria-label="대출 기간 (개월)">
+                  <span class="f-unit">개월</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chips chips-term" id="termChips">
+              <button class="chip" type="button" data-term="12">12개월</button>
+              <button class="chip" type="button" data-term="24">24개월</button>
+              <button class="chip active" type="button" data-term="36" aria-pressed="true">36개월</button>
+              <button class="chip" type="button" data-term="60">60개월</button>
+            </div>
+
+            <p class="form-error" id="formError" role="alert" hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2l6 10.6H2z"/><path d="M8 6.4v2.8"/><path d="M8 11h.01"/></svg>
+              <span id="formErrorText"></span>
+            </p>
+          </section>
+
+          <section class="card early-card" id="earlyCard" aria-label="중도상환 조건" hidden>
+            <div class="card-head">
+              <h2 class="card-title">
+                <svg class="title-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.6v10.2"/><path d="M4.2 9.2L8 13l3.8-3.8"/></svg>
+                중도상환 조건
+              </h2>
+              <span class="card-c">월 납입금 유지 · 만기 단축</span>
+            </div>
+            <div class="early-grid">
+              <label class="ebox">
+                <span class="eb-label">여유 자금 중도상환</span>
+                <span class="eb-val">
+                  <input id="prepay" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="5,000,000" aria-label="중도상환 금액 (원)">
+                  <span class="eb-unit">원</span>
+                </span>
+              </label>
+              <label class="ebox">
+                <span class="eb-label">적용 시점</span>
+                <span class="eb-val">
+                  <input id="applyAt" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="12" aria-label="중도상환 적용 시점 (회차 후)">
+                  <span class="eb-unit">회차 후</span>
+                </span>
+              </label>
+              <label class="ebox">
+                <span class="eb-label">수수료율</span>
+                <span class="eb-val">
+                  <input id="feeRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.0" aria-label="중도상환 수수료율 (퍼센트)">
+                  <span class="eb-unit">%</span>
+                </span>
+              </label>
+            </div>
+            <p class="early-note" id="earlyNote"></p>
+          </section>
+        </div>
+
+        <!-- ===== Right column: results ===== -->
+        <div class="col-result">
+
+          <section class="invalid-card" id="invalidPanel" aria-live="polite" hidden>
+            <span class="invalid-ico" aria-hidden="true">
+              <svg viewBox="0 0 16 16"><path d="M8 2.2l6 10.6H2z"/><path d="M8 6.4v2.8"/><path d="M8 11h.01"/></svg>
+            </span>
+            <h2>입력값을 확인해 주세요</h2>
+            <p id="invalidMsg">대출 원금을 1원 이상 입력해 주세요.</p>
+          </section>
+
+          <!-- Calculation results (3 repayment modes) -->
+          <div class="calc-results" id="calcResults">
+            <section class="hero-card" aria-label="월 납입금 요약">
+              <div class="hero-top">
+                <span class="hero-label"><span class="dot" aria-hidden="true"></span><span id="heroLabelText">월 납입금</span></span>
+                <span class="hero-badge" id="heroBadge">원리금균등 · 36회</span>
+              </div>
+              <div class="hero-amount">
+                <span class="num" id="heroNum">608,439</span>
+                <span class="unit">원</span>
+              </div>
+              <div class="hero-sub" id="heroSub">총 상환액 <b>21,903,794</b> · 총 이자 <b>1,903,794</b></div>
+              <div class="stack" id="stack" role="img" aria-label="원금 91.3%, 총 이자 8.7%">
+                <i class="s1" id="stackP"></i>
+                <i class="s2" id="stackI"></i>
+              </div>
+              <div class="legend">
+                <div class="lg">
+                  <span class="lg-top"><i class="lg-sw sw1" aria-hidden="true"></i>원금</span>
+                  <span class="lg-val"><b id="legendPVal">20,000,000원</b><span id="legendPPct">91.3%</span></span>
+                </div>
+                <div class="lg">
+                  <span class="lg-top"><i class="lg-sw sw2" aria-hidden="true"></i>총 이자</span>
+                  <span class="lg-val"><b id="legendIVal">1,903,794원</b><span id="legendIPct">8.7%</span></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card split-card" aria-label="첫 회차와 마지막 회차 납입 구조">
+              <div class="split-head">
+                <span class="card-t">납입 구조</span>
+                <span class="card-c">첫 회차 · 마지막 회차</span>
+              </div>
+              <div class="split-grid">
+                <div class="split-cell">
+                  <div class="split-top">
+                    <span class="split-name">첫 회차</span>
+                    <span class="split-idx" id="firstIdx">1회차</span>
+                  </div>
+                  <div class="split-amt"><span id="firstAmt">608,439</span><span class="s-unit">원</span></div>
+                  <div class="mini-stack" id="firstStack" role="img" aria-label="첫 회차 원금 83.6%, 이자 16.4%"><i class="p" id="firstP" style="width:83.6%"></i><i class="i" id="firstI" style="width:16.4%"></i></div>
+                  <div class="split-meta" id="firstMeta">원금 <b>508,439</b> · 이자 <b>100,000</b></div>
+                </div>
+                <div class="split-cell">
+                  <div class="split-top">
+                    <span class="split-name">마지막 회차</span>
+                    <span class="split-idx" id="lastIdx">36회차</span>
+                  </div>
+                  <div class="split-amt"><span id="lastAmt">608,429</span><span class="s-unit">원</span></div>
+                  <div class="mini-stack" id="lastStack" role="img" aria-label="마지막 회차 원금 99.5%, 이자 0.5%"><i class="p" id="lastP" style="width:99.5%"></i><i class="i" id="lastI" style="width:0.5%"></i></div>
+                  <div class="split-meta" id="lastMeta">원금 <b>605,402</b> · 이자 <b>3,027</b></div>
+                </div>
+              </div>
+            </section>
+
+            <p class="foot-note">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.4v3.4"/><path d="M8 4.9h.01"/></svg>
+              <span>원 단위 반올림 · 마지막 회차 차액 정산</span>
+            </p>
+          </div>
+
+          <!-- Prepayment comparison results -->
+          <div class="early-results" id="earlyResults" hidden>
+            <div class="cmp-grid">
+              <section class="cmp" aria-label="그대로 납부 시">
+                <div class="cmp-head">
+                  <span class="cmp-tag">그대로 납부 시</span>
+                </div>
+                <span class="cmp-label">총 이자</span>
+                <div class="cmp-amt"><span id="baseInt">1,903,794</span><span class="c-unit">원</span></div>
+                <div class="cmp-rows">
+                  <div class="crow"><span>만기</span><b id="baseTerm">36개월</b></div>
+                  <div class="crow"><span>월 납입금</span><b id="baseMonthly">608,439원</b></div>
+                  <div class="crow"><span>총 상환액</span><b id="baseTotal">21,903,794원</b></div>
+                </div>
+              </section>
+              <section class="cmp cmp-best" aria-label="중도상환 시">
+                <div class="cmp-head">
+                  <span class="cmp-tag">중도상환 시</span>
+                  <span class="cmp-badge">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.4 4.6l4 4 2.8-2.4 4.4 4.6"/><path d="M9.8 10.8h4.2V6.6"/></svg>
+                    절감
+                  </span>
+                </div>
+                <span class="cmp-label">아끼는 이자</span>
+                <div class="cmp-amt"><span id="earlySaved">522,840</span><span class="c-unit">원</span></div>
+                <div class="cmp-rows">
+                  <div class="crow"><span>단축 기간</span><b id="earlyShort">9개월</b></div>
+                  <div class="crow"><span>만기</span><b id="earlyTerm">27개월</b></div>
+                  <div class="crow"><span>총 이자</span><b id="earlyInt">1,380,954원</b></div>
+                </div>
+                <div class="cmp-foot" id="earlyFoot">수수료 0원 · 5,000,000 × 0.0%</div>
+              </section>
+            </div>
+
+            <section class="save-strip" aria-label="절감 요약">
+              <span class="save-ico" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><path d="M2.4 4.6l4 4 2.8-2.4 4.4 4.6"/><path d="M9.8 10.8h4.2V6.6"/></svg>
+              </span>
+              <div class="save-body">
+                <span class="save-title" id="saveTitle">이자 <b>522,840원</b> 절감 · 만기 <b>9개월</b> 단축</span>
+                <span class="save-sub" id="saveSub">중도상환 수수료 0원 (0.0%) · 잔액 13,728,118원에서 8,728,118원</span>
+              </div>
+            </section>
+
+            <section class="card amort-card" aria-label="상환표 미리보기">
+              <div class="amort-head">
+                <span class="card-t">상환표 미리보기</span>
+                <span class="card-c" id="amortMeta">중도상환 반영 · 27회차 · 단위 원</span>
+              </div>
+              <div class="amort-table" role="table" aria-label="회차별 납입액, 원금, 이자, 잔액">
+                <div class="arow ahead" role="row"><span class="c-k" role="columnheader">회차</span><span role="columnheader">납입액</span><span role="columnheader">원금</span><span role="columnheader">이자</span><span role="columnheader">잔액</span></div>
+                <div id="amortRows"></div>
+              </div>
+              <div class="amort-note" id="amortNote">13회차 이자 68,641원에서 43,641원으로 감소 · 27회차는 잔액 합산 납입</div>
+            </section>
+          </div>
+
+          <div class="action-bar">
+            <button class="btn-action primary" id="btnOpenSchedule" type="button">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M9.5 9.5V20"/></svg>
+              상환표 전체 보기
+            </button>
+            <a class="btn-action secondary" href="../../">허브로 돌아가기</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="container notes-section" aria-label="계산 기준">
+      <div class="card notes-card">
+        <div class="note-item">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.4v3.4"/><path d="M8 4.9h.01"/></svg>
+          <p><b>원 단위 반올림 · 마지막 회차 차액 정산</b>매월 이자는 잔액 × 월 이자율을 원 단위로 반올림하고, 마지막 회차에서 원금 합계가 대출 원금과 정확히 같아지도록 차액을 정산해요.</p>
+        </div>
+        <div class="note-item">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.4" y="3.2" width="11.2" height="10.4" rx="2"/><path d="M2.4 6.4h11.2"/><path d="M5.4 1.8v2.4M10.6 1.8v2.4"/></svg>
+          <p><b>중도상환은 만기 단축 방식</b>중도상환 후에도 매월 납입금을 그대로 유지하고, 줄어든 원금으로 만기를 앞당겨요. 수수료율을 입력하면 중도상환 수수료와 수수료 차감 후 순절감액도 함께 보여 드려요.</p>
+        </div>
+        <div class="note-item">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.4" y="7.2" width="9.2" height="6.6" rx="1.6"/><path d="M5.5 7.2V5.3a2.5 2.5 0 0 1 5 0v1.9"/></svg>
+          <p><b>로컬 계산 · 서버 전송 없음</b>입력한 금액과 상환표는 모두 이 브라우저 안에서만 계산되고, 어떤 값도 서버로 보내지 않아요. 상환표는 CSV 파일로 내려받을 수 있어요.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="container foot-inner">
+      <p>© 2026 김영환 (Kim YeongHwan) · 늘보의 무료 웹도구</p>
+      <div class="foot-links">
+        <a href="../../">포트폴리오 홈</a>
+        <a href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">늘보의 AI 개발 노트
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;margin-left:5px"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== Amortization schedule modal ===== -->
+  <div class="modal-backdrop" id="scheduleModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="modalTitle">상환표 전체</h2>
+          <p class="modal-sub" id="modalSub">원리금균등 · 36회차 · 단위 원</p>
+        </div>
+        <div class="modal-tools">
+          <button class="btn-csv" id="btnCsv" type="button">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5"/><path d="M5 7.2L8 10.2l3-3"/><path d="M3 12.8h10"/></svg>
+            CSV 다운로드
+          </button>
+          <button class="icon-btn" id="btnCloseModal" type="button" aria-label="상환표 닫기">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <div class="sched-wrap">
+          <div class="sched-table" role="table" aria-label="회차별 납입액, 원금, 이자, 잔액">
+            <div class="srow head" role="row">
+              <span class="c-k" role="columnheader">회차</span>
+              <span role="columnheader">납입액</span>
+              <span role="columnheader">원금</span>
+              <span role="columnheader">이자</span>
+              <span role="columnheader">잔액</span>
+            </div>
+            <div id="schedRows"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <p>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.4v3.4"/><path d="M8 4.9h.01"/></svg>
+          <span>원 단위 반올림 · 마지막 회차 차액 정산 · CSV는 UTF-8(BOM)로 저장</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULTS = { principal: 20000000, rate: 6.0, term: 36, prepay: 5000000, applyAt: 12, feeRate: 0.0 };
+      var MODES = {
+        equal: { label: '원리금균등' },
+        principal: { label: '원금균등' },
+        bullet: { label: '만기일시' },
+        early: { label: '중도상환' }
+      };
+      var MAX_PRINCIPAL = 9999999999;
+      var MAX_PRINCIPAL_DIGITS = 10;
+      var MAX_TERM = 600;
+
+      var DOWN_ICO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.6v10.2"/><path d="M4.2 9.2L8 13l3.8-3.8"/></svg>';
+
+      var state = {
+        mode: 'equal',
+        principal: DEFAULTS.principal,
+        rate: DEFAULTS.rate,
+        term: DEFAULTS.term,
+        prepay: DEFAULTS.prepay,
+        applyAt: DEFAULTS.applyAt,
+        feeRate: DEFAULTS.feeRate
+      };
+
+      var current = null;
+      var lastFocus = null;
+      var toastTimer = null;
+
+      function $(id) { return document.getElementById(id); }
+
+      /* ---------- formatting & parsing ---------- */
+      function fmt(n) {
+        var neg = n < 0;
+        var s = String(Math.abs(Math.round(n)));
+        s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return neg ? '-' + s : s;
+      }
+
+      function pctShare(part, whole) {
+        return whole > 0 ? Math.round(part / whole * 1000) / 10 : 0;
+      }
+
+      function pctRest(p) {
+        return Math.round((100 - p) * 10) / 10;
+      }
+
+      function formatRate(v) {
+        var s = Number(v).toFixed(2);
+        if (s.slice(-1) === '0') s = s.slice(0, -1);
+        return s;
+      }
+
+      function caretFromDigits(formatted, digitsBefore) {
+        if (digitsBefore <= 0) return 0;
+        var count = 0;
+        for (var i = 0; i < formatted.length; i++) {
+          var code = formatted.charCodeAt(i);
+          if (code >= 48 && code <= 57) count += 1;
+          if (count === digitsBefore) return i + 1;
+        }
+        return formatted.length;
+      }
+
+      function sanitizeDecimal(str, maxDecimals) {
+        var cleaned = String(str).replace(/[^\d.]/g, '');
+        var dot = cleaned.indexOf('.');
+        if (dot !== -1) {
+          cleaned = cleaned.slice(0, dot + 1) + cleaned.slice(dot + 1).replace(/\./g, '');
+          if (maxDecimals != null) cleaned = cleaned.slice(0, dot + 1 + maxDecimals);
+        }
+        var parts = cleaned.split('.');
+        if (parts[0].length > 3) {
+          parts[0] = parts[0].slice(0, 3);
+          cleaned = parts.join('.');
+        }
+        return cleaned;
+      }
+
+      /* ---------- math (rounding matches approved mockup math.json) ---------- */
+      function buildEqualPayment(P, ratePct, n) {
+        var r = ratePct / 100 / 12;
+        var M;
+        if (r === 0) {
+          M = Math.round(P / n);
+        } else {
+          M = Math.round(P * r / (1 - Math.pow(1 + r, -n)));
+        }
+        var bal = P;
+        var rows = [];
+        for (var k = 1; k <= n; k++) {
+          var it = Math.round(bal * r);
+          var pr = (k === n) ? bal : Math.min(Math.max(M - it, 0), bal);
+          bal -= pr;
+          rows.push({ k: k, pay: pr + it, principal: pr, interest: it, bal: Math.max(bal, 0) });
+          if (bal <= 0) break;
+        }
+        return { monthly: M, rows: rows };
+      }
+
+      function buildEqualPrincipal(P, ratePct, n) {
+        var r = ratePct / 100 / 12;
+        var base = Math.floor(P / n);
+        var bal = P;
+        var rows = [];
+        for (var k = 1; k <= n; k++) {
+          var it = Math.round(bal * r);
+          var pr = (k === n) ? bal : Math.min(base, bal);
+          bal -= pr;
+          rows.push({ k: k, pay: pr + it, principal: pr, interest: it, bal: Math.max(bal, 0) });
+          if (bal <= 0) break;
+        }
+        return { monthly: null, rows: rows };
+      }
+
+      function buildBullet(P, ratePct, n) {
+        var r = ratePct / 100 / 12;
+        var monthlyInterest = Math.round(P * r);
+        var rows = [];
+        var bal = P;
+        for (var k = 1; k <= n; k++) {
+          var pr = (k === n) ? P : 0;
+          var it = monthlyInterest;
+          bal -= pr;
+          rows.push({ k: k, pay: pr + it, principal: pr, interest: it, bal: Math.max(bal, 0) });
+        }
+        return { monthly: monthlyInterest, rows: rows };
+      }
+
+      function summarize(mode, rows, monthly) {
+        var totalPay = 0;
+        var totalInt = 0;
+        var totalPrincipal = 0;
+        rows.forEach(function (r) {
+          totalPay += r.pay;
+          totalInt += r.interest;
+          totalPrincipal += r.principal;
+        });
+        return {
+          mode: mode,
+          rows: rows,
+          term: rows.length,
+          monthly: monthly,
+          totalPay: totalPay,
+          totalInt: totalInt,
+          totalPrincipal: totalPrincipal,
+          first: rows[0],
+          last: rows[rows.length - 1]
+        };
+      }
+
+      function calcForMode(mode, P, ratePct, n) {
+        if (mode === 'principal') {
+          var ep = buildEqualPrincipal(P, ratePct, n);
+          return summarize('principal', ep.rows, null);
+        }
+        if (mode === 'bullet') {
+          var bl = buildBullet(P, ratePct, n);
+          return summarize('bullet', bl.rows, bl.monthly);
+        }
+        var eq = buildEqualPayment(P, ratePct, n);
+        return summarize('equal', eq.rows, eq.monthly);
+      }
+
+      function calcEarly(P, ratePct, n, prepay, applyAt, feePct) {
+        var r = ratePct / 100 / 12;
+        var eq = buildEqualPayment(P, ratePct, n);
+        var M = eq.monthly;
+        var base = summarize('equal', eq.rows, M);
+
+        var rows = [];
+        var bal = P;
+        var stopAt = Math.min(applyAt, base.term);
+
+        for (var k = 1; k <= stopAt; k++) {
+          var it = Math.round(bal * r);
+          var pr = (k === n) ? bal : Math.min(Math.max(M - it, 0), bal);
+          bal -= pr;
+          rows.push({ k: k, pay: pr + it, principal: pr, interest: it, bal: Math.max(bal, 0) });
+          if (bal <= 0) break;
+        }
+
+        var balBeforePrepay = bal;
+        var actualPrepay = Math.min(prepay, balBeforePrepay);
+        var fee = Math.round(actualPrepay * feePct / 100);
+        bal = balBeforePrepay - actualPrepay;
+
+        var prepayAfterK = (actualPrepay > 0 && rows.length === applyAt && applyAt <= base.term) ? applyAt : null;
+
+        var kNext = rows.length;
+        while (bal > 0 && kNext < n) {
+          kNext += 1;
+          var it2 = Math.round(bal * r);
+          var pr2 = Math.min(Math.max(M - it2, 0), bal);
+          bal -= pr2;
+          rows.push({ k: kNext, pay: pr2 + it2, principal: pr2, interest: it2, bal: Math.max(bal, 0) });
+        }
+        if (bal > 0) {
+          kNext += 1;
+          var it3 = Math.round(bal * r);
+          rows.push({ k: kNext, pay: bal + it3, principal: bal, interest: it3, bal: 0 });
+          bal = 0;
+        }
+
+        var totalInt = 0;
+        var rowsPay = 0;
+        var sumPrincipal = 0;
+        rows.forEach(function (row) {
+          totalInt += row.interest;
+          rowsPay += row.pay;
+          sumPrincipal += row.principal;
+        });
+
+        return {
+          mode: 'early',
+          base: base,
+          rows: rows,
+          term: rows.length,
+          shortened: base.term - rows.length,
+          monthly: M,
+          totalInt: totalInt,
+          rowsPay: rowsPay,
+          sumPrincipal: sumPrincipal,
+          totalPay: rowsPay + actualPrepay + fee,
+          fee: fee,
+          feeRate: feePct,
+          actualPrepay: actualPrepay,
+          balBeforePrepay: balBeforePrepay,
+          prepayAfterK: prepayAfterK,
+          savedInt: base.totalInt - totalInt,
+          totalPrincipal: sumPrincipal + actualPrepay,
+          first: rows[0],
+          last: rows[rows.length - 1]
+        };
+      }
+
+      /* ---------- validation ---------- */
+      function validate() {
+        var invalid = {};
+        var messages = [];
+        var P = state.principal;
+        var rate = state.rate;
+        var term = state.term;
+
+        if (!isFinite(P) || P <= 0) {
+          invalid.principal = true;
+          messages.push('대출 원금을 1원 이상 입력해 주세요.');
+        }
+        if (!isFinite(rate) || rate < 0 || rate > 100) {
+          invalid.rate = true;
+          messages.push('연 이자율은 0 ~ 100% 사이로 입력해 주세요.');
+        }
+        var termBad = !isFinite(term) || Math.floor(term) !== term || term < 1 || term > MAX_TERM;
+        if (termBad) {
+          invalid.term = true;
+          messages.push('대출 기간은 1 ~ ' + MAX_TERM + '개월 사이의 정수로 입력해 주세요.');
+        }
+
+        if (state.mode === 'early') {
+          if (!isFinite(state.prepay) || state.prepay < 0) {
+            invalid.prepay = true;
+            messages.push('중도상환 금액을 0원 이상으로 입력해 주세요.');
+          }
+          if (!isFinite(state.feeRate) || state.feeRate < 0 || state.feeRate > 100) {
+            invalid.feeRate = true;
+            messages.push('중도상환 수수료율은 0 ~ 100% 사이로 입력해 주세요.');
+          }
+          if (!termBad) {
+            if (term === 1) {
+              invalid.applyAt = true;
+              messages.push('대출 기간이 1개월이면 중도상환을 적용할 회차가 없어요. 기간을 2개월 이상으로 입력해 주세요.');
+            } else if (!isFinite(state.applyAt) || Math.floor(state.applyAt) !== state.applyAt || state.applyAt < 1 || state.applyAt > term - 1) {
+              invalid.applyAt = true;
+              messages.push('적용 시점은 1 ~ ' + (term - 1) + '회차 사이로 입력해 주세요.');
+            }
+          }
+        }
+
+        return { ok: messages.length === 0, message: messages[0] || '', invalid: invalid };
+      }
+
+      /* ---------- rendering ---------- */
+      function setBoxInvalid(input, on) {
+        var box = input.closest('.input-box, .ebox');
+        if (box) box.classList.toggle('invalid', !!on);
+        input.setAttribute('aria-invalid', on ? 'true' : 'false');
+      }
+
+      function markInvalid(invalid) {
+        setBoxInvalid($('principal'), invalid.principal);
+        setBoxInvalid($('rate'), invalid.rate);
+        setBoxInvalid($('term'), invalid.term);
+        setBoxInvalid($('prepay'), invalid.prepay);
+        setBoxInvalid($('applyAt'), invalid.applyAt);
+        setBoxInvalid($('feeRate'), invalid.feeRate);
+      }
+
+      function updateTermChips() {
+        var chips = document.querySelectorAll('#termChips .chip');
+        Array.prototype.forEach.call(chips, function (btn) {
+          var t = parseInt(btn.getAttribute('data-term'), 10);
+          var on = state.term === t;
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+
+      function fillSplit(prefix, row) {
+        $(prefix + 'Idx').textContent = row.k + '회차';
+        $(prefix + 'Amt').textContent = fmt(row.pay);
+        var pPct = pctShare(row.principal, row.pay);
+        var iPct = row.pay > 0 ? pctRest(pPct) : 0;
+        $(prefix + 'P').style.width = pPct + '%';
+        $(prefix + 'I').style.width = iPct + '%';
+        var stackEl = $(prefix + 'Stack');
+        stackEl.classList.toggle('zero-i', iPct <= 0);
+        stackEl.setAttribute('aria-label', '원금 ' + pPct.toFixed(1) + '%, 이자 ' + iPct.toFixed(1) + '%');
+        $(prefix + 'Meta').innerHTML = '원금 <b>' + fmt(row.principal) + '</b> · 이자 <b>' + fmt(row.interest) + '</b>';
+      }
+
+      function renderCalc(res) {
+        var label, amount, badge;
+        if (res.mode === 'equal') {
+          label = '월 납입금';
+          amount = res.monthly;
+          badge = '원리금균등 · ' + res.term + '회';
+        } else if (res.mode === 'principal') {
+          label = '첫 회차 납입금';
+          amount = res.first.pay;
+          badge = '원금균등 · ' + res.term + '회';
+        } else {
+          label = '월 이자';
+          amount = res.monthly;
+          badge = '만기일시 · ' + res.term + '회';
+        }
+
+        $('heroLabelText').textContent = label;
+        $('heroBadge').textContent = badge;
+        $('heroNum').textContent = fmt(amount);
+        $('heroSub').innerHTML = '총 상환액 <b>' + fmt(res.totalPay) + '</b> · 총 이자 <b>' + fmt(res.totalInt) + '</b>';
+
+        var pPct = pctShare(res.totalPrincipal, res.totalPay);
+        var iPct = pctRest(pPct);
+        $('stackP').style.flexGrow = String(pPct);
+        $('stackI').style.flexGrow = String(iPct);
+        var stackEl = $('stack');
+        stackEl.classList.toggle('zero-i', iPct <= 0);
+        stackEl.setAttribute('aria-label', '원금 ' + pPct.toFixed(1) + '%, 총 이자 ' + iPct.toFixed(1) + '%');
+
+        $('legendPVal').textContent = fmt(res.totalPrincipal) + '원';
+        $('legendPPct').textContent = pPct.toFixed(1) + '%';
+        $('legendIVal').textContent = fmt(res.totalInt) + '원';
+        $('legendIPct').textContent = iPct.toFixed(1) + '%';
+
+        fillSplit('first', res.first);
+        fillSplit('last', res.last);
+      }
+
+      function renderEarly(res) {
+        var base = res.base;
+
+        $('baseInt').textContent = fmt(base.totalInt);
+        $('baseTerm').textContent = base.term + '개월';
+        $('baseMonthly').textContent = fmt(base.monthly) + '원';
+        $('baseTotal').textContent = fmt(base.totalPay) + '원';
+
+        $('earlySaved').textContent = fmt(res.savedInt);
+        $('earlyShort').textContent = res.shortened + '개월';
+        $('earlyTerm').textContent = res.term + '개월';
+        $('earlyInt').textContent = fmt(res.totalInt) + '원';
+        $('earlyFoot').textContent = '수수료 ' + fmt(res.fee) + '원 · ' + fmt(res.actualPrepay) + ' × ' + formatRate(res.feeRate) + '%';
+
+        var instant = res.prepayAfterK !== null && res.term === res.prepayAfterK;
+        var titleEl = $('saveTitle');
+        var subEl = $('saveSub');
+        if (res.actualPrepay <= 0) {
+          titleEl.textContent = '중도상환 금액이 0원이라 절감 효과가 없어요';
+          subEl.textContent = '중도상환 금액을 입력하면 아끼는 이자와 단축되는 만기를 계산해 드려요.';
+        } else {
+          titleEl.innerHTML = '이자 <b>' + fmt(res.savedInt) + '원</b> 절감 · 만기 <b>' + res.shortened + '개월</b> 단축';
+          var sub = '중도상환 수수료 ' + fmt(res.fee) + '원 (' + formatRate(res.feeRate) + '%) · ';
+          if (instant) {
+            sub += '잔액 ' + fmt(res.balBeforePrepay) + '원 전액 상환 완료';
+          } else {
+            sub += '잔액 ' + fmt(res.balBeforePrepay) + '원에서 ' + fmt(res.balBeforePrepay - res.actualPrepay) + '원';
+          }
+          if (res.fee > 0) sub += ' · 수수료 차감 후 순절감 ' + fmt(res.savedInt - res.fee) + '원';
+          subEl.textContent = sub;
+        }
+
+        var noteEl = $('earlyNote');
+        if (state.prepay > res.balBeforePrepay && res.actualPrepay > 0) {
+          noteEl.textContent = '중도상환 금액이 남은 원금보다 커서 잔액 ' + fmt(res.balBeforePrepay) + '원만 전액 상환했어요.';
+        } else if (res.actualPrepay <= 0 && state.prepay > 0) {
+          noteEl.textContent = '적용 시점에 남은 원금이 없어 중도상환이 적용되지 않았어요.';
+        } else {
+          noteEl.textContent = '';
+        }
+
+        $('amortMeta').textContent = '중도상환 반영 · ' + res.term + '회차 · 단위 원';
+
+        var byK = {};
+        res.rows.forEach(function (r) { byK[r.k] = r; });
+        var baseByK = {};
+        base.rows.forEach(function (r) { baseByK[r.k] = r; });
+
+        var ks = [];
+        [1, 2, res.prepayAfterK, res.prepayAfterK ? res.prepayAfterK + 1 : null, res.term].forEach(function (k) {
+          if (k != null && byK[k] && ks.indexOf(k) === -1) ks.push(k);
+        });
+        ks.sort(function (a, b) { return a - b; });
+
+        var html = '';
+        ks.forEach(function (k) {
+          var r = byK[k];
+          var isLast = (k === res.term);
+          html += '<div class="arow' + (isLast ? ' last' : '') + '" role="row">' +
+            '<span class="c-k">' + k + '회차</span>' +
+            '<span>' + fmt(r.pay) + '</span>' +
+            '<span>' + fmt(r.principal) + '</span>' +
+            '<span>' + fmt(r.interest) + '</span>' +
+            '<span>' + fmt(r.bal) + '</span>' +
+            '</div>';
+          if (res.prepayAfterK === k) {
+            var balAfter = res.balBeforePrepay - res.actualPrepay;
+            var insText = (res.term === k)
+              ? '중도상환 ' + fmt(res.actualPrepay) + '원 전액 상환 완료'
+              : '중도상환 ' + fmt(res.actualPrepay) + '원 적용';
+            html += '<div class="arow ins" role="row">' + DOWN_ICO +
+              '<span>' + insText + '</span>' +
+              '<span class="ins-bal">잔액 ' + fmt(balAfter) + '원</span>' +
+              '</div>';
+          }
+        });
+        $('amortRows').innerHTML = html;
+
+        var note;
+        if (res.prepayAfterK === null) {
+          note = '중도상환이 적용되지 않아 상환표가 그대로 유지돼요.';
+        } else if (res.term === res.prepayAfterK) {
+          note = res.prepayAfterK + '회차 후 잔액 ' + fmt(res.balBeforePrepay) + '원 전액 상환 완료 · 추가 이자 없음';
+        } else {
+          var next = byK[res.prepayAfterK + 1];
+          var baseNext = baseByK[res.prepayAfterK + 1];
+          if (next && baseNext && baseNext.interest !== next.interest) {
+            note = (res.prepayAfterK + 1) + '회차 이자 ' + fmt(baseNext.interest) + '원에서 ' + fmt(next.interest) + '원으로 감소 · ' + res.term + '회차는 잔액 합산 납입';
+          } else {
+            note = res.term + '회차는 잔액 합산 납입 · 총 ' + res.term + '회차로 만기 단축';
+          }
+        }
+        $('amortNote').textContent = note;
+      }
+
+      function render() {
+        updateTermChips();
+        var v = validate();
+        markInvalid(v.invalid);
+
+        var errEl = $('formError');
+        if (!v.ok) {
+          errEl.hidden = false;
+          $('formErrorText').textContent = v.message;
+          $('invalidPanel').hidden = false;
+          $('invalidMsg').textContent = v.message;
+          $('calcResults').hidden = true;
+          $('earlyResults').hidden = true;
+          $('btnOpenSchedule').disabled = true;
+          current = null;
+          return;
+        }
+
+        errEl.hidden = true;
+        $('invalidPanel').hidden = true;
+        $('btnOpenSchedule').disabled = false;
+
+        if (state.mode === 'early') {
+          current = calcEarly(state.principal, state.rate, state.term, state.prepay, state.applyAt, state.feeRate);
+          $('calcResults').hidden = true;
+          $('earlyResults').hidden = false;
+          renderEarly(current);
+        } else {
+          current = calcForMode(state.mode, state.principal, state.rate, state.term);
+          $('calcResults').hidden = false;
+          $('earlyResults').hidden = true;
+          renderCalc(current);
+        }
+      }
+
+      /* ---------- schedule modal ---------- */
+      function renderSchedule(res) {
+        var html = '';
+        res.rows.forEach(function (r) {
+          html += '<div class="srow inst" role="row" data-k="' + r.k + '">' +
+            '<span class="c-k" role="cell">' + r.k + '회차</span>' +
+            '<span role="cell">' + fmt(r.pay) + '</span>' +
+            '<span role="cell">' + fmt(r.principal) + '</span>' +
+            '<span role="cell">' + fmt(r.interest) + '</span>' +
+            '<span role="cell">' + fmt(r.bal) + '</span>' +
+            '</div>';
+          if (res.mode === 'early' && res.prepayAfterK === r.k) {
+            var balAfter = res.balBeforePrepay - res.actualPrepay;
+            var insText = (res.term === r.k)
+              ? '중도상환 ' + fmt(res.actualPrepay) + '원 전액 상환 완료'
+              : '중도상환 ' + fmt(res.actualPrepay) + '원 적용';
+            html += '<div class="srow ins" role="row">' + DOWN_ICO +
+              '<span>' + insText + '</span>' +
+              '<span class="ins-bal">잔액 ' + fmt(balAfter) + '원</span>' +
+              '</div>';
+          }
+        });
+
+        var totalPay = res.mode === 'early' ? (res.rowsPay + res.actualPrepay) : res.totalPay;
+        var totalPrincipal = res.mode === 'early' ? (res.sumPrincipal + res.actualPrepay) : res.totalPrincipal;
+        html += '<div class="srow total" role="row">' +
+          '<span class="c-k" role="cell">합계</span>' +
+          '<span role="cell">' + fmt(totalPay) + '</span>' +
+          '<span role="cell">' + fmt(totalPrincipal) + '</span>' +
+          '<span role="cell">' + fmt(res.totalInt) + '</span>' +
+          '<span role="cell">0</span>' +
+          '</div>';
+        $('schedRows').innerHTML = html;
+
+        var sub;
+        if (res.mode === 'early') {
+          sub = '중도상환 반영 · ' + res.term + '회차 · 단위 원 · 총 이자 ' + fmt(res.totalInt) + '원' +
+            (res.fee > 0 ? ' · 수수료 ' + fmt(res.fee) + '원' : '');
+        } else {
+          sub = MODES[res.mode].label + ' · ' + res.term + '회차 · 단위 원 · 총 이자 ' + fmt(res.totalInt) + '원';
+        }
+        $('modalSub').textContent = sub;
+      }
+
+      function openModal() {
+        if (!current) return;
+        lastFocus = document.activeElement;
+        renderSchedule(current);
+        $('scheduleModal').hidden = false;
+        document.body.style.overflow = 'hidden';
+        $('modalBody').scrollTop = 0;
+        $('btnCloseModal').focus();
+      }
+
+      function closeModal() {
+        if ($('scheduleModal').hidden) return;
+        $('scheduleModal').hidden = true;
+        document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+
+      /* ---------- CSV ---------- */
+      function buildCsv(res) {
+        var lines = ['회차,납입액,원금,이자,잔액,비고'];
+        res.rows.forEach(function (r) {
+          lines.push([r.k, r.pay, r.principal, r.interest, r.bal, ''].join(','));
+          if (res.mode === 'early' && res.prepayAfterK === r.k) {
+            var balAfter = res.balBeforePrepay - res.actualPrepay;
+            var note = r.k + '회차 후 중도상환' + (res.fee > 0 ? ' · 수수료 ' + res.fee + '원' : '');
+            lines.push(['중도상환', res.actualPrepay, res.actualPrepay, 0, balAfter, '"' + note + '"'].join(','));
+          }
+        });
+        var totalPay = res.mode === 'early' ? (res.rowsPay + res.actualPrepay) : res.totalPay;
+        var totalPrincipal = res.mode === 'early' ? (res.sumPrincipal + res.actualPrepay) : res.totalPrincipal;
+        lines.push(['합계', totalPay, totalPrincipal, res.totalInt, 0, ''].join(','));
+        return '\uFEFF' + lines.join('\r\n');
+      }
+
+      function downloadCsv() {
+        if (!current) return;
+        var csv = buildCsv(current);
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '대출상환표_' + MODES[current.mode].label + '_' + current.term + '개월.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        showToast('CSV 파일을 저장했어요');
+      }
+
+      /* ---------- toast ---------- */
+      function showToast(msg) {
+        $('toastMsg').textContent = msg;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2200);
+      }
+
+      /* ---------- inputs ---------- */
+      function bindMoneyInput(el, maxDigits, onChange) {
+        el.addEventListener('input', function () {
+          var raw = el.value;
+          var caret = (typeof el.selectionStart === 'number') ? el.selectionStart : raw.length;
+          var digitsBefore = raw.slice(0, caret).replace(/\D/g, '').length;
+          var digits = raw.replace(/\D/g, '').slice(0, maxDigits);
+          var formatted = digits === '' ? '' : fmt(parseInt(digits, 10));
+          el.value = formatted;
+          if (document.activeElement === el) {
+            var pos = caretFromDigits(formatted, digitsBefore);
+            try { el.setSelectionRange(pos, pos); } catch (e) {}
+          }
+          onChange(digits === '' ? NaN : parseInt(digits, 10));
+        });
+      }
+
+      function bindDecimalInput(el, maxDecimals, onChange) {
+        el.addEventListener('input', function () {
+          var before = el.value;
+          var cleaned = sanitizeDecimal(before, maxDecimals);
+          if (cleaned !== before) el.value = cleaned;
+          onChange((cleaned === '' || cleaned === '.') ? NaN : parseFloat(cleaned));
+        });
+        el.addEventListener('blur', function () {
+          var t = el.value;
+          if (t !== '' && t !== '.') {
+            var v = parseFloat(t);
+            if (isFinite(v) && v >= 0 && v <= 100) el.value = formatRate(v);
+          }
+        });
+      }
+
+      function bindIntInput(el, maxDigits, onChange) {
+        el.addEventListener('input', function () {
+          var cleaned = el.value.replace(/\D/g, '').slice(0, maxDigits);
+          if (cleaned !== el.value) el.value = cleaned;
+          onChange(cleaned === '' ? NaN : parseInt(cleaned, 10));
+        });
+      }
+
+      var principalEl = $('principal');
+      var prepayEl = $('prepay');
+
+      bindMoneyInput(principalEl, MAX_PRINCIPAL_DIGITS, function (v) {
+        state.principal = v;
+        render();
+      });
+      bindMoneyInput(prepayEl, MAX_PRINCIPAL_DIGITS, function (v) {
+        state.prepay = v;
+        render();
+      });
+
+      bindDecimalInput($('rate'), 2, function (v) {
+        state.rate = v;
+        render();
+      });
+      bindDecimalInput($('feeRate'), 2, function (v) {
+        state.feeRate = v;
+        render();
+      });
+
+      bindIntInput($('term'), 3, function (v) {
+        state.term = v;
+        render();
+      });
+      bindIntInput($('applyAt'), 3, function (v) {
+        state.applyAt = v;
+        render();
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('#principalChips .chip[data-add]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var add = parseInt(btn.getAttribute('data-add'), 10);
+          var cur = isFinite(state.principal) ? state.principal : 0;
+          state.principal = Math.min(cur + add, MAX_PRINCIPAL);
+          principalEl.value = fmt(state.principal);
+          render();
+        });
+      });
+
+      $('btnPrincipalReset').addEventListener('click', function () {
+        state.principal = DEFAULTS.principal;
+        principalEl.value = fmt(DEFAULTS.principal);
+        render();
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('#termChips .chip'), function (btn) {
+        btn.addEventListener('click', function () {
+          state.term = parseInt(btn.getAttribute('data-term'), 10);
+          $('term').value = String(state.term);
+          render();
+        });
+      });
+
+      function syncInputs() {
+        principalEl.value = fmt(state.principal);
+        $('rate').value = formatRate(state.rate);
+        $('term').value = String(state.term);
+        prepayEl.value = fmt(state.prepay);
+        $('applyAt').value = String(state.applyAt);
+        $('feeRate').value = formatRate(state.feeRate);
+      }
+
+      $('btnResetAll').addEventListener('click', function () {
+        state.principal = DEFAULTS.principal;
+        state.rate = DEFAULTS.rate;
+        state.term = DEFAULTS.term;
+        state.prepay = DEFAULTS.prepay;
+        state.applyAt = DEFAULTS.applyAt;
+        state.feeRate = DEFAULTS.feeRate;
+        syncInputs();
+        render();
+        showToast('입력값을 기본값으로 되돌렸어요');
+      });
+
+      /* ---------- tabs ---------- */
+      var tabButtons = document.querySelectorAll('.tab');
+
+      function setMode(mode) {
+        if (!MODES[mode]) return;
+        state.mode = mode;
+        Array.prototype.forEach.call(tabButtons, function (b) {
+          var on = b.getAttribute('data-mode') === mode;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.setAttribute('tabindex', on ? '0' : '-1');
+        });
+        $('earlyCard').hidden = mode !== 'early';
+        render();
+      }
+
+      Array.prototype.forEach.call(tabButtons, function (btn, idx) {
+        btn.addEventListener('click', function () {
+          setMode(btn.getAttribute('data-mode'));
+        });
+        btn.addEventListener('keydown', function (e) {
+          var dir = 0;
+          if (e.key === 'ArrowRight') dir = 1;
+          else if (e.key === 'ArrowLeft') dir = -1;
+          else if (e.key === 'Home') dir = 0;
+          else if (e.key === 'End') dir = 0;
+          else return;
+          e.preventDefault();
+          var nextIdx;
+          if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabButtons.length - 1;
+          else nextIdx = (idx + dir + tabButtons.length) % tabButtons.length;
+          var next = tabButtons[nextIdx];
+          setMode(next.getAttribute('data-mode'));
+          next.focus();
+        });
+      });
+
+      /* ---------- modal & csv wiring ---------- */
+      $('btnOpenSchedule').addEventListener('click', openModal);
+      $('btnCloseModal').addEventListener('click', closeModal);
+      $('btnCsv').addEventListener('click', downloadCsv);
+      $('scheduleModal').addEventListener('click', function (e) {
+        if (e.target === this) closeModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      /* ---------- init ---------- */
+      syncInputs();
+      render();
+    })();
+  </script>
+</body>
+</html>
