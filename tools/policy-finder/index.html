@@ -1,0 +1,3367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>정부 지원 정책 찾기 (청년·농촌·지역별 지원금) | 늘보의 무료 웹도구</title>
+  <meta name="description" content="청년·농촌·귀농·주거·금융·지역별 정부 지원 정책과 지원금을 분류·지역·키워드로 찾아보고, 관심(찜)과 신청완료를 브라우저에 저장해 관리하는 무료 웹도구입니다. 공식 안내 기준 시드 데이터와 공공데이터포털 공공서비스(혜택) 정보 API 자동 갱신 구조를 사용합니다.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="정부 지원 정책 찾기 (청년·농촌·지역별 지원금)">
+  <meta property="og:description" content="청년·농촌·귀농·주거·금융·지역별 정부 지원 정책을 한곳에서 찾아보고 관심(찜)·신청완료를 관리하는 무료 웹도구">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/policy-finder/">
+  <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* palette — portfolio monochrome dark */
+      --ink: #f0f6fc;
+      --text: #e6edf3;
+      --text-2: #c9d1d9;
+      --muted: #8b949e;
+      --muted-2: #6e7681;
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #21262d;
+      --line: #30363d;
+      --line-soft: #21262d;
+      --line-strong: #484f58;
+
+      /* clickable buttons */
+      --btn-bg: #21262d;
+      --btn-border: #30363d;
+      --btn-text: #f0f6fc;
+      --btn-hover-bg: #30363d;
+      --btn-hover-border: #8b949e;
+      --btn-primary-bg: #f0f6fc;
+      --btn-primary-text: #0d1117;
+
+      --inv-bg: #e6edf3;
+      --inv-text: #0d1117;
+
+      --radius: 8px;
+      --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a { color: inherit; }
+    button, input { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    svg { display: block; flex: none; }
+
+    ::selection { background: #30363d; color: #f0f6fc; }
+
+    :focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: min(1120px, 100% - 40px);
+      margin: 0 auto;
+    }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    /* ===== Top bar ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13, 17, 23, .92);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 60px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      color: var(--ink);
+      font-size: .95rem;
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .topnav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      text-decoration: none;
+      font-size: .85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .topnav a:hover {
+      border-color: var(--btn-hover-border);
+      background: var(--btn-hover-bg);
+      color: var(--btn-text);
+    }
+
+    .topnav .ico { width: 13px; height: 13px; }
+
+    /* ===== Hero ===== */
+    .hero { padding: 34px 0 22px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: .74rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--muted);
+    }
+
+    .hero h1 {
+      margin-top: 10px;
+      font-size: clamp(1.55rem, 3.6vw, 2.3rem);
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.02em;
+      max-width: 840px;
+    }
+
+    .h1-dot { color: var(--muted); }
+
+    .hero-lead {
+      margin-top: 12px;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: .98rem;
+      line-height: 1.75;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      list-style: none;
+    }
+
+    .hero-chips li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .hero-chips .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex: none;
+    }
+
+    /* ===== Layout ===== */
+    .tool-wrap { padding-bottom: 10px; }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .col-input,
+    .col-result {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .local-badge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(22, 27, 34, .6);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .local-badge svg { width: 11px; height: 11px; color: var(--muted); }
+
+    /* ===== Tabs ===== */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .tab {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .tab:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 700;
+    }
+
+    .tab.active:hover { color: var(--inv-text); }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.015em;
+      color: var(--text);
+    }
+
+    .title-ico {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 27px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--btn-hover-border);
+      background: var(--btn-hover-bg);
+      color: var(--text);
+    }
+
+    .btn-mini svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== Input card ===== */
+    .input-card { padding: 15px 14px 14px; }
+
+    .field { min-width: 0; }
+
+    .field-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .f-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .f-hint {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--muted-2);
+      white-space: nowrap;
+    }
+
+    .input-box {
+      height: 42px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 11px;
+      gap: 6px;
+      min-width: 0;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--muted);
+      box-shadow: 0 0 0 3px rgba(139, 148, 158, .18);
+    }
+
+    .input-box.invalid,
+    .ebox.invalid { border-color: var(--text-2); }
+
+    .f-input {
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      padding: 0;
+      outline: none;
+    }
+
+    .input-box.big .f-input { font-size: 20px; }
+
+    .f-input::placeholder { color: var(--muted-2); font-weight: 600; }
+
+    .input-box .f-unit {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .chip {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex: none;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--card-2);
+      border-color: var(--muted);
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    .chip.ghost {
+      color: var(--muted-2);
+      border-style: dashed;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chips-term { margin-top: 7px; }
+    .chips-term .chip { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+
+    .form-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 9px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: var(--card-2);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .form-error[hidden] { display: none; }
+
+    .form-error svg {
+      width: 13px;
+      height: 13px;
+      margin-top: 2px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== Early repayment input card ===== */
+    .early-card { padding: 14px 13px 13px; }
+    .early-card[hidden] { display: none; }
+
+    .early-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, .9fr);
+      gap: 6px;
+    }
+
+    .ebox {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 8px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .ebox:focus-within {
+      border-color: var(--muted);
+      box-shadow: 0 0 0 3px rgba(139, 148, 158, .18);
+    }
+
+    .eb-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eb-val {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .eb-val input {
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      padding: 0;
+      outline: none;
+    }
+
+    .eb-val input::placeholder { color: var(--muted-2); font-weight: 600; }
+
+    .eb-val .eb-unit {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .early-note {
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .early-note:empty { display: none; }
+
+    /* ===== Hero (monthly payment) card ===== */
+    .hero-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 16px 15px;
+      min-width: 0;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .hero-label .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--inv-bg);
+      flex: none;
+    }
+
+    .hero-badge {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: rgba(13, 17, 23, .4);
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+
+    .hero-amount .num {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -.035em;
+      line-height: 1.12;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .hero-amount .unit {
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -.01em;
+      color: var(--text);
+      flex: none;
+    }
+
+    .hero-sub {
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: -.02em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.5;
+    }
+
+    .hero-sub b { color: var(--text); font-weight: 600; }
+
+    .stack {
+      margin-top: 13px;
+      height: 14px;
+      display: flex;
+      gap: 2px;
+    }
+
+    .stack i {
+      display: block;
+      flex-basis: 0;
+      flex-shrink: 1;
+      border-radius: 3px;
+      min-width: 0;
+    }
+
+    .stack .s1 { background: var(--inv-bg); }
+    .stack .s2 { background: var(--muted-2); min-width: 2px; }
+    .stack.zero-i .s2 { min-width: 0; }
+
+    .legend {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .lg {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .lg-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 550;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .lg-sw {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex: none;
+    }
+
+    .lg-sw.sw1 { background: var(--inv-bg); }
+    .lg-sw.sw2 { background: var(--muted-2); }
+
+    .lg-val {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+
+    .lg-val b {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: var(--text);
+    }
+
+    .lg-val span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* ===== Split card ===== */
+    .split-card { padding: 13px 13px 13px; }
+
+    .split-head,
+    .amort-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-t {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.015em;
+      color: var(--text);
+    }
+
+    .card-c {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .split-cell {
+      border: 1px solid var(--line-soft);
+      background: var(--bg);
+      border-radius: 9px;
+      padding: 10px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .split-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .split-name {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .split-idx {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--muted-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .split-amt {
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -.025em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .split-amt .s-unit {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .mini-stack {
+      height: 5px;
+      display: flex;
+      gap: 1px;
+      border-radius: 3px;
+      overflow: hidden;
+      background: var(--card-2);
+    }
+
+    .mini-stack i { display: block; height: 100%; }
+    .mini-stack .p { background: var(--inv-bg); }
+    .mini-stack .i { background: var(--muted-2); min-width: 2px; }
+    .mini-stack.zero-i .i { min-width: 0; }
+
+    .split-meta {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .split-meta b { color: var(--text); font-weight: 600; }
+
+    .foot-note {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 2px;
+      font-size: 10.5px;
+      color: var(--muted-2);
+      letter-spacing: -.01em;
+      line-height: 1.5;
+    }
+
+    .foot-note svg {
+      width: 12px;
+      height: 12px;
+      color: var(--muted-2);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== Early comparison ===== */
+    .early-results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .early-results[hidden] { display: none; }
+
+    .calc-results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .calc-results[hidden] { display: none; }
+
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .cmp {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .cmp-best {
+      border-color: var(--line-strong);
+      background: var(--card);
+    }
+
+    .cmp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 22px;
+    }
+
+    .cmp-tag {
+      font-size: 11.5px;
+      font-weight: 650;
+      letter-spacing: -.01em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .cmp-best .cmp-tag { color: var(--text); }
+
+    .cmp-badge {
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 9.5px;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .cmp-badge svg {
+      width: 10px;
+      height: 10px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .cmp-label {
+      margin-top: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .cmp-amt {
+      margin-top: 2px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.18;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .cmp-amt .c-unit {
+      font-size: 12px;
+      font-weight: 650;
+      margin-left: 2px;
+      letter-spacing: 0;
+      color: var(--text);
+    }
+
+    .cmp-best .cmp-amt { font-size: 21px; }
+    .cmp-best .cmp-amt .c-unit { font-size: 13px; }
+
+    .cmp-rows {
+      margin-top: 9px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .crow {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 23px;
+      padding: 4px 0 3px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 10.5px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .crow span {
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .crow b {
+      font-weight: 650;
+      font-size: 11px;
+      letter-spacing: -.015em;
+      color: var(--text);
+    }
+
+    .cmp-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 9.5px;
+      color: var(--muted-2);
+      letter-spacing: -.01em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .cmp-best .cmp-foot { color: var(--muted); }
+
+    .save-strip {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(22, 27, 34, .6);
+      padding: 10px 12px 10px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .save-ico {
+      width: 32px;
+      height: 32px;
+      flex: none;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .save-ico svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .save-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .save-title {
+      font-size: 12.5px;
+      font-weight: 650;
+      letter-spacing: -.015em;
+      line-height: 1.35;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .save-title b { font-weight: 800; color: var(--ink); }
+
+    .save-sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== Amortization preview ===== */
+    .amort-card { padding: 12px 13px 12px; }
+
+    .amort-table {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #amortRows {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .arow {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: center;
+      min-height: 28px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 10.5px;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .arow > span {
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .arow > span:first-child { text-align: left; }
+
+    .arow.ahead {
+      min-height: 24px;
+      border-top: 0;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--muted-2);
+      letter-spacing: 0;
+    }
+
+    .arow .c-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .arow.ins {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      background: rgba(230, 237, 243, .05);
+      border-top: 1px dashed var(--line-strong);
+      border-bottom: 1px dashed var(--line-strong);
+      border-radius: 5px;
+      padding: 5px 8px;
+      margin: 1px 0;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -.01em;
+      white-space: normal;
+    }
+
+    .arow.ins svg {
+      width: 11px;
+      height: 11px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .arow.ins .ins-bal {
+      margin-left: auto;
+      padding-left: 6px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .arow.last {
+      border-top: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    .arow.last .c-k { color: var(--text); }
+
+    .amort-note {
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--muted-2);
+      letter-spacing: -.01em;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== Action bar ===== */
+    .action-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      height: 46px;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: -.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex: 1 1 0;
+      min-width: 0;
+      text-decoration: none;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .btn-action.primary {
+      background: var(--inv-bg);
+      border: 1px solid var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 700;
+    }
+
+    .btn-action.primary:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: var(--inv-text);
+    }
+
+    .btn-action.primary:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .btn-action.secondary {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .btn-action.secondary:hover {
+      border-color: var(--muted);
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .btn-action .ico { width: 15px; height: 15px; }
+
+    /* ===== Invalid panel ===== */
+    .invalid-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 20px 16px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    .invalid-card[hidden] { display: none; }
+
+    .invalid-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+
+    .invalid-ico svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .invalid-card h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -.015em;
+    }
+
+    .invalid-card p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ===== Notes ===== */
+    .notes-section { margin-top: 20px; }
+
+    .notes-card {
+      padding: 18px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .note-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .note-item svg {
+      width: 15px;
+      height: 15px;
+      margin-top: 3px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .note-item b {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--text);
+      font-weight: 650;
+      font-size: 12.5px;
+    }
+
+    /* ===== Modal ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(1, 4, 9, .72);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop[hidden] { display: none; }
+
+    .modal {
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 14px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      flex: none;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .modal-sub {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.55;
+    }
+
+    .modal-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+
+    .btn-csv {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .btn-csv:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    .btn-csv svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card-2);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--muted);
+      background: var(--btn-hover-bg);
+      color: var(--text);
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 0 16px;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .sched-wrap {
+      padding: 0 14px;
+    }
+
+    .sched-table {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .srow {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: center;
+      min-height: 32px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 11px;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .srow > span {
+      text-align: right;
+      padding: 0 2px;
+    }
+
+    .srow > span:first-child { text-align: left; }
+
+    .srow.head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg);
+      border-top: 0;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--muted-2);
+      letter-spacing: 0;
+    }
+
+    .srow .c-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .srow.ins {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      border-top: 1px dashed var(--line-strong);
+      border-bottom: 1px dashed var(--line-strong);
+      border-radius: 5px;
+      background: rgba(230, 237, 243, .05);
+      padding: 5px 8px;
+      margin: 1px 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: normal;
+    }
+
+    .srow.ins svg {
+      width: 11px;
+      height: 11px;
+      color: var(--muted);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .srow.ins .ins-bal {
+      margin-left: auto;
+      padding-left: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .srow.total {
+      border-top: 1px solid var(--line);
+      font-weight: 750;
+      color: var(--ink);
+      min-height: 36px;
+    }
+
+    .srow.total .c-k { color: var(--ink); }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      padding: 11px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--card);
+      flex: none;
+    }
+
+    .modal-foot p {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--muted-2);
+      line-height: 1.5;
+    }
+
+    .modal-foot p svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== Footer ===== */
+    .site-foot {
+      padding: 28px 0 44px;
+      border-top: 1px solid var(--line-soft);
+      margin-top: 20px;
+    }
+
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .foot-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--btn-text);
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .foot-links a:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--btn-text);
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 28px);
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--ink);
+      font-size: .86rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-msg { min-width: 0; }
+
+    /* ===== Responsive ===== */
+    @media (min-width: 641px) and (max-width: 999px) {
+      .tool-grid { max-width: 680px; margin: 0 auto; }
+    }
+
+    @media (min-width: 1000px) {
+      .tool-grid {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        gap: 22px;
+      }
+      .col-input, .col-result { gap: 14px; }
+      .tab { height: 42px; font-size: 13px; }
+      .input-card { padding: 18px; }
+      .early-card { padding: 16px 18px 16px; }
+      .hero-card { padding: 20px 20px 18px; }
+      .hero-amount .num { font-size: 42px; }
+      .hero-amount .unit { font-size: 22px; }
+      .split-card, .amort-card { padding: 16px; }
+      .cmp { padding: 14px 15px 14px; }
+      .save-strip { padding: 12px 14px; }
+      .btn-action { height: 48px; font-size: 13.5px; }
+      .arow { min-height: 30px; font-size: 11px; }
+      .notes-card { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 20px; gap: 16px; }
+      .modal-backdrop { align-items: center; padding: 20px; }
+      .modal { width: min(760px, 100%); max-height: min(86vh, 820px); border: 1px solid var(--line); border-radius: 14px; }
+      .srow { grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); min-height: 34px; font-size: 12px; }
+      .modal-head { padding: 18px 20px 14px; }
+      .sched-wrap { padding: 0 20px; }
+      .modal-foot { padding: 12px 20px; }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(1120px, 100% - 32px); }
+      .hero { padding: 24px 0 18px; }
+      .hero-lead { font-size: .92rem; }
+    }
+
+    @media (max-width: 480px) {
+      .brand-name { display: none; }
+      .topnav { gap: 6px; }
+      .topnav a { padding: 7px 10px; font-size: .8rem; }
+      .topbar-inner { min-height: 56px; }
+    }
+
+    @media (max-width: 360px) {
+      .hero-amount .num { font-size: 32px; }
+      .cmp-best .cmp-amt { font-size: 18px; }
+      .cmp-amt { font-size: 17px; }
+      .early-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .9fr); }
+      .eb-label { font-size: 9.5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+/* ===== policy-finder ===== */
+    .pf-source {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+
+    .pf-source-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      min-width: 0;
+      line-height: 1.5;
+    }
+
+    .pf-source-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .02em;
+      color: var(--muted-2);
+      text-transform: uppercase;
+    }
+
+    .pf-source-main strong {
+      color: var(--ink);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pf-sep { color: var(--muted-2); }
+
+    .pf-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pf-status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted-2);
+      flex: none;
+    }
+
+    .pf-status.on {
+      color: var(--text);
+      border-color: var(--line-strong);
+    }
+
+    .pf-status.on::before { background: var(--ink); }
+
+    .pf-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border: 1px solid var(--inv-bg);
+      border-radius: 999px;
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pf-badge.seed {
+      background: var(--card-2);
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .pf-source-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .pf-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pf-stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
+      min-width: 0;
+    }
+
+    .pf-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      line-height: 1.4;
+    }
+
+    .pf-stat strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 22px;
+      font-weight: 750;
+      line-height: 1.2;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pf-stat strong small {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .pf-controls {
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .pf-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .pf-tabs .tab {
+      height: 38px;
+      font-size: 12.5px;
+      min-width: 0;
+      padding: 0 4px;
+    }
+
+    .pf-filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, .8fr) minmax(0, .8fr) auto;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: end;
+    }
+
+    .pf-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .pf-label {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .pf-input,
+    .pf-select {
+      height: 40px;
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 11px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s ease;
+    }
+
+    .pf-input::placeholder { color: var(--muted-2); }
+
+    .pf-input:focus,
+    .pf-select:focus { border-color: var(--muted); }
+
+    .pf-select { padding: 0 8px; }
+
+    .pf-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .pf-toggle:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    .pf-toggle[aria-pressed="true"] {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    .pf-toggle .cnt {
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      opacity: .72;
+    }
+
+    .pf-resultbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 2px 10px;
+    }
+
+    .pf-resultcount {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pf-resultcount b { color: var(--text); font-weight: 650; }
+
+    .pf-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 7px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .pf-btn:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--btn-text);
+    }
+
+    .pf-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .pf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pf-card {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 15px;
+      min-width: 0;
+      cursor: pointer;
+      transition: border-color .15s ease;
+    }
+
+    .pf-card:hover { border-color: var(--line-strong); }
+
+    .pf-card.is-closed { opacity: .62; }
+
+    .pf-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pf-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 21px;
+      padding: 0 7px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .pf-tag.cat {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .pf-tag.live {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    .pf-card-title {
+      margin: 1px 0 0;
+      font-size: 15.5px;
+      font-weight: 750;
+      line-height: 1.4;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .pf-title-btn {
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .pf-title-btn:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--muted-2);
+    }
+
+    .pf-org {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .pf-summary {
+      font-size: 12.5px;
+      color: var(--text-2);
+      line-height: 1.62;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pf-highlight {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      max-width: 100%;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .pf-highlight .k {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      color: var(--muted-2);
+      flex: none;
+    }
+
+    .pf-highlight .v {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pf-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .pf-deadline-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 120px;
+      min-width: 0;
+    }
+
+    .pf-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 7px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .pf-pill.urgent {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    .pf-pill.soon {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .pf-pill.closed {
+      color: var(--muted-2);
+      border-color: var(--line-soft);
+      text-decoration: line-through;
+    }
+
+    .pf-pill.expected,
+    .pf-pill.always,
+    .pf-pill.text {
+      color: var(--text-2);
+      font-weight: 650;
+    }
+
+    .pf-deadline-text {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.4;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pf-marks {
+      display: inline-flex;
+      gap: 5px;
+      flex: none;
+    }
+
+    .pf-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .pf-mark:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--text);
+    }
+
+    .pf-mark[aria-pressed="true"] {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    .pf-mark svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .pf-mark .lbl-long { display: inline; }
+
+    .pf-empty,
+    .pf-error {
+      padding: 30px 16px;
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    .pf-empty[hidden],
+    .pf-error[hidden] { display: none; }
+
+    .pf-empty strong,
+    .pf-error strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pf-empty .pf-btn,
+    .pf-error .pf-btn { margin-top: 12px; }
+
+    /* ===== policy detail modal ===== */
+    .pf-modal { width: min(740px, 100%); }
+
+    .pf-modal-body { padding: 15px 15px 6px; }
+
+    .pf-detail-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 13px;
+    }
+
+    .pf-detail {
+      margin: 0;
+    }
+
+    .pf-detail > div {
+      padding: 11px 0;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .pf-detail > div:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .pf-detail dt {
+      margin-bottom: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .01em;
+      color: var(--muted);
+    }
+
+    .pf-detail dd {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.72;
+      color: var(--text);
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .pf-official {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 0 12px;
+      padding: 12px 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 650;
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    .pf-official:hover {
+      border-color: var(--muted);
+      background: var(--card-2);
+      color: var(--ink);
+    }
+
+    .pf-official .txt { min-width: 0; }
+
+    .pf-official small {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: min(64vw, 500px);
+    }
+
+    .pf-official svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pf-modal .btn-csv { text-decoration: none; }
+
+    .pf-modal .btn-csv[hidden] { display: none; }
+
+    .pf-modal-foot {
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pf-modal-marks {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 0 0 auto;
+    }
+
+    .pf-mark.pf-mark-lg {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 11.5px;
+    }
+
+    .pf-footnote {
+      font-size: 10px;
+      color: var(--muted-2);
+      line-height: 1.5;
+      min-width: 0;
+    }
+
+    .pf-loading { color: var(--muted); }
+
+    /* ===== Responsive ===== */
+    @media (min-width: 1000px) {
+      .pf-modal { width: min(740px, 100%); }
+      .pf-modal-body { padding: 20px 20px 6px; }
+      .pf-tabs .tab { height: 40px; font-size: 13px; }
+      .pf-stat strong { font-size: 24px; }
+      .pf-card { padding: 17px; }
+    }
+
+    @media (max-width: 999px) {
+      .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pf-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pf-filter-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .pf-field-search { grid-column: 1 / -1; }
+      .pf-toggle { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 640px) {
+      .pf-grid { grid-template-columns: minmax(0, 1fr); }
+      .pf-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+      .pf-tabs .tab { height: 36px; font-size: 12px; }
+      .pf-source { padding: 12px; }
+      .pf-source-main { font-size: 12px; gap: 5px 8px; }
+      .pf-stat { padding: 10px 11px; }
+      .pf-stat span { font-size: 10.5px; }
+      .pf-stat strong { font-size: 20px; }
+      .pf-card { padding: 14px; }
+      .pf-deadline-text { white-space: normal; }
+      .pf-modal-body { padding: 14px 14px 4px; }
+      .pf-official small { max-width: 62vw; }
+    }
+
+    @media (max-width: 380px) {
+      .pf-stats { gap: 6px; }
+      .pf-stat { padding: 9px 9px; }
+      .pf-stat strong { font-size: 18px; }
+      .pf-mark .lbl-long { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../" aria-label="포트폴리오 홈으로">
+        <span class="brand-mark" aria-hidden="true">YH</span>
+        <span class="brand-name">무료 웹도구</span>
+      </a>
+      <nav class="topnav" aria-label="바로가기">
+        <a class="nav-portfolio" href="../../">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          포트폴리오
+        </a>
+        <a class="nav-blog" href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">
+          늘보의 AI 개발 노트
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">tools/policy-finder</p>
+        <h1>정부 지원 정책 찾기</h1>
+        <p class="hero-lead">청년·농촌·귀농·주거·금융·지역별 정부 지원 정책과 지원금을 한곳에서 찾아보세요. 분류 탭·지역·키워드로 걸러 보고, 관심(찜)과 신청완료 상태는 이 브라우저에만 저장돼요. 회원가입 없이 무료로 써요.</p>
+        <ul class="hero-chips" aria-label="도구 특징">
+          <li><span class="dot" aria-hidden="true"></span>공식 안내 기준 시드 데이터</li>
+          <li><span class="dot" aria-hidden="true"></span>관심(찜)·신청완료 로컬 저장</li>
+          <li><span class="dot" aria-hidden="true"></span>매일 오전 6시 자동 갱신 구조</li>
+          <li><span class="dot" aria-hidden="true"></span>무료 · 회원가입 없음</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="container tool-wrap" aria-label="정부 지원 정책 찾기">
+      <div class="pf-source card" id="sourceBar" aria-live="polite">
+        <div class="pf-source-main">
+          <span class="pf-source-k">마지막 갱신</span>
+          <strong id="metaUpdated">불러오는 중…</strong>
+          <span class="pf-sep" aria-hidden="true">·</span>
+          <span class="pf-source-k">데이터 출처</span>
+          <span id="metaSource">행정안전부 공공서비스(혜택) 정보 API</span>
+          <span class="pf-status" id="metaStatus">확인 중</span>
+          <span class="pf-badge seed" id="metaBadge">시드 데이터</span>
+        </div>
+        <p class="pf-source-note" id="metaNote">정책 데이터를 불러오고 있어요.</p>
+      </div>
+
+      <div class="pf-stats" role="group" aria-label="정책 요약">
+        <div class="pf-stat">
+          <span>전체 정책</span>
+          <strong id="statTotal">0</strong>
+        </div>
+        <div class="pf-stat">
+          <span>마감 임박 (30일 이내)</span>
+          <strong id="statUrgent">0</strong>
+        </div>
+        <div class="pf-stat">
+          <span>내 체크 (관심·신청완료)</span>
+          <strong id="statMine">0</strong>
+        </div>
+      </div>
+
+      <section class="pf-controls card" aria-label="정책 필터">
+        <div class="tabs pf-tabs" role="tablist" id="categoryTabs" aria-label="분류"></div>
+        <div class="pf-filter-row">
+          <div class="pf-field pf-field-search">
+            <label class="pf-label" for="searchInput">키워드 검색</label>
+            <input class="pf-input" id="searchInput" type="search" autocomplete="off" placeholder="제목·요약·지원대상·기관명 검색">
+          </div>
+          <div class="pf-field">
+            <label class="pf-label" for="regionSelect">지역</label>
+            <select class="pf-select" id="regionSelect" aria-label="지역 선택"></select>
+          </div>
+          <div class="pf-field">
+            <label class="pf-label" for="sortSelect">정렬</label>
+            <select class="pf-select" id="sortSelect" aria-label="정렬">
+              <option value="deadline">마감 임박순</option>
+              <option value="latest">최신순</option>
+              <option value="title">제목순</option>
+            </select>
+          </div>
+          <button class="pf-toggle" id="btnMine" type="button" aria-pressed="false">
+            내 체크만 보기
+            <span class="cnt" id="mineCount">0</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="pf-resultbar">
+        <p class="pf-resultcount" id="resultCount" aria-live="polite">정책을 불러오는 중…</p>
+        <div class="pf-actions">
+          <button class="pf-btn" id="btnCopyJson" type="button">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.2" y="5.2" width="8" height="8" rx="1.5"/><path d="M3 10.8V3.8a1.2 1.2 0 0 1 1.2-1.2h7"/></svg>
+            JSON 복사
+          </button>
+          <button class="pf-btn" id="btnDownloadJson" type="button">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.2"/><path d="M5 6.9L8 9.9l3-3"/><path d="M2.8 13h10.4"/></svg>
+            JSON 내려받기
+          </button>
+        </div>
+      </div>
+
+      <div class="pf-grid" id="policyGrid" aria-live="polite"></div>
+
+      <div class="pf-empty" id="emptyState" hidden>
+        <strong>조건에 맞는 정책이 없어요</strong>
+        <span id="emptyHint">검색어나 필터를 바꿔 보세요.</span>
+        <br>
+        <button class="pf-btn" id="btnResetFilters" type="button">필터 초기화</button>
+      </div>
+
+      <div class="pf-error" id="errorState" hidden>
+        <strong>정책 데이터를 불러오지 못했어요</strong>
+        <span id="errorDetail">잠시 후 다시 시도해 주세요.</span>
+        <br>
+        <button class="pf-btn" id="btnRetry" type="button">다시 불러오기</button>
+      </div>
+
+      <section class="notes-section" aria-label="안내">
+        <div class="notes-card card">
+          <div class="note-item">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.4" y="2.8" width="11.2" height="10.4" rx="2"/><path d="M5 6h6M5 8.6h6M5 11.2h3.6"/></svg>
+            <p><b>데이터 출처와 갱신</b>초기 데이터는 2026-12-25 기준 공식 안내를 확인해 정리한 시드 18건이에요. GitHub Actions가 매일 오전 6시(KST) 행정안전부 공공서비스(혜택) 정보 API를 호출해 실시간 항목을 더하고, API 키가 없으면 시드 데이터를 그대로 유지해요.</p>
+          </div>
+          <div class="note-item">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.4" y="7.2" width="9.2" height="6.6" rx="1.6"/><path d="M5.5 7.2V5.3a2.5 2.5 0 0 1 5 0v1.9"/></svg>
+            <p><b>관심(찜)·신청완료는 이 브라우저에만</b>체크한 상태는 localStorage에만 저장되고 서버로 보내지 않아요. 브라우저 데이터를 지우면 체크도 함께 사라져요.</p>
+          </div>
+          <div class="note-item">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.4v3.4"/><path d="M8 4.9h.01"/></svg>
+            <p><b>신청 전 공식 안내 확인</b>지원 대상·금액·기한은 예산과 공고에 따라 바뀌어요. 최종 자격은 담당 기관이 판단하므로 신청 전 반드시 각 정책의 공식 안내 페이지를 확인해 주세요.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="container foot-inner">
+      <p>© 2026 김영환 (Kim YeongHwan) · 늘보의 무료 웹도구</p>
+      <div class="foot-links">
+        <a href="../../">포트폴리오 홈</a>
+        <a href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">늘보의 AI 개발 노트
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;margin-left:5px"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <div class="modal pf-modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <div class="modal-head">
+        <div style="min-width:0">
+          <h2 class="modal-title" id="mTitle">정책 상세</h2>
+          <p class="modal-sub" id="mSub"></p>
+        </div>
+        <div class="modal-tools">
+          <a class="btn-csv" id="mLink" href="#" target="_blank" rel="noopener" hidden>
+            공식 안내 열기
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5h6.5V10"/><path d="M12.5 3.5L6.5 9.5"/></svg>
+          </a>
+          <button class="icon-btn" id="mClose" type="button" aria-label="상세 닫기">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body pf-modal-body" id="mBody"></div>
+      <div class="modal-foot pf-modal-foot">
+        <div class="pf-modal-marks">
+          <button class="pf-mark pf-mark-lg" id="mInterest" type="button" aria-pressed="false" title="관심(찜)" aria-label="관심(찜)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.2S2.8 10 2.8 6.4A2.9 2.9 0 0 1 8 4.8a2.9 2.9 0 0 1 5.2 1.6c0 3.6-5.2 6.8-5.2 6.8z"/></svg><span>관심</span>
+          </button>
+          <button class="pf-mark pf-mark-lg" id="mApplied" type="button" aria-pressed="false" title="신청완료" aria-label="신청완료">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg><span>신청완료</span>
+          </button>
+        </div>
+        <p class="pf-footnote" id="mFoot"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULT_CATEGORIES = ['전체', '청년', '농촌·귀농', '지역별', '주거·금융', '건강·복지'];
+      var STATE_KEY = 'policy-finder-state-v1';
+      var DAY = 86400000;
+
+      var ICON_HEART = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.2S2.8 10 2.8 6.4A2.9 2.9 0 0 1 8 4.8a2.9 2.9 0 0 1 5.2 1.6c0 3.6-5.2 6.8-5.2 6.8z"/></svg>';
+      var ICON_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg>';
+      var ICON_EXT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5h6.5V10"/><path d="M12.5 3.5L6.5 9.5"/></svg>';
+
+      var els = {
+        metaUpdated: document.getElementById('metaUpdated'),
+        metaSource: document.getElementById('metaSource'),
+        metaStatus: document.getElementById('metaStatus'),
+        metaBadge: document.getElementById('metaBadge'),
+        metaNote: document.getElementById('metaNote'),
+        statTotal: document.getElementById('statTotal'),
+        statUrgent: document.getElementById('statUrgent'),
+        statMine: document.getElementById('statMine'),
+        categoryTabs: document.getElementById('categoryTabs'),
+        searchInput: document.getElementById('searchInput'),
+        regionSelect: document.getElementById('regionSelect'),
+        sortSelect: document.getElementById('sortSelect'),
+        btnMine: document.getElementById('btnMine'),
+        mineCount: document.getElementById('mineCount'),
+        resultCount: document.getElementById('resultCount'),
+        btnCopyJson: document.getElementById('btnCopyJson'),
+        btnDownloadJson: document.getElementById('btnDownloadJson'),
+        policyGrid: document.getElementById('policyGrid'),
+        emptyState: document.getElementById('emptyState'),
+        emptyHint: document.getElementById('emptyHint'),
+        errorState: document.getElementById('errorState'),
+        errorDetail: document.getElementById('errorDetail'),
+        btnResetFilters: document.getElementById('btnResetFilters'),
+        btnRetry: document.getElementById('btnRetry'),
+        detailModal: document.getElementById('detailModal'),
+        mTitle: document.getElementById('mTitle'),
+        mSub: document.getElementById('mSub'),
+        mLink: document.getElementById('mLink'),
+        mClose: document.getElementById('mClose'),
+        mBody: document.getElementById('mBody'),
+        mInterest: document.getElementById('mInterest'),
+        mApplied: document.getElementById('mApplied'),
+        mFoot: document.getElementById('mFoot'),
+        toast: document.getElementById('toast'),
+        toastMsg: document.getElementById('toastMsg')
+      };
+
+      var data = null;
+      var byId = {};
+      var state = { category: '전체', region: '', query: '', sort: 'deadline', mineOnly: false };
+      var marks = loadMarks();
+      var activeModalId = null;
+      var lastFocused = null;
+      var toastTimer = null;
+
+      function esc(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+
+      function loadMarks() {
+        var empty = { interest: {}, applied: {} };
+        try {
+          var raw = window.localStorage.getItem(STATE_KEY);
+          if (!raw) return empty;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return empty;
+          return {
+            interest: parsed.interest && typeof parsed.interest === 'object' ? parsed.interest : {},
+            applied: parsed.applied && typeof parsed.applied === 'object' ? parsed.applied : {}
+          };
+        } catch (err) {
+          return empty;
+        }
+      }
+
+      function saveMarks() {
+        try {
+          window.localStorage.setItem(STATE_KEY, JSON.stringify(marks));
+        } catch (err) {
+          toast('브라우저 저장소를 사용할 수 없어 체크가 유지되지 않아요');
+        }
+      }
+
+      function todayMidnight() {
+        var now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      }
+
+      function parseDate(iso) {
+        if (!iso || typeof iso !== 'string') return null;
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+        if (!m) return null;
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+      }
+
+      function deadlineInfo(p) {
+        var precision = p.deadlinePrecision || (p.deadline ? 'exact' : 'always');
+        if (precision === 'always' || !p.deadline) {
+          return { pill: '상시', cls: 'always', rank: 2, days: null, date: null };
+        }
+        var ts = parseDate(p.deadline);
+        if (ts == null) {
+          return { pill: '기간 확인', cls: 'text', rank: 3, days: null, date: null };
+        }
+        if (precision === 'expected') {
+          return { pill: '예정', cls: 'expected', rank: 1, days: null, date: ts };
+        }
+        var days = Math.round((ts - todayMidnight()) / DAY);
+        if (days < 0) {
+          return { pill: '마감', cls: 'closed', rank: 4, days: days, date: ts };
+        }
+        var cls = days <= 14 ? 'urgent' : (days <= 30 ? 'soon' : 'normal');
+        return { pill: days === 0 ? '오늘 마감' : 'D-' + days, cls: cls, rank: 0, days: days, date: ts };
+      }
+
+      function isMarked(id) {
+        return !!(marks.interest[id] || marks.applied[id]);
+      }
+
+      function markCount() {
+        if (!data) return 0;
+        var count = 0;
+        for (var i = 0; i < data.policies.length; i += 1) {
+          if (isMarked(data.policies[i].id)) count += 1;
+        }
+        return count;
+      }
+
+      function urgentCount() {
+        if (!data) return 0;
+        var count = 0;
+        for (var i = 0; i < data.policies.length; i += 1) {
+          var p = data.policies[i];
+          var info = deadlineInfo(p);
+          if (info.rank === 0 && info.days != null && info.days <= 30) count += 1;
+        }
+        return count;
+      }
+
+      function formatKST(iso) {
+        if (!iso) return '-';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        try {
+          var parts = new Intl.DateTimeFormat('ko-KR', {
+            timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', hour12: false
+          }).formatToParts(d);
+          var map = {};
+          parts.forEach(function (part) { map[part.type] = part.value; });
+          return map.year + '-' + map.month + '-' + map.day + ' ' + map.hour + ':' + map.minute + ' KST';
+        } catch (err) {
+          return iso;
+        }
+      }
+
+      function toast(message) {
+        els.toastMsg.textContent = message;
+        els.toast.classList.add('show');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { els.toast.classList.remove('show'); }, 2300);
+      }
+
+      function renderMeta() {
+        var meta = (data && data.meta) || {};
+        var api = meta.apiSource || {};
+        var policies = (data && data.policies) || [];
+        var live = 0;
+        policies.forEach(function (p) { if (p.source === 'gov24-api') live += 1; });
+        var seed = policies.length - live;
+
+        els.metaUpdated.textContent = formatKST(meta.generatedAt);
+        els.metaSource.textContent = api.name || '행정안전부 공공서비스(혜택) 정보 API';
+        var connected = api.status === 'connected' || live > 0;
+        els.metaStatus.textContent = connected ? '공식 API 연동됨' : '공식 API 연동 대기';
+        els.metaStatus.classList.toggle('on', connected);
+
+        els.metaBadge.classList.remove('seed');
+        if (live > 0 && seed > 0) {
+          els.metaBadge.textContent = '혼합 (시드 ' + seed + ' + 실시간 ' + live + ')';
+        } else if (live > 0) {
+          els.metaBadge.textContent = '실시간 데이터 ' + live + '건';
+        } else {
+          els.metaBadge.textContent = '시드 데이터 ' + seed + '건';
+          els.metaBadge.classList.add('seed');
+        }
+
+        var note = [];
+        if (connected) {
+          note.push('공공데이터포털 공공서비스(혜택) 정보 API에서 ' + (api.lastFetchedAt ? formatKST(api.lastFetchedAt) : '최근') + '에 받아온 항목을 함께 표시해요.');
+        } else {
+          note.push('공식 API 키(DATA_GO_KR_API_KEY)가 아직 등록되지 않아 2026-12-25에 공식 안내로 검증한 시드 데이터를 표시하고 있어요.');
+        }
+        if (meta.seedVerifiedAt) note.push('시드 검증일 ' + meta.seedVerifiedAt + '.');
+        note.push('자격·금액·기한은 신청 전 공식 안내에서 다시 확인하세요.');
+        els.metaNote.textContent = note.join(' ');
+      }
+
+      function renderTabs() {
+        var categories = (data && data.meta && Array.isArray(data.meta.categories) && data.meta.categories.length)
+          ? data.meta.categories : DEFAULT_CATEGORIES;
+        if (categories.indexOf('전체') === -1) categories = ['전체'].concat(categories);
+        els.categoryTabs.innerHTML = categories.map(function (cat) {
+          var active = cat === state.category;
+          return '<button class="tab' + (active ? ' active' : '') + '" type="button" role="tab" data-category="' + esc(cat) +
+            '" aria-selected="' + (active ? 'true' : 'false') + '" tabindex="' + (active ? '0' : '-1') + '">' + esc(cat) + '</button>';
+        }).join('');
+      }
+
+      function renderRegionOptions() {
+        var regions = [];
+        (data ? data.policies : []).forEach(function (p) {
+          (p.regions || []).forEach(function (r) {
+            if (regions.indexOf(r) === -1) regions.push(r);
+          });
+        });
+        var order = ['전국', '대전', '충남', '경북', '서울', '경기'];
+        regions.sort(function (a, b) {
+          var ia = order.indexOf(a); var ib = order.indexOf(b);
+          if (ia === -1) ia = 99;
+          if (ib === -1) ib = 99;
+          if (ia !== ib) return ia - ib;
+          return a.localeCompare(b, 'ko');
+        });
+        var html = '<option value="">전체</option>';
+        html += regions.map(function (r) {
+          return '<option value="' + esc(r) + '">' + esc(r) + '</option>';
+        }).join('');
+        els.regionSelect.innerHTML = html;
+        els.regionSelect.value = state.region;
+      }
+
+      function matchesQuery(p, q) {
+        var haystack = [p.title, p.summary, p.target, p.organization, p.support, p.applyMethod, (p.tags || []).join(' ')]
+          .join(' ').toLowerCase();
+        var words = q.split(/\s+/).filter(Boolean);
+        for (var i = 0; i < words.length; i += 1) {
+          if (haystack.indexOf(words[i]) === -1) return false;
+        }
+        return true;
+      }
+
+      function sortPolicies(list) {
+        return list.sort(function (a, b) {
+          if (state.sort === 'title') {
+            return String(a.title).localeCompare(String(b.title), 'ko');
+          }
+          if (state.sort === 'latest') {
+            var la = String(a.sourceUpdatedAt || a.verifiedAt || '');
+            var lb = String(b.sourceUpdatedAt || b.verifiedAt || '');
+            if (la !== lb) return lb.localeCompare(la);
+            return String(a.title).localeCompare(String(b.title), 'ko');
+          }
+          var ia = deadlineInfo(a);
+          var ib = deadlineInfo(b);
+          if (ia.rank !== ib.rank) return ia.rank - ib.rank;
+          if (ia.rank === 0) return (ia.days - ib.days) || String(a.title).localeCompare(String(b.title), 'ko');
+          if (ia.rank === 1) return (ia.date - ib.date) || String(a.title).localeCompare(String(b.title), 'ko');
+          if (ia.rank === 4) return (ib.date - ia.date) || String(a.title).localeCompare(String(b.title), 'ko');
+          return String(a.title).localeCompare(String(b.title), 'ko');
+        });
+      }
+
+      function getFiltered() {
+        var list = (data ? data.policies : []).filter(function (p) {
+          if (state.category !== '전체' && p.category !== state.category) return false;
+          if (state.region && (p.regions || []).indexOf(state.region) === -1) return false;
+          if (state.query && !matchesQuery(p, state.query)) return false;
+          if (state.mineOnly && !isMarked(p.id)) return false;
+          return true;
+        });
+        return sortPolicies(list);
+      }
+
+      function markButtonHTML(id, type, label, icon, longLabel) {
+        var on = !!(marks[type] && marks[type][id]);
+        return '<button class="pf-mark" type="button" data-action="mark" data-mark="' + type + '" data-id="' + esc(id) +
+          '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + label + '">' + icon +
+          '<span class="' + (longLabel ? 'lbl-long' : '') + '">' + label + '</span></button>';
+      }
+
+      function cardHTML(p) {
+        var info = deadlineInfo(p);
+        var isLive = p.source === 'gov24-api';
+        var cls = 'pf-card card' + (info.cls === 'closed' ? ' is-closed' : '');
+        var regions = (p.regions || []).join(' · ');
+        return '<article class="' + cls + '" data-id="' + esc(p.id) + '">' +
+          '<div class="pf-card-top">' +
+            '<span class="pf-tag cat">' + esc(p.category) + '</span>' +
+            '<span class="pf-tag">' + esc(regions || '전국') + '</span>' +
+            (isLive ? '<span class="pf-tag live">실시간</span>' : '') +
+          '</div>' +
+          '<h3 class="pf-card-title"><button class="pf-title-btn" type="button" data-action="open" data-id="' + esc(p.id) + '">' + esc(p.title) + '</button></h3>' +
+          '<p class="pf-org">' + esc(p.organization) + '</p>' +
+          '<p class="pf-summary">' + esc(p.summary) + '</p>' +
+          '<span class="pf-highlight"><span class="k">지원</span><span class="v">' + esc(p.supportShort || '상세 참고') + '</span></span>' +
+          '<div class="pf-card-foot">' +
+            '<div class="pf-deadline-wrap">' +
+              '<span class="pf-pill ' + info.cls + '">' + esc(info.pill) + '</span>' +
+              '<span class="pf-deadline-text">' + esc(p.deadlineText || '') + '</span>' +
+            '</div>' +
+            '<div class="pf-marks">' +
+              markButtonHTML(p.id, 'interest', '관심', ICON_HEART, false) +
+              markButtonHTML(p.id, 'applied', '신청완료', ICON_CHECK, true) +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function render() {
+        if (!data) return;
+        var filtered = getFiltered();
+        var total = data.policies.length;
+
+        els.resultCount.innerHTML = '총 <b>' + total + '</b>건 중 <b>' + filtered.length + '</b>건 표시';
+        els.statTotal.textContent = String(total);
+        els.statUrgent.textContent = String(urgentCount());
+        els.statMine.textContent = String(markCount());
+        els.mineCount.textContent = String(markCount());
+        els.btnMine.setAttribute('aria-pressed', state.mineOnly ? 'true' : 'false');
+
+        if (!filtered.length) {
+          els.policyGrid.innerHTML = '';
+          els.emptyState.hidden = false;
+          if (state.mineOnly && markCount() === 0) {
+            els.emptyHint.textContent = '아직 관심(찜)이나 신청완료로 표시한 정책이 없어요. 카드의 버튼으로 체크해 보세요.';
+          } else {
+            els.emptyHint.textContent = '검색어나 필터를 바꿔 보세요.';
+          }
+          return;
+        }
+        els.emptyState.hidden = true;
+        els.policyGrid.innerHTML = filtered.map(cardHTML).join('');
+      }
+
+      function updateMarkButtons(id) {
+        var buttons = document.querySelectorAll('.pf-mark[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+        Array.prototype.forEach.call(buttons, function (btn) {
+          var type = btn.getAttribute('data-mark');
+          btn.setAttribute('aria-pressed', (marks[type] && marks[type][id]) ? 'true' : 'false');
+        });
+        if (activeModalId === id) {
+          els.mInterest.setAttribute('aria-pressed', marks.interest[id] ? 'true' : 'false');
+          els.mApplied.setAttribute('aria-pressed', marks.applied[id] ? 'true' : 'false');
+        }
+      }
+
+      function toggleMark(id, type) {
+        if (!marks[type]) marks[type] = {};
+        if (marks[type][id]) {
+          delete marks[type][id];
+          toast(type === 'interest' ? '관심(찜)을 해제했어요' : '신청완료를 해제했어요');
+        } else {
+          marks[type][id] = true;
+          toast(type === 'interest' ? '관심(찜)에 담았어요' : '신청완료로 표시했어요');
+        }
+        saveMarks();
+        updateMarkButtons(id);
+        els.statMine.textContent = String(markCount());
+        els.mineCount.textContent = String(markCount());
+        if (state.mineOnly) render();
+      }
+
+      function detailRow(label, value) {
+        if (!value) return '';
+        return '<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
+      }
+
+      function openModal(id) {
+        var p = byId[id];
+        if (!p) return;
+        var info = deadlineInfo(p);
+        activeModalId = id;
+        lastFocused = document.activeElement;
+
+        els.mTitle.textContent = p.title;
+        els.mSub.textContent = p.category + ' · ' + (p.regions || []).join(' · ') + ' · ' + p.organization;
+
+        var linkOk = typeof p.link === 'string' && /^https:\/\//.test(p.link);
+        if (linkOk) {
+          els.mLink.href = p.link;
+          els.mLink.hidden = false;
+        } else {
+          els.mLink.hidden = true;
+          els.mLink.removeAttribute('href');
+        }
+
+        var periodText = p.applyPeriod || '';
+        if (p.deadlineText && p.deadlineText !== periodText) {
+          periodText = periodText ? (periodText + ' / ' + p.deadlineText) : p.deadlineText;
+        }
+
+        var html = '<div class="pf-detail-badges">' +
+          '<span class="pf-tag cat">' + esc(p.category) + '</span>' +
+          '<span class="pf-tag">' + esc((p.regions || []).join(' · ') || '전국') + '</span>' +
+          '<span class="pf-pill ' + info.cls + '">' + esc(info.pill) + '</span>' +
+          '<span class="pf-tag' + (p.source === 'gov24-api' ? ' live' : '') + '">' + (p.source === 'gov24-api' ? '실시간 API' : '시드 검증') + '</span>' +
+        '</div>';
+
+        html += '<dl class="pf-detail">' +
+          detailRow('지원 내용', p.support) +
+          detailRow('지원 대상', p.target) +
+          detailRow('신청 방법', p.applyMethod) +
+          detailRow('신청 기간', periodText) +
+          detailRow('소관 기관', p.organization) +
+          detailRow('문의', p.contact) +
+        '</dl>';
+
+        if (linkOk) {
+          html += '<a class="pf-official" href="' + esc(p.link) + '" target="_blank" rel="noopener">' +
+            '<span class="txt">' + esc(p.linkLabel || '공식 안내 페이지 열기') +
+            '<small>' + esc(p.link) + '</small></span>' + ICON_EXT + '</a>';
+        }
+
+        if (Array.isArray(p.tags) && p.tags.length) {
+          html += '<p class="pf-footnote">태그: ' + esc(p.tags.join(', ')) + '</p>';
+        }
+
+        els.mBody.innerHTML = html;
+        els.mBody.scrollTop = 0;
+
+        els.mInterest.setAttribute('aria-pressed', marks.interest[id] ? 'true' : 'false');
+        els.mApplied.setAttribute('aria-pressed', marks.applied[id] ? 'true' : 'false');
+
+        var sourceLabel = p.source === 'gov24-api'
+          ? '출처: 행정안전부 공공서비스(혜택) 정보 API'
+          : '출처: 공식 안내 기준 시드 데이터';
+        els.mFoot.textContent = sourceLabel + ' · 확인일 ' + (p.verifiedAt || '-');
+
+        els.detailModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        els.mClose.focus();
+      }
+
+      function closeModal() {
+        if (els.detailModal.hidden) return;
+        els.detailModal.hidden = true;
+        document.body.style.overflow = '';
+        activeModalId = null;
+        if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+      }
+
+      function exportPayload() {
+        var filtered = getFiltered();
+        var markList = filtered.filter(function (p) { return isMarked(p.id); }).map(function (p) {
+          return {
+            id: p.id,
+            title: p.title,
+            interested: !!(marks.interest && marks.interest[p.id]),
+            applied: !!(marks.applied && marks.applied[p.id])
+          };
+        });
+        return {
+          meta: {
+            exportedAt: new Date().toISOString(),
+            source: 'kyh0126.github.io/portfolio/tools/policy-finder',
+            generatedAt: data.meta && data.meta.generatedAt,
+            filter: { category: state.category, region: state.region || '전체', query: state.query, mineOnly: state.mineOnly, sort: state.sort }
+          },
+          count: filtered.length,
+          myChecks: markList,
+          policies: filtered
+        };
+      }
+
+      function downloadJson() {
+        if (!data) return;
+        var payload = exportPayload();
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        var now = new Date();
+        var stamp = '' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'policy-finder-' + stamp + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        toast('현재 필터 결과 ' + payload.count + '건을 JSON 파일로 내려받았어요');
+      }
+
+      function copyJson() {
+        if (!data) return;
+        var text = JSON.stringify(exportPayload(), null, 2);
+        function fallback() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            toast(ok ? '현재 필터 결과 JSON을 복사했어요' : '복사하지 못했어요');
+          } catch (err) {
+            toast('복사하지 못했어요');
+          }
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            toast('현재 필터 결과 JSON을 복사했어요');
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function resetFilters() {
+        state.category = '전체';
+        state.region = '';
+        state.query = '';
+        state.mineOnly = false;
+        state.sort = 'deadline';
+        els.searchInput.value = '';
+        els.sortSelect.value = 'deadline';
+        els.regionSelect.value = '';
+        renderTabs();
+        render();
+      }
+
+      function bindEvents() {
+        els.categoryTabs.addEventListener('click', function (event) {
+          var tab = event.target.closest('[data-category]');
+          if (!tab) return;
+          state.category = tab.getAttribute('data-category');
+          renderTabs();
+          render();
+        });
+
+        els.categoryTabs.addEventListener('keydown', function (event) {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          var tabs = Array.prototype.slice.call(els.categoryTabs.querySelectorAll('[role="tab"]'));
+          var idx = tabs.indexOf(document.activeElement);
+          if (idx === -1) return;
+          var next = event.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+          tabs[next].focus();
+          tabs[next].click();
+        });
+
+        els.searchInput.addEventListener('input', function () {
+          state.query = els.searchInput.value;
+          render();
+        });
+
+        els.regionSelect.addEventListener('change', function () {
+          state.region = els.regionSelect.value;
+          render();
+        });
+
+        els.sortSelect.addEventListener('change', function () {
+          state.sort = els.sortSelect.value;
+          render();
+        });
+
+        els.btnMine.addEventListener('click', function () {
+          state.mineOnly = !state.mineOnly;
+          render();
+        });
+
+        els.policyGrid.addEventListener('click', function (event) {
+          var actionEl = event.target.closest('[data-action]');
+          if (actionEl) {
+            event.stopPropagation();
+            var action = actionEl.getAttribute('data-action');
+            var id = actionEl.getAttribute('data-id');
+            if (action === 'mark') toggleMark(id, actionEl.getAttribute('data-mark'));
+            else if (action === 'open') openModal(id);
+            return;
+          }
+          var card = event.target.closest('.pf-card');
+          if (card) openModal(card.getAttribute('data-id'));
+        });
+
+        els.mClose.addEventListener('click', closeModal);
+        els.detailModal.addEventListener('click', function (event) {
+          if (event.target === els.detailModal) closeModal();
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') closeModal();
+        });
+        els.mInterest.addEventListener('click', function () {
+          if (activeModalId) toggleMark(activeModalId, 'interest');
+        });
+        els.mApplied.addEventListener('click', function () {
+          if (activeModalId) toggleMark(activeModalId, 'applied');
+        });
+
+        els.btnResetFilters.addEventListener('click', resetFilters);
+        els.btnCopyJson.addEventListener('click', copyJson);
+        els.btnDownloadJson.addEventListener('click', downloadJson);
+        els.btnRetry.addEventListener('click', function () { loadData(); });
+      }
+
+      function showError(err) {
+        els.errorState.hidden = false;
+        els.policyGrid.innerHTML = '';
+        els.emptyState.hidden = true;
+        els.errorDetail.textContent = '파일(data/policies.json)을 읽지 못했어요. ' + (err && err.message ? '(' + err.message + ')' : '');
+        els.metaUpdated.textContent = '-';
+        els.metaStatus.textContent = '불러오기 실패';
+        els.metaStatus.classList.remove('on');
+        els.resultCount.textContent = '정책을 불러오지 못했어요';
+      }
+
+      function init() {
+        byId = {};
+        data.policies.forEach(function (p) { byId[p.id] = p; });
+        if (data.meta && Array.isArray(data.meta.categories) && data.meta.categories.length) {
+          DEFAULT_CATEGORIES = data.meta.categories.slice();
+        }
+        if (state.category !== '전체' && DEFAULT_CATEGORIES.indexOf(state.category) === -1) state.category = '전체';
+        els.errorState.hidden = true;
+        renderMeta();
+        renderRegionOptions();
+        renderTabs();
+        render();
+      }
+
+      function loadData() {
+        els.errorState.hidden = true;
+        els.policyGrid.innerHTML = '<p class="pf-loading" style="grid-column:1/-1;padding:18px 4px;font-size:12.5px">정책 데이터를 불러오는 중…</p>';
+        fetch('data/policies.json', { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (json) {
+            if (!json || !Array.isArray(json.policies)) throw new Error('데이터 형식이 올바르지 않아요');
+            data = json;
+            init();
+          })
+          .catch(function (err) {
+            showError(err);
+          });
+      }
+
+      bindEvents();
+      loadData();
+    })();
+  </script>
+</body>
+</html>
