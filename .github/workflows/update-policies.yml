@@ -1,0 +1,70 @@
+name: Update policy data (daily)
+
+on:
+  schedule:
+    # 매일 오전 6시 KST (UTC 21:00)
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-policies
+  cancel-in-progress: false
+
+jobs:
+  update-policies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check DATA_GO_KR_API_KEY secret
+        id: secret
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+        run: |
+          if [ -z "$DATA_GO_KR_API_KEY" ]; then
+            echo "DATA_GO_KR_API_KEY secret is not set — skipping API fetch and keeping seed data."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "DATA_GO_KR_API_KEY secret is set — fetching latest policy data."
+          fi
+
+      - name: Fetch and merge policy data
+        if: steps.secret.outputs.present == 'true'
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+        run: python3 scripts/fetch_policies.py --data tools/policy-finder/data/policies.json
+
+      - name: Commit and push when data changed
+        if: steps.secret.outputs.present == 'true'
+        run: |
+          if git diff --quiet -- tools/policy-finder/data/policies.json; then
+            echo "No policy data changes — nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/policy-finder/data/policies.json
+          git commit -m "chore(policy-finder): 정책 데이터 자동 갱신 ($(TZ=Asia/Seoul date +%Y-%m-%d))"
+          git push
+
+      - name: Write job summary
+        run: |
+          if [ "${{ steps.secret.outputs.present }}" != "true" ]; then
+            echo "### Skipped API fetch" >> "$GITHUB_STEP_SUMMARY"
+            echo "DATA_GO_KR_API_KEY secret is not set — skipping API fetch and keeping seed data." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Policy data updated" >> "$GITHUB_STEP_SUMMARY"
+            echo "scripts/fetch_policies.py ran and committed changes only when tools/policy-finder/data/policies.json changed." >> "$GITHUB_STEP_SUMMARY"
+          fi
