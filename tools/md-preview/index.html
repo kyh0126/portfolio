@@ -2019,19 +2019,21 @@
 
     resetBtn.addEventListener('click', function () {
       editor.value = '';
-      editor.scrollTop = 0;
       editor.focus();
       editor.setSelectionRange(0, 0);
+      previewBody.scrollTop = 0;
       render();
+      editor.scrollTop = 0;
       showToast('입력 내용을 비웠어요');
     });
 
     sampleBtn.addEventListener('click', function () {
       editor.value = DEFAULT_SAMPLE;
-      editor.scrollTop = 0;
       editor.focus();
       editor.setSelectionRange(0, 0);
+      previewBody.scrollTop = 0;
       render();
+      editor.scrollTop = 0;
       showToast('기본 샘플을 불러왔어요');
     });
 
