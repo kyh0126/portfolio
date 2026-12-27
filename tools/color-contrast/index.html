@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS 단위 · 컬러 대비 체크기 (무료 웹도구) | 늘보의 AI 개발 노트</title>
+  <meta name="description" content="px·rem·em·vw 단위를 기준 font-size와 뷰포트 너비로 바로 변환하고, 글자색과 배경색의 WCAG 2.1 대비율(AA·AAA)을 실시간으로 판정하는 무료 웹도구입니다. 모든 계산은 브라우저 안에서만 처리됩니다.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="CSS 단위 · 컬러 대비 체크기 (무료 웹도구)">
+  <meta property="og:description" content="px·rem·em·vw 단위 변환기와 WCAG 2.1 AA·AAA 컬러 대비 체크기를 한 화면에 모은 무료 도구">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/color-contrast/">
+  <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+  <style>
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('./PretendardVariable.woff2') format('woff2-variations');
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+
+      /* palette — portfolio monochrome dark */
+      --ink: #f0f6fc;
+      --text: #e6edf3;
+      --text-2: #c9d1d9;
+      --muted: #8b949e;
+      --muted-2: #6e7681;
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #21262d;
+      --line: #30363d;
+      --line-soft: #21262d;
+      --line-strong: #484f58;
+
+      /* clickable buttons */
+      --btn-bg: #21262d;
+      --btn-border: #30363d;
+      --btn-text: #f0f6fc;
+      --btn-hover-bg: #30363d;
+      --btn-hover-border: #8b949e;
+
+      --inv-bg: #e6edf3;
+      --inv-text: #0d1117;
+
+      --radius: 8px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] { display: none !important; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-feature-settings: 'ss06' 1, 'ss07' 1;
+    }
+
+    a { color: inherit; }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    svg { display: block; }
+
+    ::selection {
+      background: #30363d;
+      color: #f0f6fc;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .page {
+      width: min(1078px, 100% - 40px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== Page head ===== */
+    .page-head {
+      padding: 30px 2px 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      text-decoration: none;
+      transition: color .15s ease;
+    }
+
+    .back-link:hover { color: var(--text); }
+
+    .back-link svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 10px;
+    }
+
+    .title-row h1 {
+      font-size: clamp(1.35rem, 2.8vw, 1.66rem);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+
+    .head-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    main {
+      flex: 1;
+      padding-bottom: 10px;
+    }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    /* ===== Two-column tool layout ===== */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 24px;
+      align-items: stretch;
+    }
+
+    .conv-card,
+    .contrast-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 22px 20px 22px;
+    }
+
+    .card-h {
+      font-size: clamp(0.94rem, 1.45vw, 1.14rem);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+
+    .conv-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+    }
+
+    .conv-head-copy { min-width: 0; }
+
+    .conv-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    /* ===== Segmented stepper control ===== */
+    .ctl {
+      display: inline-flex;
+      align-items: stretch;
+      flex: none;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .38);
+      overflow: hidden;
+      transition: border-color .15s ease;
+    }
+
+    .ctl:hover { border-color: var(--line-strong); }
+    .ctl:focus-within { border-color: var(--muted); }
+    .ctl.is-invalid { border-color: var(--line-strong); }
+    .ctl.is-invalid .ctl-input { color: var(--text-2); }
+
+    .ctl-label {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 8px;
+      border-right: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .ctl-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 0 4px 0 8px;
+    }
+
+    .ctl-input {
+      width: 36px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      letter-spacing: -.01em;
+      outline: none;
+    }
+
+    .ctl-unit {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .ctl-step {
+      display: inline-flex;
+      flex-direction: column;
+      margin-left: 3px;
+    }
+
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 15px;
+      border-radius: 3px;
+      color: var(--muted);
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .step-btn:hover { background: var(--card-2); color: var(--ink); }
+
+    .step-btn svg {
+      width: 10px;
+      height: 10px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .vp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      margin-top: 10px;
+    }
+
+    .vp-presets {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .vp-cap {
+      margin-right: 3px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .vp-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .vp-chip:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--ink);
+    }
+
+    .vp-chip.is-on {
+      border-color: var(--inv-bg);
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 700;
+    }
+
+    /* ===== Unit rows ===== */
+    .unit-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 18px;
+    }
+
+    .unit-row {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .unit-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .unit-name small {
+      margin-left: 2px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .unit-input {
+      display: block;
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .38);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.005em;
+      transition: border-color .15s ease;
+    }
+
+    .unit-input:hover { border-color: var(--line-strong); }
+
+    .unit-input:focus-visible {
+      outline: none;
+      border-color: var(--muted);
+    }
+
+    .unit-input.invalid {
+      border-color: var(--line-strong);
+      background: rgba(13, 17, 23, .7);
+      color: var(--text-2);
+    }
+
+    .conv-msg {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-top: 12px;
+      padding: 9px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .55);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      letter-spacing: -.01em;
+    }
+
+    .conv-msg svg {
+      width: 14px;
+      height: 14px;
+      margin-top: 2px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    /* ===== Scale table ===== */
+    .scale-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-top: 20px;
+    }
+
+    .scale-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -.015em;
+      color: var(--text);
+    }
+
+    .scale-hint {
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .scale-table {
+      width: 100%;
+      margin-top: 8px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .scale-table th {
+      padding: 0 4px 7px 0;
+      border-bottom: 1px solid var(--line-soft);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: left;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scale-table td {
+      padding: 0 4px 0 0;
+      height: 36px;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 12.5px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.005em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scale-table tbody tr {
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+
+    .scale-table tbody tr:hover { background: rgba(48, 54, 61, .35); }
+
+    .scale-table tbody tr:focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: -2px;
+    }
+
+    .scale-table tbody tr.is-copied { background: rgba(48, 54, 61, .7); }
+    .scale-table tbody tr:last-child td { border-bottom: 0; }
+
+    .sc-px {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .sc-val {
+      display: inline-block;
+      margin: 0 -4px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .sc-val:hover { background: var(--card-2); color: var(--ink); }
+
+    .sc-val.is-copied {
+      background: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    /* ===== Contrast card ===== */
+    .color-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr);
+      align-items: start;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .color-field { min-width: 0; }
+
+    .color-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .color-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 44px;
+      padding: 0 8px 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .38);
+      transition: border-color .15s ease;
+    }
+
+    .color-box:hover { border-color: var(--line-strong); }
+    .color-box:focus-within { border-color: var(--muted); }
+
+    .color-box.invalid {
+      border-color: var(--line-strong);
+      background: rgba(13, 17, 23, .72);
+    }
+
+    .hex-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: .02em;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .color-box.invalid .hex-input { color: var(--text-2); }
+
+    .color-picker {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: none;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-picker::-webkit-color-swatch { border: 0; border-radius: 3px; }
+    .color-picker::-moz-color-swatch { border: 0; border-radius: 3px; }
+
+    .hex-error {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-2);
+      letter-spacing: -.01em;
+    }
+
+    .swap-btn {
+      align-self: start;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 42px;
+      margin-top: 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card-2);
+      color: var(--text-2);
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .swap-btn:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--ink);
+    }
+
+    .swap-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .preset-label {
+      margin-right: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .chip:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--ink);
+    }
+
+    .chip.is-on {
+      border-color: var(--muted-2);
+      color: var(--ink);
+    }
+
+    .preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 138px;
+      margin-top: 16px;
+      padding: 20px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0d1117;
+      color: #e6edf3;
+      text-align: center;
+      transition: background .12s ease, color .12s ease;
+    }
+
+    .preview-line {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: -.01em;
+    }
+
+    .preview-large {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .ratio-block { margin-top: 18px; }
+
+    .ratio-value {
+      font-size: clamp(2.5rem, 5.2vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -.035em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-caption {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .wcag-grid {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .wcag-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      height: 42px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .55);
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    .badge-state {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      height: 20px;
+      padding: 0 5px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+
+    .badge-text {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -.015em;
+    }
+
+    .badge-result {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .wcag-badge.fail {
+      border-color: var(--line-strong);
+      background: rgba(13, 17, 23, .85);
+    }
+
+    .wcag-badge.fail .badge-state {
+      border-color: var(--inv-bg);
+      background: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    .wcag-badge.fail .badge-result { color: var(--text-2); }
+
+    .snippet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      margin-top: 16px;
+      padding: 9px 10px 9px 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .45);
+    }
+
+    .snippet {
+      flex: 1 1 220px;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text);
+      letter-spacing: .01em;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .mini-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: none;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .mini-copy:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    .mini-copy .ico { width: 12px; height: 12px; color: var(--muted); }
+
+    .contrast-note {
+      margin-top: auto;
+      padding-top: 14px;
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    /* ===== Footer ===== */
+    .site-foot {
+      padding: 26px 0 40px;
+      margin-top: 22px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .foot-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--btn-text);
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .foot-links a:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--btn-text);
+    }
+
+    .foot-links .ico { width: 12px; height: 12px; margin-left: 5px; color: var(--muted); }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 100;
+      max-width: calc(100% - 32px);
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 860px) {
+      .tool-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: min(1078px, 100% - 28px); }
+      .page-head { padding-top: 22px; }
+      .tool-grid { margin-top: 18px; }
+      .conv-card, .contrast-card { padding: 16px 14px 16px; }
+      .unit-row { grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+      .unit-input { height: 42px; padding: 0 12px; font-size: 14px; }
+      .preview { min-height: 122px; padding: 16px 12px; }
+      .site-foot { margin-top: 18px; padding: 20px 0 32px; }
+    }
+
+    @media (max-width: 480px) {
+      .wcag-grid { grid-template-columns: minmax(0, 1fr); }
+      .conv-head { gap: 8px; }
+      .color-row { grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr); gap: 6px; }
+      .color-box { padding: 0 6px 0 9px; gap: 4px; }
+      .hex-input { font-size: 12.5px; letter-spacing: .01em; }
+      .color-picker { width: 22px; height: 22px; }
+      .swap-btn { width: 32px; height: 42px; }
+      .ratio-value { font-size: 2.55rem; }
+      .preview-line { font-size: 15px; }
+      .preview-large { font-size: 21px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <header class="page-head">
+      <a class="back-link" href="../../">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+        무료 도구 허브
+      </a>
+      <div class="title-row">
+        <h1>CSS 단위 · 컬러 대비 체크기</h1>
+        <span class="head-badge">WCAG 2.1 AA · AAA 자동 판정</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="tool-grid">
+
+        <!-- ===== Left: CSS unit converter ===== -->
+        <section class="card conv-card" aria-label="CSS 단위 변환기 (px / rem / em / vw)">
+          <div class="conv-head">
+            <div class="conv-head-copy">
+              <h2 class="card-h">CSS 단위 변환기 (px / rem / em / vw)</h2>
+              <p class="conv-sub" id="baseCaption">기준 font-size: 16px</p>
+            </div>
+            <div class="ctl" id="baseCtl" role="group" aria-label="기준 font-size 설정">
+              <label class="ctl-label" for="baseFont">기준 font-size</label>
+              <div class="ctl-box">
+                <input id="baseFont" class="ctl-input" type="text" inputmode="decimal" value="16" autocomplete="off" spellcheck="false" aria-label="기준 font-size (px)">
+                <span class="ctl-unit">px</span>
+                <span class="ctl-step">
+                  <button type="button" class="step-btn" data-step="base" data-dir="1" aria-label="기준 font-size 1px 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+                  <button type="button" class="step-btn" data-step="base" data-dir="-1" aria-label="기준 font-size 1px 줄이기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vp-row">
+            <div class="ctl" id="vpCtl" role="group" aria-label="뷰포트 너비 설정">
+              <label class="ctl-label" for="viewportInput">뷰포트 너비</label>
+              <div class="ctl-box">
+                <input id="viewportInput" class="ctl-input" type="text" inputmode="numeric" value="1440" autocomplete="off" spellcheck="false" aria-label="뷰포트 너비 (px)">
+                <span class="ctl-unit">px</span>
+                <span class="ctl-step">
+                  <button type="button" class="step-btn" data-step="viewport" data-dir="1" aria-label="뷰포트 너비 10px 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+                  <button type="button" class="step-btn" data-step="viewport" data-dir="-1" aria-label="뷰포트 너비 10px 줄이기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                </span>
+              </div>
+            </div>
+            <div class="vp-presets" role="group" aria-label="뷰포트 너비 빠른 선택">
+              <span class="vp-cap">빠른 선택</span>
+              <button type="button" class="vp-chip is-on" data-vp="1440" aria-pressed="true">1440</button>
+              <button type="button" class="vp-chip" data-vp="1280" aria-pressed="false">1280</button>
+              <button type="button" class="vp-chip" data-vp="375" aria-pressed="false">375</button>
+            </div>
+          </div>
+
+          <div class="unit-rows">
+            <div class="unit-row">
+              <label class="unit-name" for="unitPx">px</label>
+              <input id="unitPx" class="unit-input" type="text" inputmode="decimal" value="24" autocomplete="off" spellcheck="false" aria-label="px 값">
+            </div>
+            <div class="unit-row">
+              <label class="unit-name" for="unitRem">rem</label>
+              <input id="unitRem" class="unit-input" type="text" inputmode="decimal" value="1.5" autocomplete="off" spellcheck="false" aria-label="rem 값">
+            </div>
+            <div class="unit-row">
+              <label class="unit-name" for="unitEm">em</label>
+              <input id="unitEm" class="unit-input" type="text" inputmode="decimal" value="1.5" autocomplete="off" spellcheck="false" aria-label="em 값">
+            </div>
+            <div class="unit-row">
+              <label class="unit-name" for="unitVw">vw <small id="vwUnitLabel">(1440px)</small></label>
+              <input id="unitVw" class="unit-input" type="text" inputmode="decimal" value="1.667" autocomplete="off" spellcheck="false" aria-label="vw 값">
+            </div>
+          </div>
+
+          <p class="conv-msg" id="convMsg" role="alert" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.4h.01"/></svg>
+            <span id="convMsgText"></span>
+          </p>
+
+          <div class="scale-head">
+            <h3 class="scale-title" id="scaleTitle">단위 환산 스케일 테이블 (기준 16px)</h3>
+            <span class="scale-hint" title="px 칸을 누르면 한 줄 전체가, rem·em·vw 값을 누르면 그 값만 복사됩니다">누르면 복사 · 값은 그 값만</span>
+          </div>
+          <table class="scale-table">
+            <colgroup><col style="width:19%"><col style="width:24%"><col style="width:23%"><col style="width:34%"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">px</th>
+                <th scope="col">rem</th>
+                <th scope="col">em</th>
+                <th scope="col" id="vwHead">vw (1440px)</th>
+              </tr>
+            </thead>
+            <tbody id="scaleBody"></tbody>
+          </table>
+        </section>
+
+        <!-- ===== Right: WCAG contrast checker ===== -->
+        <section class="card contrast-card" aria-label="컬러 대비 체크기 (WCAG 2.1)">
+          <h2 class="card-h">컬러 대비 체크기 (WCAG)</h2>
+
+          <div class="color-row">
+            <div class="color-field">
+              <label class="color-label" for="fgHex">글자색</label>
+              <div class="color-box" id="fgBox">
+                <input id="fgHex" class="hex-input" type="text" value="#E6EDF3" maxlength="9" autocomplete="off" spellcheck="false" aria-label="글자색 HEX" aria-describedby="fgError">
+                <input id="fgPicker" class="color-picker" type="color" value="#e6edf3" aria-label="글자색 색상 선택기">
+              </div>
+              <p class="hex-error" id="fgError" role="alert" hidden></p>
+            </div>
+            <button type="button" class="swap-btn" id="swapBtn" title="색상 반전 (글자색 ↔ 배경색)" aria-label="색상 반전 — 글자색과 배경색 바꾸기">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v13"/><path d="M3.5 13.5L7 17l3.5-3.5"/><path d="M17 20V7"/><path d="M13.5 10.5L17 7l3.5 3.5"/></svg>
+            </button>
+            <div class="color-field">
+              <label class="color-label" for="bgHex">배경색</label>
+              <div class="color-box" id="bgBox">
+                <input id="bgHex" class="hex-input" type="text" value="#0D1117" maxlength="9" autocomplete="off" spellcheck="false" aria-label="배경색 HEX" aria-describedby="bgError">
+                <input id="bgPicker" class="color-picker" type="color" value="#0d1117" aria-label="배경색 색상 선택기">
+              </div>
+              <p class="hex-error" id="bgError" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="색상 프리셋">
+            <span class="preset-label">프리셋</span>
+            <button type="button" class="chip is-on" data-preset="github-dark" aria-pressed="true">GitHub Dark</button>
+            <button type="button" class="chip" data-preset="light" aria-pressed="false">흰 배경 / 검은 글씨</button>
+            <button type="button" class="chip" data-preset="low" aria-pressed="false">주의: 저대비 예시</button>
+          </div>
+
+          <div class="preview" id="previewBox">
+            <p class="preview-line" id="previewNormal">가독성 테스트 · Hello World 16px</p>
+            <p class="preview-line preview-large" id="previewLarge">제목 24px / 1.5rem</p>
+          </div>
+
+          <div class="ratio-block">
+            <p class="ratio-value" id="ratioValue">16.02 : 1</p>
+            <p class="ratio-caption">대비율 (Contrast Ratio) — WCAG 권장 기준 4.5:1 / 7:1</p>
+          </div>
+
+          <ul class="wcag-grid" id="wcagGrid" aria-label="WCAG 2.1 판정 결과">
+            <li class="wcag-badge pass" data-check="normal-aa" data-pass="true">
+              <span class="badge-state">PASS</span>
+              <span class="badge-text"><span class="badge-name">일반 텍스트 AA</span><span class="badge-result">통과</span></span>
+            </li>
+            <li class="wcag-badge pass" data-check="normal-aaa" data-pass="true">
+              <span class="badge-state">PASS</span>
+              <span class="badge-text"><span class="badge-name">일반 텍스트 AAA</span><span class="badge-result">통과</span></span>
+            </li>
+            <li class="wcag-badge pass" data-check="large-aa" data-pass="true">
+              <span class="badge-state">PASS</span>
+              <span class="badge-text"><span class="badge-name">큰 텍스트 AA</span><span class="badge-result">통과</span></span>
+            </li>
+            <li class="wcag-badge pass" data-check="ui-aa" data-pass="true">
+              <span class="badge-state">PASS</span>
+              <span class="badge-text"><span class="badge-name">UI 요소 AA</span><span class="badge-result">통과</span></span>
+            </li>
+          </ul>
+
+          <div class="snippet-row">
+            <code class="snippet" id="cssSnippet">color: #E6EDF3; background: #0D1117;</code>
+            <button type="button" class="mini-copy" id="copyCssBtn" title="CSS 코드 복사">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span data-label>CSS 복사</span>
+            </button>
+          </div>
+
+          <p class="contrast-note">WCAG 2.1 상대 휘도(Relative Luminance) 공식으로 실시간 계산합니다. 입력한 색상은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.</p>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-inner">
+        <p>© 2026 김영환 (Kim YeongHwan) · 늘보의 무료 웹도구</p>
+        <div class="foot-links">
+          <a href="../../">포트폴리오 홈</a>
+          <a href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">늘보의 AI 개발 노트
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =========================================================
+       Pure helpers — WCAG 2.1 contrast
+       ========================================================= */
+    function parseHex(input) {
+      if (typeof input !== 'string') return null;
+      var s = input.trim();
+      if (s.charAt(0) === '#') s = s.slice(1);
+      if (!/^[0-9a-fA-F]+$/.test(s)) return null;
+      if (s.length === 3) {
+        s = s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
+      }
+      if (s.length !== 6) return null;
+      return {
+        r: parseInt(s.slice(0, 2), 16),
+        g: parseInt(s.slice(2, 4), 16),
+        b: parseInt(s.slice(4, 6), 16)
+      };
+    }
+
+    function toHex(rgb) {
+      function h(v) {
+        var s = Math.max(0, Math.min(255, Math.round(v))).toString(16).toUpperCase();
+        return s.length === 1 ? '0' + s : s;
+      }
+      return '#' + h(rgb.r) + h(rgb.g) + h(rgb.b);
+    }
+
+    function channelLuminance(v) {
+      var c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    function relativeLuminance(rgb) {
+      return 0.2126 * channelLuminance(rgb.r) + 0.7152 * channelLuminance(rgb.g) + 0.0722 * channelLuminance(rgb.b);
+    }
+
+    function contrastRatio(a, b) {
+      if (typeof a === 'string') a = parseHex(a);
+      if (typeof b === 'string') b = parseHex(b);
+      if (!a || !b) return null;
+      var la = relativeLuminance(a);
+      var lb = relativeLuminance(b);
+      var hi = Math.max(la, lb);
+      var lo = Math.min(la, lb);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    var WCAG_RULES = [
+      { key: 'normal-aa', name: '일반 텍스트 AA', threshold: 4.5 },
+      { key: 'normal-aaa', name: '일반 텍스트 AAA', threshold: 7 },
+      { key: 'large-aa', name: '큰 텍스트 AA', threshold: 3 },
+      { key: 'ui-aa', name: 'UI 요소 AA', threshold: 3 }
+    ];
+
+    function judgeContrast(ratio) {
+      var out = {};
+      for (var i = 0; i < WCAG_RULES.length; i++) {
+        out[WCAG_RULES[i].key] = ratio >= WCAG_RULES[i].threshold;
+      }
+      return out;
+    }
+
+    /* =========================================================
+       Pure helpers — CSS unit conversion
+       ========================================================= */
+    function unitsFromPx(px, base, viewport) {
+      return { px: px, rem: px / base, em: px / base, vw: px / viewport * 100 };
+    }
+
+    function pxFromUnit(unit, value, base, viewport) {
+      if (unit === 'px') return value;
+      if (unit === 'rem' || unit === 'em') return value * base;
+      if (unit === 'vw') return value * viewport / 100;
+      return NaN;
+    }
+
+    function roundTo(n, dp) {
+      var m = Math.pow(10, dp);
+      return Math.round((n + Number.EPSILON) * m) / m;
+    }
+
+    /* Trim trailing zeros: 1.5000 -> 1.5, 24.00 -> 24 */
+    function fmtTrim(n, dp) {
+      if (!isFinite(n)) return '';
+      var s = roundTo(n, dp).toFixed(dp);
+      if (s.indexOf('.') !== -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
+      if (s === '-0') s = '0';
+      return s;
+    }
+
+    /* At least one decimal, like the mockup scale table (2.0rem) */
+    function fmtScale(n, dp) {
+      if (!isFinite(n)) return '';
+      var s = roundTo(n, dp).toFixed(dp).replace(/0+$/, '');
+      if (s.charAt(s.length - 1) === '.') s += '0';
+      return s;
+    }
+
+    var NUM_RE = /^(\d+(\.\d*)?|\.\d+)$/;
+
+    function parseNonNeg(raw) {
+      var s = String(raw).trim().replace(',', '.');
+      if (!NUM_RE.test(s)) return null;
+      var v = parseFloat(s);
+      return isFinite(v) ? v : null;
+    }
+
+    /* =========================================================
+       DOM & state
+       ========================================================= */
+    var $ = function (id) { return document.getElementById(id); };
+
+    var SCALE_PX = [12, 14, 16, 20, 24, 32];
+    var COLOR_PRESETS = {
+      'github-dark': { fg: '#E6EDF3', bg: '#0D1117' },
+      'light': { fg: '#000000', bg: '#FFFFFF' },
+      'low': { fg: '#5A6370', bg: '#161B22' }
+    };
+
+    var baseFontEl = $('baseFont');
+    var viewportEl = $('viewportInput');
+    var baseCtl = $('baseCtl');
+    var vpCtl = $('vpCtl');
+    var baseCaption = $('baseCaption');
+    var unitEls = { px: $('unitPx'), rem: $('unitRem'), em: $('unitEm'), vw: $('unitVw') };
+    var convMsg = $('convMsg');
+    var convMsgText = $('convMsgText');
+    var scaleTitle = $('scaleTitle');
+    var scaleBody = $('scaleBody');
+    var vwHead = $('vwHead');
+    var vwUnitLabel = $('vwUnitLabel');
+    var fgHex = $('fgHex');
+    var bgHex = $('bgHex');
+    var fgPicker = $('fgPicker');
+    var bgPicker = $('bgPicker');
+    var fgBox = $('fgBox');
+    var bgBox = $('bgBox');
+    var fgError = $('fgError');
+    var bgError = $('bgError');
+    var previewBox = $('previewBox');
+    var ratioValue = $('ratioValue');
+    var cssSnippet = $('cssSnippet');
+    var copyCssBtn = $('copyCssBtn');
+    var swapBtn = $('swapBtn');
+    var toast = $('toast');
+
+    var state = {
+      base: 16,
+      viewport: 1440,
+      px: 24,
+      fg: { hex: '#E6EDF3', rgb: parseHex('#E6EDF3') },
+      bg: { hex: '#0D1117', rgb: parseHex('#0D1117') }
+    };
+
+    var errors = { base: null, viewport: null, px: null, rem: null, em: null, vw: null };
+    var ERROR_ORDER = ['base', 'viewport', 'px', 'rem', 'em', 'vw'];
+
+    /* =========================================================
+       Toast + clipboard
+       ========================================================= */
+    var toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2000);
+    }
+
+    function flash(el) {
+      if (!el) return;
+      el.classList.add('is-copied');
+      setTimeout(function () { el.classList.remove('is-copied'); }, 850);
+    }
+
+    function copyText(text, okMessage, trEl, valEl) {
+      function success() {
+        showToast(okMessage || ('복사됨 · ' + text));
+        if (trEl) flash(trEl);
+        if (valEl) flash(valEl);
+      }
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) success();
+          else showToast('복사에 실패했어요. 직접 선택해 복사해 주세요.');
+        } catch (err) {
+          showToast('복사에 실패했어요. 직접 선택해 복사해 주세요.');
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(success, fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    /* =========================================================
+       Converter — validation messages
+       ========================================================= */
+    function renderErrors() {
+      for (var i = 0; i < ERROR_ORDER.length; i++) {
+        var msg = errors[ERROR_ORDER[i]];
+        if (msg) {
+          convMsgText.textContent = msg;
+          convMsg.hidden = false;
+          return;
+        }
+      }
+      convMsg.hidden = true;
+      convMsgText.textContent = '';
+    }
+
+    function setErr(key, msg) {
+      errors[key] = msg || null;
+      if (key === 'base') baseCtl.classList.toggle('is-invalid', !!msg);
+      else if (key === 'viewport') vpCtl.classList.toggle('is-invalid', !!msg);
+      else if (unitEls[key]) unitEls[key].classList.toggle('invalid', !!msg);
+      renderErrors();
+    }
+
+    /* =========================================================
+       Converter — unit fields
+       ========================================================= */
+    function unitDp(key) {
+      return key === 'px' ? 2 : key === 'vw' ? 3 : 4;
+    }
+
+    function renderUnitFields(skipKey) {
+      var u = unitsFromPx(state.px, state.base, state.viewport);
+      ['px', 'rem', 'em', 'vw'].forEach(function (k) {
+        if (k === skipKey) return;
+        unitEls[k].value = fmtTrim(u[k], unitDp(k));
+        setErr(k, null);
+      });
+    }
+
+    function onUnitInput(key) {
+      var el = unitEls[key];
+      var raw = el.value;
+      if (raw.trim() === '') {
+        setErr(key, null);
+        return;
+      }
+      var v = parseNonNeg(raw);
+      if (v === null) {
+        setErr(key, '0 이상의 숫자만 입력할 수 있어요. 예: ' + (key === 'px' ? '24' : key === 'vw' ? '1.667' : '1.5'));
+        return;
+      }
+      var px = pxFromUnit(key, v, state.base, state.viewport);
+      if (!isFinite(px) || px > 100000) {
+        setErr(key, '값이 너무 커요. 100,000px 이하가 되도록 입력해 주세요.');
+        return;
+      }
+      state.px = px;
+      setErr(key, null);
+      renderUnitFields(key);
+    }
+
+    ['px', 'rem', 'em', 'vw'].forEach(function (k) {
+      unitEls[k].addEventListener('input', function () { onUnitInput(k); });
+      unitEls[k].addEventListener('blur', function () {
+        var raw = unitEls[k].value;
+        if (raw.trim() === '') {
+          var u = unitsFromPx(state.px, state.base, state.viewport);
+          unitEls[k].value = fmtTrim(u[k], unitDp(k));
+          setErr(k, null);
+          return;
+        }
+        if (!errors[k]) {
+          var u2 = unitsFromPx(state.px, state.base, state.viewport);
+          unitEls[k].value = fmtTrim(u2[k], unitDp(k));
+        }
+      });
+    });
+
+    /* =========================================================
+       Converter — base font-size & viewport
+       ========================================================= */
+    function applyBase(v) {
+      state.base = v;
+      baseCaption.textContent = '기준 font-size: ' + fmtTrim(v, 2) + 'px';
+      renderScale();
+      renderUnitFields(null);
+    }
+
+    function onBaseInput() {
+      var raw = baseFontEl.value;
+      if (raw.trim() === '') { setErr('base', null); return; }
+      var v = parseNonNeg(raw);
+      if (v === null || v < 1 || v > 1000) {
+        setErr('base', '기준 font-size는 1~1000px 사이 숫자로 입력해 주세요.');
+        return;
+      }
+      setErr('base', null);
+      applyBase(v);
+    }
+
+    function updateVpChips() {
+      var chips = document.querySelectorAll('.vp-chip');
+      for (var i = 0; i < chips.length; i++) {
+        var on = Number(chips[i].getAttribute('data-vp')) === state.viewport && !errors.viewport;
+        chips[i].classList.toggle('is-on', on);
+        chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+
+    function applyViewport(v) {
+      state.viewport = v;
+      vwHead.textContent = 'vw (' + fmtTrim(v, 2) + 'px)';
+      vwUnitLabel.textContent = '(' + fmtTrim(v, 2) + 'px)';
+      renderScale();
+      renderUnitFields(null);
+      updateVpChips();
+    }
+
+    function onViewportInput() {
+      var raw = viewportEl.value;
+      if (raw.trim() === '') { setErr('viewport', null); return; }
+      var v = parseNonNeg(raw);
+      if (v === null || v < 1 || v > 10000) {
+        setErr('viewport', '뷰포트 너비는 1~10000px 사이 숫자로 입력해 주세요.');
+        return;
+      }
+      setErr('viewport', null);
+      applyViewport(v);
+    }
+
+    baseFontEl.addEventListener('input', onBaseInput);
+    baseFontEl.addEventListener('blur', function () {
+      if (baseFontEl.value.trim() === '') {
+        baseFontEl.value = fmtTrim(state.base, 2);
+        setErr('base', null);
+        return;
+      }
+      if (!errors.base) baseFontEl.value = fmtTrim(state.base, 2);
+    });
+
+    viewportEl.addEventListener('input', onViewportInput);
+    viewportEl.addEventListener('blur', function () {
+      if (viewportEl.value.trim() === '') {
+        viewportEl.value = fmtTrim(state.viewport, 2);
+        setErr('viewport', null);
+        updateVpChips();
+        return;
+      }
+      if (!errors.viewport) viewportEl.value = fmtTrim(state.viewport, 2);
+    });
+
+    function stepValue(which, dir) {
+      if (which === 'base') {
+        var nb = Math.min(1000, Math.max(1, roundTo(state.base + dir, 2)));
+        baseFontEl.value = String(nb);
+        setErr('base', null);
+        applyBase(nb);
+      } else {
+        var nv = Math.min(10000, Math.max(1, Math.round(state.viewport + dir * 10)));
+        viewportEl.value = String(nv);
+        setErr('viewport', null);
+        applyViewport(nv);
+      }
+    }
+
+    var stepBtns = document.querySelectorAll('.step-btn');
+    for (var sb = 0; sb < stepBtns.length; sb++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          stepValue(btn.getAttribute('data-step'), Number(btn.getAttribute('data-dir')));
+        });
+      })(stepBtns[sb]);
+    }
+
+    [baseFontEl, viewportEl].forEach(function (el) {
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          stepValue(el === baseFontEl ? 'base' : 'viewport', e.key === 'ArrowUp' ? 1 : -1);
+        }
+      });
+    });
+
+    var vpChips = document.querySelectorAll('.vp-chip');
+    for (var vc = 0; vc < vpChips.length; vc++) {
+      (function (chip) {
+        chip.addEventListener('click', function () {
+          var v = Number(chip.getAttribute('data-vp'));
+          viewportEl.value = String(v);
+          setErr('viewport', null);
+          applyViewport(v);
+        });
+      })(vpChips[vc]);
+    }
+
+    /* =========================================================
+       Converter — scale table
+       ========================================================= */
+    function renderScale() {
+      var baseTxt = fmtTrim(state.base, 2);
+      var vpTxt = fmtTrim(state.viewport, 2);
+      scaleTitle.textContent = '단위 환산 스케일 테이블 (기준 ' + baseTxt + 'px)';
+      vwHead.textContent = 'vw (' + vpTxt + 'px)';
+
+      var html = '';
+      for (var i = 0; i < SCALE_PX.length; i++) {
+        var px = SCALE_PX[i];
+        var u = unitsFromPx(px, state.base, state.viewport);
+        var pxTxt = px + 'px';
+        var remTxt = fmtScale(u.rem, 3) + 'rem';
+        var emTxt = fmtScale(u.em, 3) + 'em';
+        var vwTxt = fmtTrim(u.vw, 3) + 'vw';
+        var rowTxt = pxTxt + ' = ' + remTxt + ' = ' + emTxt + ' = ' + vwTxt;
+        html += '<tr class="scale-row" tabindex="0" role="button" aria-label="' + rowTxt + ' 복사" data-row="' + rowTxt + '">' +
+          '<td class="sc-px">' + pxTxt + '</td>' +
+          '<td><span class="sc-val" data-val="' + remTxt + '" title="' + remTxt + ' 복사">' + remTxt + '</span></td>' +
+          '<td><span class="sc-val" data-val="' + emTxt + '" title="' + emTxt + ' 복사">' + emTxt + '</span></td>' +
+          '<td><span class="sc-val" data-val="' + vwTxt + '" title="' + vwTxt + ' 복사">' + vwTxt + '</span></td>' +
+          '</tr>';
+      }
+      scaleBody.innerHTML = html;
+    }
+
+    scaleBody.addEventListener('click', function (e) {
+      var tr = e.target.closest ? e.target.closest('tr.scale-row') : null;
+      if (!tr) return;
+      var valEl = e.target.closest('.sc-val');
+      if (valEl) {
+        copyText(valEl.getAttribute('data-val'), null, tr, valEl);
+      } else {
+        copyText(tr.getAttribute('data-row'), null, tr, null);
+      }
+    });
+
+    scaleBody.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (!e.target.classList || !e.target.classList.contains('scale-row')) return;
+      e.preventDefault();
+      copyText(e.target.getAttribute('data-row'), null, e.target, null);
+    });
+
+    /* =========================================================
+       Contrast checker — color inputs
+       ========================================================= */
+    function hexErrorEl(which) { return which === 'fg' ? fgError : bgError; }
+    function hexBoxEl(which) { return which === 'fg' ? fgBox : bgBox; }
+    function hexFieldEl(which) { return which === 'fg' ? fgHex : bgHex; }
+    function pickerEl(which) { return which === 'fg' ? fgPicker : bgPicker; }
+
+    function clearHexError(which) {
+      hexBoxEl(which).classList.remove('invalid');
+      hexErrorEl(which).hidden = true;
+      hexErrorEl(which).textContent = '';
+    }
+
+    function showHexError(which, msg) {
+      hexBoxEl(which).classList.add('invalid');
+      hexErrorEl(which).textContent = msg;
+      hexErrorEl(which).hidden = false;
+    }
+
+    function applyColor(which, hex, opts) {
+      var rgb = parseHex(hex);
+      if (!rgb) return false;
+      state[which] = { hex: toHex(rgb), rgb: rgb };
+      clearHexError(which);
+      if (!opts || opts.fill !== false) hexFieldEl(which).value = state[which].hex;
+      pickerEl(which).value = state[which].hex.toLowerCase();
+      updateContrast();
+      return true;
+    }
+
+    function bindHexInput(which) {
+      var el = hexFieldEl(which);
+      el.addEventListener('input', function () {
+        var raw = el.value.trim();
+        if (raw === '') {
+          showHexError(which, 'HEX 색상을 입력해 주세요. 예: #E6EDF3');
+          return;
+        }
+        var rgb = parseHex(raw);
+        if (!rgb) {
+          showHexError(which, 'HEX 형식이 아니에요. #RGB 또는 #RRGGBB로 입력해 주세요. 예: #E6EDF3');
+          return;
+        }
+        applyColor(which, raw, { fill: false });
+      });
+      el.addEventListener('blur', function () {
+        var raw = el.value.trim();
+        if (raw === '') {
+          el.value = state[which].hex;
+          clearHexError(which);
+          return;
+        }
+        var rgb = parseHex(raw);
+        if (rgb) {
+          el.value = toHex(rgb);
+          clearHexError(which);
+        }
+      });
+    }
+
+    bindHexInput('fg');
+    bindHexInput('bg');
+
+    fgPicker.addEventListener('input', function () { applyColor('fg', fgPicker.value); });
+    bgPicker.addEventListener('input', function () { applyColor('bg', bgPicker.value); });
+
+    swapBtn.addEventListener('click', function () {
+      var prevFg = state.fg;
+      state.fg = state.bg;
+      state.bg = prevFg;
+      fgHex.value = state.fg.hex;
+      bgHex.value = state.bg.hex;
+      fgPicker.value = state.fg.hex.toLowerCase();
+      bgPicker.value = state.bg.hex.toLowerCase();
+      clearHexError('fg');
+      clearHexError('bg');
+      updateContrast();
+      showToast('글자색과 배경색을 바꿨어요');
+    });
+
+    var presetBtns = document.querySelectorAll('[data-preset]');
+    for (var pb = 0; pb < presetBtns.length; pb++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          var p = COLOR_PRESETS[btn.getAttribute('data-preset')];
+          if (!p) return;
+          applyColor('fg', p.fg);
+          applyColor('bg', p.bg);
+        });
+      })(presetBtns[pb]);
+    }
+
+    function updatePresetState() {
+      var btns = document.querySelectorAll('[data-preset]');
+      for (var i = 0; i < btns.length; i++) {
+        var p = COLOR_PRESETS[btns[i].getAttribute('data-preset')];
+        var on = !!p && p.fg === state.fg.hex && p.bg === state.bg.hex;
+        btns[i].classList.toggle('is-on', on);
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+
+    function updateContrast() {
+      var ratio = contrastRatio(state.fg.rgb, state.bg.rgb);
+      if (ratio === null) return;
+      ratioValue.textContent = ratio.toFixed(2) + ' : 1';
+
+      var verdict = judgeContrast(ratio);
+      for (var i = 0; i < WCAG_RULES.length; i++) {
+        var rule = WCAG_RULES[i];
+        var li = document.querySelector('.wcag-badge[data-check="' + rule.key + '"]');
+        if (!li) continue;
+        var pass = !!verdict[rule.key];
+        li.classList.toggle('pass', pass);
+        li.classList.toggle('fail', !pass);
+        li.setAttribute('data-pass', pass ? 'true' : 'false');
+        li.querySelector('.badge-state').textContent = pass ? 'PASS' : 'FAIL';
+        li.querySelector('.badge-result').textContent = pass ? '통과' : '미달';
+      }
+
+      previewBox.style.backgroundColor = state.bg.hex;
+      previewBox.style.color = state.fg.hex;
+      cssSnippet.textContent = 'color: ' + state.fg.hex + '; background: ' + state.bg.hex + ';';
+      updatePresetState();
+    }
+
+    copyCssBtn.addEventListener('click', function () {
+      copyText(cssSnippet.textContent, 'CSS 코드를 복사했어요');
+    });
+
+    /* =========================================================
+       Init
+       ========================================================= */
+    renderScale();
+    updateVpChips();
+    updateContrast();
+
+    /* Expose pure functions for verification */
+    window.ColorContrastTool = {
+      parseHex: parseHex,
+      toHex: toHex,
+      relativeLuminance: relativeLuminance,
+      contrastRatio: contrastRatio,
+      judgeContrast: judgeContrast,
+      WCAG_RULES: WCAG_RULES,
+      unitsFromPx: unitsFromPx,
+      pxFromUnit: pxFromUnit,
+      formatNumber: fmtTrim,
+      formatScale: fmtScale,
+      getState: function () {
+        return { base: state.base, viewport: state.viewport, px: state.px, fg: state.fg.hex, bg: state.bg.hex };
+      }
+    };
+  })();
+  </script>
+</body>
+</html>
