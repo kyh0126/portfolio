@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>크론(Cron) 생성기 · 한글 해석기 (무료 웹도구) | 늘보의 AI 개발 노트</title>
+  <meta name="description" content="크론 식(분 시 일 월 요일)을 넣으면 한글 설명과 KST·UTC 변환, 다음 실행 시각 5회를 바로 보여 주는 무료 웹도구입니다. KST 기준 빌더로 GitHub Actions용 UTC 크론 식과 YAML 스니펫을 만들고 복사할 수 있습니다. 모든 계산은 브라우저 안에서만 처리됩니다.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="크론(Cron) 생성기 · 한글 해석기 (무료 웹도구)">
+  <meta property="og:description" content="크론 식을 한글 설명과 KST·UTC 변환으로 해석하고, KST 기준 빌더로 GitHub Actions용 UTC 크론 식·YAML을 만드는 무료 도구">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/cron-helper/">
+  <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+  <style>
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('./PretendardVariable.woff2') format('woff2-variations');
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+
+      /* palette — portfolio monochrome dark */
+      --ink: #f0f6fc;
+      --text: #e6edf3;
+      --text-2: #c9d1d9;
+      --muted: #8b949e;
+      --muted-2: #6e7681;
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #21262d;
+      --line: #30363d;
+      --line-soft: #21262d;
+      --line-strong: #484f58;
+      --interp-bg: #1e222b;
+
+      /* clickable buttons */
+      --btn-bg: #21262d;
+      --btn-border: #30363d;
+      --btn-text: #f0f6fc;
+      --btn-hover-bg: #30363d;
+      --btn-hover-border: #8b949e;
+      --btn-primary-bg: #f0f6fc;
+      --btn-primary-text: #0d1117;
+
+      --inv-bg: #e6edf3;
+      --inv-text: #0d1117;
+
+      --radius: 8px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] { display: none !important; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-feature-settings: 'ss06' 1, 'ss07' 1;
+    }
+
+    a { color: inherit; }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    svg { display: block; }
+
+    ::selection {
+      background: #30363d;
+      color: #f0f6fc;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .page {
+      width: min(1078px, 100% - 40px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== Page head ===== */
+    .page-head {
+      padding: 30px 2px 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      text-decoration: none;
+      transition: color .15s ease;
+    }
+
+    .back-link:hover { color: var(--text); }
+
+    .back-link svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 10px;
+    }
+
+    .title-row h1 {
+      font-size: clamp(1.35rem, 2.8vw, 1.66rem);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+
+    .head-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    main {
+      flex: 1;
+      padding-bottom: 10px;
+    }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -.015em;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    /* ===== Main input card ===== */
+    .main-card {
+      margin-top: 24px;
+      padding: 22px 24px 24px;
+    }
+
+    .mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .mode-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .55);
+    }
+
+    .mode-btn {
+      height: 28px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .mode-btn:hover { color: var(--text); }
+
+    .mode-btn.active {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 700;
+    }
+
+    .expr-input {
+      display: block;
+      width: 100%;
+      height: 64px;
+      padding: 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(13, 17, 23, .38);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: clamp(19px, 4.2vw, 30px);
+      font-weight: 500;
+      letter-spacing: .05em;
+      text-align: center;
+      caret-color: var(--inv-bg);
+      transition: border-color .15s ease;
+    }
+
+    .expr-input::placeholder {
+      color: var(--muted-2);
+      font-size: .72em;
+      letter-spacing: .02em;
+    }
+
+    .expr-input:hover { border-color: var(--line-strong); }
+
+    .expr-input:focus-visible {
+      outline: none;
+      border-color: var(--muted);
+    }
+
+    .expr-input.invalid { border-color: var(--muted); }
+
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .seg { min-width: 0; text-align: center; }
+
+    .seg-bar {
+      display: block;
+      height: 3px;
+      margin-bottom: 8px;
+      border-radius: 2px;
+      background: var(--line);
+      transition: background .15s ease;
+    }
+
+    .seg-label {
+      display: block;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seg-name {
+      color: var(--text-2);
+      font-weight: 700;
+      margin-right: 3px;
+    }
+
+    .seg-range { color: var(--muted); }
+
+    .seg.invalid .seg-bar { background: var(--ink); }
+    .seg.invalid .seg-name { color: var(--ink); }
+
+    .cron-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .55);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      letter-spacing: -.01em;
+    }
+
+    .cron-error svg {
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .chip:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--ink);
+    }
+
+    .chip.is-on {
+      border-color: var(--muted-2);
+      color: var(--ink);
+    }
+
+    .chip-copy {
+      margin-left: auto;
+      color: var(--text);
+    }
+
+    .chip .ico { width: 13px; height: 13px; color: var(--muted); }
+    .chip-copy:hover .ico { color: var(--ink); }
+
+    .interp {
+      margin-top: 18px;
+      padding: 13px 18px 14px;
+      border: 1px solid #2b323b;
+      border-radius: 10px;
+      background: var(--interp-bg);
+      min-height: 68px;
+    }
+
+    .interp-main {
+      font-size: clamp(14px, 1.5vw, 15.5px);
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: -.015em;
+      color: var(--ink);
+    }
+
+    .interp.is-error .interp-main { color: var(--text-2); }
+
+    .interp-sub {
+      margin-top: 1px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .eq-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      margin-top: 10px;
+    }
+
+    .eq {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 3px 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(13, 17, 23, .55);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .eq code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      letter-spacing: .01em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+
+    .eq-copy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      color: var(--muted);
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .eq-copy:hover { background: var(--card-2); color: var(--ink); }
+    .eq-copy:disabled { opacity: .35; cursor: not-allowed; }
+    .eq-copy svg {
+      width: 11px;
+      height: 11px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .eq-note {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    /* ===== Lower two-column section ===== */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 22px;
+      align-items: stretch;
+    }
+
+    .builder-card,
+    .runs-card {
+      padding: 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .builder-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .field { min-width: 0; display: block; }
+
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .sel-wrap {
+      position: relative;
+      display: block;
+    }
+
+    .sel-wrap select {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 40px;
+      padding: 0 28px 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.01em;
+      cursor: pointer;
+      transition: border-color .15s ease;
+    }
+
+    .sel-wrap select:hover:not(:disabled) { border-color: var(--line-strong); }
+    .sel-wrap select:disabled { opacity: .42; cursor: not-allowed; }
+
+    .sel-wrap select option {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .sel-wrap::after {
+      content: "";
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      width: 0;
+      height: 0;
+      margin-top: -2px;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--muted);
+      pointer-events: none;
+    }
+
+    .builder-msg {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 9px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .55);
+      color: var(--text-2);
+      font-size: 11.5px;
+      line-height: 1.55;
+      letter-spacing: -.01em;
+    }
+
+    .builder-msg span { flex: 1 1 200px; min-width: 0; }
+
+    .msg-btn {
+      height: 26px;
+      padding: 0 9px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .msg-btn:hover { background: var(--btn-hover-bg); border-color: var(--btn-hover-border); }
+
+    .builder-out {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+      transition: opacity .15s ease;
+    }
+
+    .builder-out.is-off { opacity: .5; }
+
+    .out-row {
+      padding: 8px 12px 10px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .45);
+      min-width: 0;
+    }
+
+    .out-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .02em;
+    }
+
+    .mini-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .mini-copy:hover:not(:disabled) { background: var(--btn-hover-bg); border-color: var(--btn-hover-border); color: var(--ink); }
+    .mini-copy:disabled { opacity: .4; cursor: not-allowed; }
+    .mini-copy .ico { width: 11px; height: 11px; color: var(--muted); }
+
+    .out-code {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: var(--ink);
+      letter-spacing: .02em;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .out-yaml {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--text-2);
+      white-space: pre;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .builder-tip {
+      margin-top: 10px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .card-head-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+
+    .now-clock {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .runs {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    .runs li {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+      padding: 8px 2px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .01em;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .runs li + li { border-top: 1px solid var(--line-soft); }
+
+    .runs li.run-empty {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: normal;
+      padding: 10px 2px;
+      overflow: visible;
+    }
+
+    .runs-note {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    /* ===== Guide strip ===== */
+    .guide-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding: 17px 20px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(22, 27, 34, .4);
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      text-decoration: none;
+      transition: border-color .15s ease, background .15s ease, color .15s ease;
+    }
+
+    .guide-strip:hover {
+      border-color: var(--line-strong);
+      background: rgba(22, 27, 34, .8);
+      color: var(--ink);
+    }
+
+    .guide-strip svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: var(--muted);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    /* ===== Footer ===== */
+    .site-foot {
+      padding: 26px 0 40px;
+      margin-top: 22px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .foot-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--btn-text);
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .foot-links a:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--btn-text);
+    }
+
+    .foot-links .ico { width: 12px; height: 12px; margin-left: 5px; color: var(--muted); }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 100;
+      max-width: calc(100% - 32px);
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 860px) {
+      .lower-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      .runs-note { margin-top: 14px; }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: min(1078px, 100% - 28px); }
+      .page-head { padding-top: 22px; }
+      .main-card { margin-top: 18px; padding: 16px 14px 18px; }
+      .mode-row { margin-bottom: 10px; }
+      .expr-input { height: 56px; padding: 0 12px; }
+      .segments { gap: 7px; }
+      .seg-label { font-size: 10px; }
+      .seg-name { margin-right: 0; }
+      .presets { gap: 6px; margin-top: 14px; }
+      .chip { height: 29px; padding: 0 10px; font-size: 12px; }
+      .interp { margin-top: 14px; padding: 12px 13px 13px; }
+      .eq code { max-width: 132px; }
+      .builder-card, .runs-card { padding: 16px 14px 16px; }
+      .guide-strip { margin-top: 16px; padding: 14px 15px; font-size: 12.5px; }
+      .site-foot { margin-top: 18px; padding: 20px 0 32px; }
+    }
+
+    @media (max-width: 480px) {
+      .mode-toggle { width: 100%; }
+      .mode-btn { flex: 1 1 0; padding: 0 6px; }
+      .seg-label { display: flex; flex-direction: column; align-items: center; line-height: 1.3; }
+      .seg-range { display: block; }
+      .builder-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .field-wide { grid-column: 1 / -1; }
+      .chip-copy { margin-left: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <header class="page-head">
+      <a class="back-link" href="../../">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+        무료 도구 허브
+      </a>
+      <div class="title-row">
+        <h1>크론(Cron) 생성기 · 해석기</h1>
+        <span class="head-badge">UTC ↔ KST 자동 변환</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- ===== Main input card ===== -->
+      <section class="card main-card" aria-label="크론 식 입력과 한글 해석">
+        <div class="mode-row">
+          <span class="mode-label">입력 기준 시간대</span>
+          <div class="mode-toggle" role="group" aria-label="입력 시간대 선택">
+            <button type="button" class="mode-btn active" data-mode="utc" aria-pressed="true">UTC 입력 (GitHub Actions)</button>
+            <button type="button" class="mode-btn" data-mode="kst" aria-pressed="false">KST 입력</button>
+          </div>
+        </div>
+
+        <label class="sr-only" for="cronInput">크론 식 5필드 (분 시 일 월 요일)</label>
+        <input id="cronInput" class="expr-input" type="text" value="0 21 * * *" placeholder="0 21 * * *" spellcheck="false" autocomplete="off" aria-describedby="cronError">
+
+        <div class="segments" aria-hidden="true">
+          <div class="seg" data-seg="0"><span class="seg-bar"></span><span class="seg-label"><span class="seg-name">분</span><span class="seg-range">(0-59)</span></span></div>
+          <div class="seg" data-seg="1"><span class="seg-bar"></span><span class="seg-label"><span class="seg-name">시</span><span class="seg-range">(0-23)</span></span></div>
+          <div class="seg" data-seg="2"><span class="seg-bar"></span><span class="seg-label"><span class="seg-name">일</span><span class="seg-range">(1-31)</span></span></div>
+          <div class="seg" data-seg="3"><span class="seg-bar"></span><span class="seg-label"><span class="seg-name">월</span><span class="seg-range">(1-12)</span></span></div>
+          <div class="seg" data-seg="4"><span class="seg-bar"></span><span class="seg-label"><span class="seg-name">요일</span><span class="seg-range">(0-6)</span></span></div>
+        </div>
+
+        <p class="cron-error" id="cronError" role="alert" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.4h.01"/></svg>
+          <span id="cronErrorText"></span>
+        </p>
+
+        <div class="presets" role="group" aria-label="자주 쓰는 크론 식">
+          <button type="button" class="chip" data-preset="daily6">매일 오전 6시 KST</button>
+          <button type="button" class="chip" data-preset="mon9">매주 월요일 9시 KST</button>
+          <button type="button" class="chip" data-preset="weekday9">평일 오전 9시 KST</button>
+          <button type="button" class="chip" data-preset="hourly">매시간 정각</button>
+          <button type="button" class="chip" data-preset="monthly1">매월 1일 오전 9시 KST</button>
+          <button type="button" class="chip chip-copy" id="copyExprBtn" title="식 복사" aria-label="식 복사">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            <span data-label>복사</span>
+          </button>
+        </div>
+
+        <div class="interp" id="interpBox" aria-live="polite">
+          <p class="interp-main" id="interpMain">매일 한국시간(KST) 오전 6시 0분 실행 (UTC 21:00)</p>
+          <p class="interp-sub" id="interpSub">한글 해석</p>
+          <div class="eq-row">
+            <span class="eq">
+              <span>UTC 식</span>
+              <code id="eqUtc">0 21 * * *</code>
+              <button type="button" class="eq-copy" id="copyEqUtc" title="UTC 식 복사" aria-label="UTC 식 복사">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              </button>
+            </span>
+            <span class="eq">
+              <span>KST 식</span>
+              <code id="eqKst">0 6 * * *</code>
+              <button type="button" class="eq-copy" id="copyEqKst" title="KST 식 복사" aria-label="KST 식 복사">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              </button>
+            </span>
+            <span class="eq-note" id="eqNote"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Lower two-column section ===== -->
+      <div class="lower-grid">
+        <section class="card builder-card" aria-label="시간대 변환 빌더">
+          <h2 class="card-title">시간대 변환 (KST 기준 빌더)</h2>
+
+          <div class="builder-controls">
+            <label class="field">
+              <span class="field-label">분</span>
+              <span class="sel-wrap"><select id="bMinute" aria-label="분 (KST)"></select></span>
+            </label>
+            <label class="field">
+              <span class="field-label">시</span>
+              <span class="sel-wrap"><select id="bHour" aria-label="시 (KST)"></select></span>
+            </label>
+            <label class="field field-wide">
+              <span class="field-label">요일</span>
+              <span class="sel-wrap"><select id="bPeriod" aria-label="요일·주기 (KST)"></select></span>
+            </label>
+          </div>
+
+          <p class="builder-msg" id="builderMsg" hidden></p>
+
+          <div class="builder-out" id="builderOut">
+            <div class="out-row">
+              <div class="out-head">
+                <span>UTC 크론 식</span>
+                <button type="button" class="mini-copy" id="copyUtcBtn" title="UTC 크론 식 복사">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                  <span data-label>복사</span>
+                </button>
+              </div>
+              <code class="out-code" id="buildCron">0 21 * * *</code>
+            </div>
+            <div class="out-row">
+              <div class="out-head">
+                <span>GitHub Actions YAML</span>
+                <button type="button" class="mini-copy" id="copyYamlBtn" title="GitHub Actions YAML 복사">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                  <span data-label>복사</span>
+                </button>
+              </div>
+              <pre class="out-yaml" id="buildYaml">on:
+  schedule:
+    - cron: '0 21 * * *'</pre>
+            </div>
+          </div>
+
+          <p class="builder-tip" id="builderTip">KST 06:00 → UTC 전날 21:00 (매일이라 날짜는 그대로 * ).</p>
+        </section>
+
+        <section class="card runs-card" aria-label="다음 실행 예정 5회">
+          <div class="card-head-row">
+            <h2 class="card-title">다음 실행 예정 5회 (KST)</h2>
+            <span class="now-clock" id="nowClock">KST --:--:-- · UTC --:--:--</span>
+          </div>
+          <ol class="runs" id="nextRuns">
+            <li class="run-empty">다음 실행 시각을 계산하는 중…</li>
+          </ol>
+          <p class="runs-note">GitHub Actions 스케줄은 서버 부하에 따라 예정 시각보다 몇 분~수십 분(가끔 몇 시간) 늦게 실행될 수 있어요.</p>
+        </section>
+      </div>
+
+      <a class="guide-strip" href="https://kyh0126.tistory.com/51" target="_blank" rel="noopener">
+        <span>GitHub Actions 스케줄(UTC) 설정 가이드(/51) 연결</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>
+      </a>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-inner">
+        <p>© 2026 김영환 (Kim YeongHwan) · 늘보의 무료 웹도구</p>
+        <div class="foot-links">
+          <a href="../../">포트폴리오 홈</a>
+          <a href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">늘보의 AI 개발 노트
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =========================================================
+       Constants
+       ========================================================= */
+    var FILE_PREFIX = '0 21 * * *';
+
+    var MONTH_NAMES = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+    var MONTH_FULL = { JANUARY: 1, FEBRUARY: 2, MARCH: 3, APRIL: 4, MAY: 5, JUNE: 6, JULY: 7, AUGUST: 8, SEPTEMBER: 9, OCTOBER: 10, NOVEMBER: 11, DECEMBER: 12 };
+    var DOW_NAMES = { SUN: 0, MON: 1, TUE: 2, WED: 3, THU: 4, FRI: 5, SAT: 6 };
+    var DOW_FULL = { SUNDAY: 0, MONDAY: 1, TUESDAY: 2, WEDNESDAY: 3, THURSDAY: 4, FRIDAY: 5, SATURDAY: 6 };
+
+    var FIELDS = [
+      { key: 'minute', label: '분', min: 0, max: 59, maxRaw: 59, bounds: '0~59 사이여야 해요', hint: '숫자 0~59' },
+      { key: 'hour', label: '시', min: 0, max: 23, maxRaw: 23, bounds: '0~23 사이여야 해요', hint: '숫자 0~23' },
+      { key: 'dom', label: '일', min: 1, max: 31, maxRaw: 31, bounds: '1~31 사이여야 해요', hint: '숫자 1~31' },
+      { key: 'month', label: '월', min: 1, max: 12, maxRaw: 12, bounds: '1~12 사이여야 해요', hint: '숫자 1~12 또는 JAN~DEC', names: MONTH_NAMES, fullNames: MONTH_FULL },
+      { key: 'dow', label: '요일', min: 0, max: 6, maxRaw: 7, bounds: '0~6(7은 일요일) 사이여야 해요', hint: '숫자 0~6(7=일요일) 또는 SUN~SAT', names: DOW_NAMES, fullNames: DOW_FULL, normalize: function (v) { return v === 7 ? 0 : v; } }
+    ];
+
+    var WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+    var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+    var WD_FULL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+    var PRESETS = [
+      { id: 'daily6', label: '매일 오전 6시 KST', utc: '0 21 * * *', kst: '0 6 * * *' },
+      { id: 'mon9', label: '매주 월요일 9시 KST', utc: '0 0 * * 1', kst: '0 9 * * 1' },
+      { id: 'weekday9', label: '평일 오전 9시 KST', utc: '0 0 * * 1-5', kst: '0 9 * * 1-5' },
+      { id: 'hourly', label: '매시간 정각', utc: '0 * * * *', kst: '0 * * * *' },
+      { id: 'monthly1', label: '매월 1일 오전 9시 KST', utc: '0 0 1 * *', kst: '0 9 1 * *' }
+    ];
+
+    var PERIOD_OPTIONS = [
+      { value: 'daily', label: '매일' },
+      { value: 'weekday', label: '평일 (월~금)' },
+      { value: 'weekend', label: '주말 (토·일)' },
+      { value: 'dow:1', label: '매주 월요일' },
+      { value: 'dow:2', label: '매주 화요일' },
+      { value: 'dow:3', label: '매주 수요일' },
+      { value: 'dow:4', label: '매주 목요일' },
+      { value: 'dow:5', label: '매주 금요일' },
+      { value: 'dow:6', label: '매주 토요일' },
+      { value: 'dow:0', label: '매주 일요일' },
+      { value: 'hourly', label: '매시간 (분만 지정)' },
+      { value: 'monthly1', label: '매월 1일' }
+    ];
+
+    /* =========================================================
+       Small helpers
+       ========================================================= */
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+    function eqSet(arr, target) {
+      if (arr.length !== target.length) return false;
+      for (var i = 0; i < arr.length; i++) if (arr[i] !== target[i]) return false;
+      return true;
+    }
+
+    function uniqSorted(arr) {
+      var out = [];
+      for (var i = 0; i < arr.length; i++) if (out.indexOf(arr[i]) === -1) out.push(arr[i]);
+      out.sort(function (a, b) { return a - b; });
+      return out;
+    }
+
+    function orderedWeekdays(set) {
+      var out = [];
+      for (var i = 0; i < WEEK_ORDER.length; i++) if (set.indexOf(WEEK_ORDER[i]) !== -1) out.push(WEEK_ORDER[i]);
+      return out;
+    }
+
+    function weekdayList(set) {
+      var ord = orderedWeekdays(set);
+      if (!ord.length) return '';
+      if (ord.length === 1) return WD_FULL[ord[0]];
+      return ord.map(function (w) { return WD_KO[w]; }).join('·') + '요일';
+    }
+
+    function monthList(set) {
+      return set.map(function (m) { return m + '월'; }).join('·');
+    }
+
+    function dayListText(set) {
+      if (set.length <= 10) return set.map(function (d) { return d + '일'; }).join(', ');
+      return compactField(set, 1, 31) + '일';
+    }
+
+    function fmt12(h) {
+      if (h === 0) return '오전 12시';
+      if (h < 12) return '오전 ' + h + '시';
+      if (h === 12) return '오후 12시';
+      return '오후 ' + (h - 12) + '시';
+    }
+
+    /* =========================================================
+       Cron parser
+       ========================================================= */
+    function parseToken(tok, def) {
+      if (tok === '') return { error: def.label + ' 필드에 값이 빠졌어요.' };
+      if (/^[0-9]+$/.test(tok)) {
+        var v = parseInt(tok, 10);
+        if (v < def.min || v > def.maxRaw) {
+          return { error: def.label + ' 필드는 ' + def.bounds + '. (입력값: ' + tok + ')' };
+        }
+        return { value: v };
+      }
+      if (def.names) {
+        var up = tok.toUpperCase();
+        if (Object.prototype.hasOwnProperty.call(def.names, up)) return { value: def.names[up] };
+        if (def.fullNames && Object.prototype.hasOwnProperty.call(def.fullNames, up)) return { value: def.fullNames[up] };
+        return { error: def.label + " 필드에서 '" + tok + "'은(는) 쓸 수 없는 값이에요. " + def.hint + ' 중에서 골라 주세요.' };
+      }
+      return { error: def.label + " 필드에서 '" + tok + "'은(는) 숫자가 아니에요. " + def.hint + '를 넣어 주세요.' };
+    }
+
+    function parseField(text, def) {
+      if (!text) return { error: def.label + ' 필드가 비어 있어요.' };
+      var bad = text.match(/[^0-9,\-\/*A-Za-z]/);
+      if (bad) {
+        return { error: "지원하지 않는 문자 '" + bad[0] + "'가 있어요. 숫자, *, 범위(-), 목록(,), 단계(/)만 쓸 수 있어요. (입력값: " + text + ')' };
+      }
+      if (/[A-Za-z]/.test(text) && !def.names) {
+        return { error: def.label + ' 필드에는 문자를 쓸 수 없어요. ' + def.hint + '만 넣어 주세요. (입력값: ' + text + ')' };
+      }
+      var terms = text.split(',');
+      var values = [];
+      for (var t = 0; t < terms.length; t++) {
+        var term = terms[t];
+        if (term === '') {
+          return { error: def.label + ' 필드에 빈 값이 있어요. 쉼표 사이에 값을 넣어 주세요. (입력값: ' + text + ')' };
+        }
+        var pieces = term.split('/');
+        if (pieces.length > 2) return { error: '단계(/) 표시가 두 번 들어갔어요. (입력값: ' + term + ')' };
+        var base = pieces[0];
+        var step = 1;
+        var hasStep = pieces.length === 2;
+        if (hasStep) {
+          if (!/^[0-9]+$/.test(pieces[1]) || parseInt(pieces[1], 10) < 1) {
+            return { error: '단계(/) 뒤에는 1 이상의 정수가 와야 해요. (입력값: ' + term + ')' };
+          }
+          step = parseInt(pieces[1], 10);
+        }
+        if (base === '') return { error: def.label + ' 필드에 값이 빠졌어요. (입력값: ' + term + ')' };
+        var from, to;
+        if (base === '*') {
+          from = def.min;
+          to = def.max;
+        } else if (base.indexOf('-') !== -1) {
+          var rr = base.split('-');
+          if (rr.length !== 2) return { error: def.label + " 필드의 범위는 '시작-끝' 형식이어야 해요. (입력값: " + term + ')' };
+          var a = parseToken(rr[0], def);
+          if (a.error) return { error: a.error };
+          var b = parseToken(rr[1], def);
+          if (b.error) return { error: b.error };
+          if (a.value > b.value) return { error: def.label + ' 필드의 범위는 시작이 끝보다 작거나 같아야 해요. (입력값: ' + term + ')' };
+          from = a.value;
+          to = b.value;
+        } else {
+          var one = parseToken(base, def);
+          if (one.error) return { error: one.error };
+          if (hasStep) { from = one.value; to = def.maxRaw; }
+          else { from = one.value; to = one.value; }
+        }
+        for (var v = from; v <= to; v += step) {
+          values.push(def.normalize ? def.normalize(v) : v);
+        }
+      }
+      values = uniqSorted(values);
+      var full = def.max - def.min + 1;
+      return {
+        field: {
+          raw: text,
+          set: values,
+          isAll: values.length === full,
+          starFlag: text.charAt(0) === '*'
+        }
+      };
+    }
+
+    function parseCron(expr) {
+      var text = String(expr == null ? '' : expr).trim().replace(/\s+/g, ' ');
+      if (!text) {
+        return { ok: false, fieldIndex: -1, message: '크론 식을 입력해 주세요. 예: 0 21 * * *' };
+      }
+      var parts = text.split(' ');
+      if (parts.length !== 5) {
+        return { ok: false, fieldIndex: -1, message: '크론 식은 5개 필드(분 시 일 월 요일)를 공백으로 구분해 입력해야 해요. 지금은 ' + parts.length + '개예요.' };
+      }
+      var fields = {};
+      for (var i = 0; i < 5; i++) {
+        var r = parseField(parts[i], FIELDS[i]);
+        if (r.error) {
+          return { ok: false, fieldIndex: i, fieldKey: FIELDS[i].key, message: r.error };
+        }
+        fields[FIELDS[i].key] = r.field;
+      }
+      fields.parts = parts;
+      return { ok: true, fields: fields, parts: parts, normalized: parts.join(' ') };
+    }
+
+    /* =========================================================
+       Field rendering (compact)
+       ========================================================= */
+    function compactField(values, min, max, allowStar) {
+      var n = values.length;
+      if (n === 0) return '';
+      if (allowStar !== false && n === max - min + 1) return '*';
+      if (n === 1) return String(values[0]);
+      if (n === 2) {
+        if (values[1] === values[0] + 1) return values[0] + '-' + values[1];
+        return values[0] + ',' + values[1];
+      }
+      var step = values[1] - values[0];
+      if (step >= 2) {
+        var uniform = true;
+        for (var i = 2; i < n; i++) {
+          if (values[i] - values[i - 1] !== step) { uniform = false; break; }
+        }
+        if (uniform) {
+          if (allowStar !== false && values[0] === min && values[n - 1] + step > max) return '*/' + step;
+          if (values[n - 1] + step > max) return values[0] + '-' + values[n - 1] + '/' + step;
+        }
+      }
+      var parts = [];
+      var start = values[0];
+      var prev = values[0];
+      for (var j = 1; j < n; j++) {
+        if (values[j] === prev + 1) { prev = values[j]; continue; }
+        parts.push(start === prev ? String(start) : start + '-' + prev);
+        start = prev = values[j];
+      }
+      parts.push(start === prev ? String(start) : start + '-' + prev);
+      return parts.join(',');
+    }
+
+    function renderExpr(f) {
+      var minuteStr = f.minute.raw != null ? f.minute.raw : compactField(f.minute.set, 0, 59);
+      var hourStr = f.hour.isAll ? '*' : compactField(f.hour.set, 0, 23, true);
+      var domStr = f.dom.raw != null ? f.dom.raw : compactField(f.dom.set, 1, 31, f.dom.starFlag);
+      var monthStr = f.month.raw != null ? f.month.raw : compactField(f.month.set, 1, 12);
+      var dowStr = f.dow.raw != null ? f.dow.raw : compactField(f.dow.set, 0, 6, f.dow.starFlag);
+      return [minuteStr, hourStr, domStr, monthStr, dowStr].join(' ');
+    }
+
+    /* =========================================================
+       Timezone shift (±9h) between UTC and KST fields
+       ========================================================= */
+    function shiftFields(fields, delta) {
+      var H = fields.hour.set;
+      var hoursFull = H.length === 24;
+      var shifted = [];
+      var rollCount = 0, rollDir = 0;
+
+      if (!hoursFull) {
+        for (var i = 0; i < H.length; i++) {
+          var h = H[i];
+          shifted.push(((h + delta) % 24 + 24) % 24);
+          var raw = h + delta;
+          if (raw >= 24) { rollCount++; rollDir = 1; }
+          else if (raw < 0) { rollCount++; rollDir = -1; }
+        }
+        shifted = uniqSorted(shifted);
+      } else {
+        shifted = H.slice();
+      }
+
+      var dayShift = 0;
+      if (!hoursFull && rollCount > 0) {
+        dayShift = (rollCount === H.length) ? rollDir : 'mixed';
+      }
+
+      var dom = fields.dom, dow = fields.dow, month = fields.month;
+      var newDom = dom, newDow = dow;
+      var newHour = hoursFull ? fields.hour : { raw: null, set: shifted, isAll: false, starFlag: false };
+
+      if (dayShift === 'mixed') {
+        if (!dom.isAll || !dow.isAll) {
+          return { ok: false, reason: '시간값이 여러 날에 걸쳐 있어 KST 요일·날짜를 하나의 크론 식으로 바꿀 수 없어요.' };
+        }
+      } else if (dayShift === 1 || dayShift === -1) {
+        if (!dom.isAll) {
+          if (dayShift === 1 && Math.max.apply(null, dom.set) > 28) {
+            return { ok: false, reason: '날짜가 달 끝(28일 이후)에 걸려 KST 날짜로 단순히 바꿀 수 없어요.' };
+          }
+          if (dayShift === -1 && Math.min.apply(null, dom.set) < 2) {
+            return { ok: false, reason: '매월 1일은 UTC로 바꾸면 전달 말일(28~31일)이 되어 날짜가 달마다 달라져요. 시각을 09시 이후로 바꾸면 UTC 같은 날로 표현돼요.' };
+          }
+          var ds = dom.set.map(function (d) { return d + dayShift; });
+          newDom = { raw: null, set: uniqSorted(ds), isAll: ds.length === 31, starFlag: dom.starFlag };
+        }
+        if (!dow.isAll) {
+          var ws = dow.set.map(function (w) { return (w + dayShift + 7) % 7; });
+          newDow = { raw: null, set: uniqSorted(ws), isAll: ws.length === 7, starFlag: dow.starFlag };
+        }
+      }
+
+      return {
+        ok: true,
+        dayShift: dayShift,
+        fields: {
+          minute: fields.minute,
+          hour: newHour,
+          dom: newDom,
+          month: month,
+          dow: newDow
+        }
+      };
+    }
+
+    /* =========================================================
+       Korean description
+       ========================================================= */
+    function dayPhrase(f) {
+      var dom = f.dom, dow = f.dow, month = f.month;
+      var domAll = dom.isAll, dowAll = dow.isAll;
+      var monPrefix = month.isAll ? '' : '매년 ' + monthList(month.set) + ' ';
+
+      if (domAll && dowAll) return monPrefix ? monPrefix + '매일' : '매일';
+      // Vixie cron: if both DOM and DOW are restricted, the match is OR.
+      if (domAll && !dowAll && !dom.starFlag) return (monPrefix || '') + '매일';
+      if (!domAll && dowAll && !dow.starFlag) return (monPrefix || '') + '매일';
+
+      if (domAll && !dowAll) {
+        var w;
+        if (eqSet(dow.set, [1, 2, 3, 4, 5])) w = '평일(월~금)';
+        else if (eqSet(dow.set, [0, 6])) w = '주말(토·일)';
+        else w = '매주 ' + weekdayList(dow.set);
+        return monPrefix + w;
+      }
+      if (!domAll && dowAll) {
+        return (month.isAll ? '매월 ' : monPrefix) + dayListText(dom.set);
+      }
+
+      var dPart = (month.isAll ? '매월 ' : monPrefix) + dayListText(dom.set);
+      var wPart = eqSet(dow.set, [1, 2, 3, 4, 5]) ? '평일(월~금)' : eqSet(dow.set, [0, 6]) ? '주말(토·일)' : '매주 ' + weekdayList(dow.set);
+      if (!dom.starFlag && !dow.starFlag) return dPart + ' 또는 ' + wPart;
+      return dPart + '이면서 ' + wPart;
+    }
+
+    function detectStepFromZero(set, max) {
+      if (set.length < 2) return 0;
+      if (set[0] !== 0) return 0;
+      var step = set[1] - set[0];
+      if (step < 2) return 0;
+      for (var i = 0; i < set.length; i++) {
+        if (set[i] !== i * step) return 0;
+      }
+      if (set[set.length - 1] + step <= max) return 0;
+      return step;
+    }
+
+    function timePhrase(f) {
+      var M = f.minute.set, H = f.hour.set;
+      if (M.length === 60) {
+        if (H.length === 24) return '매분';
+        return compactField(H, 0, 23) + '시대 내내 매분';
+      }
+      if (H.length === 24) {
+        if (M.length === 1) return M[0] === 0 ? '매시간 정각' : '매시간 ' + M[0] + '분';
+        var st = detectStepFromZero(M, 59);
+        if (st) return '매시간 ' + st + '분마다';
+        if (M.length <= 8) return '매시간 ' + M.map(function (m) { return m + '분'; }).join(', ');
+        return '매시간 ' + compactField(M, 0, 59) + '분';
+      }
+      var combos = [];
+      for (var i = 0; i < H.length; i++) {
+        for (var j = 0; j < M.length; j++) combos.push([H[i], M[j]]);
+      }
+      if (combos.length <= 6) {
+        return combos.map(function (c) { return fmt12(c[0]) + ' ' + c[1] + '분'; }).join(', ');
+      }
+      var shown = combos.slice(0, 6).map(function (c) { return pad2(c[0]) + ':' + pad2(c[1]); }).join(', ');
+      return shown + ' 외 ' + (combos.length - 6) + '회';
+    }
+
+    function utcDayLabel(f) {
+      var dom = f.dom, dow = f.dow, month = f.month;
+      var domAll = dom.isAll, dowAll = dow.isAll;
+      var monP = month.isAll ? '' : monthList(month.set) + ' ';
+      if (domAll && dowAll) return month.isAll ? '' : monP + '매일';
+      if (domAll && !dowAll && !dom.starFlag) return monP + '매일';
+      if (!domAll && dowAll && !dow.starFlag) return monP + '매일';
+      if (domAll) {
+        if (eqSet(dow.set, [1, 2, 3, 4, 5])) return monP + '평일(월~금)';
+        if (eqSet(dow.set, [0, 6])) return monP + '주말(토·일)';
+        return monP + weekdayList(dow.set);
+      }
+      if (dowAll) return monP + dayListText(dom.set);
+      var wPart = eqSet(dow.set, [1, 2, 3, 4, 5]) ? '평일(월~금)' : eqSet(dow.set, [0, 6]) ? '주말(토·일)' : weekdayList(dow.set);
+      if (!dom.starFlag && !dow.starFlag) return monP + dayListText(dom.set) + ' 또는 ' + wPart;
+      return monP + dayListText(dom.set) + '이면서 ' + wPart;
+    }
+
+    function utcBrief(f) {
+      var H = f.hour.set, M = f.minute.set;
+      var combos = [];
+      for (var i = 0; i < H.length; i++) {
+        for (var j = 0; j < M.length; j++) combos.push(pad2(H[i]) + ':' + pad2(M[j]));
+      }
+      var list = combos.length <= 6
+        ? combos.join(', ')
+        : combos.slice(0, 6).join(', ') + ' 외 ' + (combos.length - 6) + '회';
+      var d = utcDayLabel(f);
+      return (d ? d + ' ' : '') + list;
+    }
+
+    function buildHeadline(kst, utcFields) {
+      if (kst && kst.ok) {
+        var f = kst.fields;
+        var day = dayPhrase(f);
+        var tzIndep = f.hour.set.length === 24 || f.minute.set.length === 60;
+        if (tzIndep) {
+          var tp = timePhrase(f);
+          if (day === '매일') return tp + ' 실행 (KST·UTC 동일)';
+          return day + ' ' + tp + ' 실행 (KST·UTC 동일)';
+        }
+        if (!utcFields) {
+          return day + ' 한국시간(KST) ' + timePhrase(f) + ' 실행 (UTC 식으로는 단순 변환 불가)';
+        }
+        return day + ' 한국시간(KST) ' + timePhrase(f) + ' 실행 (UTC ' + utcBrief(utcFields) + ')';
+      }
+      var dayU = dayPhrase(utcFields);
+      var part = (dayU === '매일') ? '' : dayU + ' ';
+      return part + 'UTC 기준 ' + timePhrase(utcFields) + ' 실행 (KST로는 날짜 경계에서 하루 달라질 수 있어요)';
+    }
+
+    function interpret(fields, mode) {
+      if (mode === 'kst') {
+        var utc = shiftFields(fields, -9);
+        return {
+          mode: mode,
+          headline: buildHeadline({ ok: true, fields: fields }, utc.ok ? utc.fields : null),
+          utcExpr: utc.ok ? renderExpr(utc.fields) : null,
+          kstExpr: fields.parts.join(' '),
+          convertible: utc.ok,
+          note: utc.ok ? null : utc.reason,
+          evalFields: fields,
+          evalOffset: 9
+        };
+      }
+      var kst = shiftFields(fields, 9);
+      return {
+        mode: mode,
+        headline: buildHeadline(kst, fields),
+        utcExpr: fields.parts.join(' '),
+        kstExpr: kst.ok ? renderExpr(kst.fields) : null,
+        convertible: kst.ok,
+        note: kst.ok ? null : kst.reason,
+        evalFields: fields,
+        evalOffset: 0
+      };
+    }
+
+    /* =========================================================
+       Next-run calculation
+       ========================================================= */
+    function fieldsAt(ms, offsetHours) {
+      var d = new Date(ms + offsetHours * 3600000);
+      return {
+        y: d.getUTCFullYear(),
+        m: d.getUTCMonth() + 1,
+        d: d.getUTCDate(),
+        h: d.getUTCHours(),
+        mi: d.getUTCMinutes(),
+        s: d.getUTCSeconds(),
+        wd: d.getUTCDay()
+      };
+    }
+
+    function nextRuns(fields, offsetHours, fromMs, count) {
+      count = count || 5;
+      var M = fields.minute.set, H = fields.hour.set;
+      var domStar = fields.dom.starFlag, dowStar = fields.dow.starFlag;
+      var start = fieldsAt(fromMs, offsetHours);
+      var y = start.y, mo = start.m, d = start.d;
+      var runs = [];
+      var maxDays = 366 * 8 + 2;
+      for (var i = 0; i < maxDays && runs.length < count; i++) {
+        var dt = new Date(Date.UTC(y, mo - 1, d));
+        var yy = dt.getUTCFullYear(), mm = dt.getUTCMonth() + 1, dd = dt.getUTCDate(), dw = dt.getUTCDay();
+        if (fields.month.set.indexOf(mm) !== -1) {
+          var domMatch = fields.dom.set.indexOf(dd) !== -1;
+          var dowMatch = fields.dow.set.indexOf(dw) !== -1;
+          var dayOk;
+          if (domStar && dowStar) dayOk = true;
+          else if (!domStar && !dowStar) dayOk = domMatch || dowMatch;
+          else if (!domStar) dayOk = domMatch;
+          else dayOk = dowMatch;
+          if (dayOk) {
+            for (var hi = 0; hi < H.length; hi++) {
+              for (var mi = 0; mi < M.length; mi++) {
+                var ep = Date.UTC(yy, mm - 1, dd, H[hi], M[mi]) - offsetHours * 3600000;
+                if (ep > fromMs) runs.push(ep);
+              }
+              if (runs.length >= count) break;
+            }
+          }
+        }
+        var nx = new Date(Date.UTC(yy, mm - 1, dd) + 86400000);
+        y = nx.getUTCFullYear(); mo = nx.getUTCMonth() + 1; d = nx.getUTCDate();
+      }
+      runs.sort(function (a, b) { return a - b; });
+      return runs.slice(0, count);
+    }
+
+    function formatKst(ep) {
+      var f = fieldsAt(ep, 9);
+      return f.y + '-' + pad2(f.m) + '-' + pad2(f.d) + ' (' + WD_KO[f.wd] + ') ' + pad2(f.h) + ':' + pad2(f.mi) + ':' + pad2(f.s);
+    }
+
+    /* =========================================================
+       KST builder → UTC cron
+       ========================================================= */
+    function yamlFor(cron) {
+      return "on:\n  schedule:\n    - cron: '" + cron + "'";
+    }
+
+    function buildFromKst(sel) {
+      var minute = sel.minute, hour = sel.hour, period = sel.period;
+      var mm = pad2(minute), hh = pad2(hour);
+
+      if (period === 'hourly') {
+        return {
+          ok: true,
+          cron: minute + ' * * * *',
+          tip: '매시간 실행은 시간대와 상관없이 같은 식을 써요 (KST = UTC).'
+        };
+      }
+
+      if (period === 'monthly1') {
+        if (hour < 9) {
+          return {
+            ok: false,
+            error: 'KST 매월 1일 ' + hh + ':' + mm + '은 UTC로 바꾸면 전달 말일(28~31일)이 되어 매달 날짜가 달라져요. 시를 09 이상으로 바꾸면 UTC 1일로 정확히 표현돼요.',
+            suggestHour: 9
+          };
+        }
+        return {
+          ok: true,
+          cron: minute + ' ' + (hour - 9) + ' 1 * *',
+          tip: 'KST 매월 1일 ' + hh + ':' + mm + ' → UTC 같은 날 1일 ' + pad2(hour - 9) + ':' + mm
+        };
+      }
+
+      var rollover = hour < 9;
+      var utcHour = rollover ? hour + 15 : hour - 9;
+      var utcHH = pad2(utcHour);
+
+      if (period === 'daily') {
+        return {
+          ok: true,
+          cron: minute + ' ' + utcHour + ' * * *',
+          tip: rollover
+            ? 'KST ' + hh + ':' + mm + ' → UTC 전날 ' + utcHH + ':' + mm + ' (매일 반복이라 날짜 필드는 * 그대로예요).'
+            : 'KST ' + hh + ':' + mm + ' → UTC 같은 날 ' + utcHH + ':' + mm + ' (9시간 차이).'
+        };
+      }
+
+      var days;
+      if (period === 'weekday') days = [1, 2, 3, 4, 5];
+      else if (period === 'weekend') days = [0, 6];
+      else days = [parseInt(period.split(':')[1], 10)];
+
+      var utcDays = uniqSorted(days.map(function (d) { return (d - (rollover ? 1 : 0) + 7) % 7; }));
+      var dowStr = compactField(utcDays, 0, 6, false);
+      var cron = minute + ' ' + utcHour + ' * * ' + dowStr;
+      var periodLabel = period === 'weekday' ? '평일(월~금)' : period === 'weekend' ? '주말(토·일)' : WD_FULL[days[0]];
+      var tip = rollover
+        ? 'KST ' + periodLabel + ' ' + hh + ':' + mm + ' → UTC 전날 ' + utcHH + ':' + mm + '이라 요일이 하루 앞으로 당겨져요 (요일 필드 ' + dowStr + ').'
+        : 'KST ' + periodLabel + ' ' + hh + ':' + mm + ' → UTC 같은 요일 ' + utcHH + ':' + mm + ' (요일 필드 ' + dowStr + ').';
+
+      return { ok: true, cron: cron, tip: tip };
+    }
+
+    /* =========================================================
+       DOM wiring
+       ========================================================= */
+    var exprInput = document.getElementById('cronInput');
+    var segEls = Array.prototype.slice.call(document.querySelectorAll('.seg'));
+    var errorBox = document.getElementById('cronError');
+    var errorText = document.getElementById('cronErrorText');
+    var interpBox = document.getElementById('interpBox');
+    var interpMain = document.getElementById('interpMain');
+    var interpSub = document.getElementById('interpSub');
+    var eqUtc = document.getElementById('eqUtc');
+    var eqKst = document.getElementById('eqKst');
+    var eqNote = document.getElementById('eqNote');
+    var copyEqUtc = document.getElementById('copyEqUtc');
+    var copyEqKst = document.getElementById('copyEqKst');
+    var copyExprBtn = document.getElementById('copyExprBtn');
+    var presetBtns = Array.prototype.slice.call(document.querySelectorAll('[data-preset]'));
+    var modeBtns = Array.prototype.slice.call(document.querySelectorAll('.mode-btn'));
+
+    var bMinute = document.getElementById('bMinute');
+    var bHour = document.getElementById('bHour');
+    var bPeriod = document.getElementById('bPeriod');
+    var builderMsg = document.getElementById('builderMsg');
+    var builderOut = document.getElementById('builderOut');
+    var buildCron = document.getElementById('buildCron');
+    var buildYaml = document.getElementById('buildYaml');
+    var builderTip = document.getElementById('builderTip');
+    var copyUtcBtn = document.getElementById('copyUtcBtn');
+    var copyYamlBtn = document.getElementById('copyYamlBtn');
+
+    var runsEl = document.getElementById('nextRuns');
+    var nowClock = document.getElementById('nowClock');
+    var toast = document.getElementById('toast');
+
+    var state = {
+      mode: 'utc',
+      info: null,
+      build: null,
+      lastMinute: null
+    };
+
+    function setMode(mode) {
+      state.mode = mode;
+      modeBtns.forEach(function (b) {
+        var on = b.getAttribute('data-mode') === mode;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function readBuilder() {
+      return {
+        minute: parseInt(bMinute.value, 10),
+        hour: parseInt(bHour.value, 10),
+        period: bPeriod.value
+      };
+    }
+
+    function renderRuns(runs) {
+      runsEl.innerHTML = '';
+      if (!runs.length) {
+        var li = document.createElement('li');
+        li.className = 'run-empty';
+        li.textContent = '앞으로 8년 안에 해당하는 실행 시각이 없어요. 날짜·요일 조건을 다시 확인해 주세요. (예: 2월 31일은 없어요)';
+        runsEl.appendChild(li);
+        return;
+      }
+      runs.forEach(function (ep) {
+        var item = document.createElement('li');
+        item.textContent = formatKst(ep);
+        runsEl.appendChild(item);
+      });
+    }
+
+    function renderRunsMessage(msg) {
+      runsEl.innerHTML = '';
+      var li = document.createElement('li');
+      li.className = 'run-empty';
+      li.textContent = msg;
+      runsEl.appendChild(li);
+    }
+
+    function refreshBuilderOutput() {
+      var sel = readBuilder();
+      bHour.disabled = sel.period === 'hourly';
+      var res = buildFromKst(sel);
+      state.build = res.ok ? res : null;
+
+      if (res.ok) {
+        builderMsg.hidden = true;
+        builderMsg.innerHTML = '';
+        buildCron.textContent = res.cron;
+        buildYaml.textContent = yamlFor(res.cron);
+        builderTip.textContent = res.tip || '';
+        copyUtcBtn.disabled = false;
+        copyYamlBtn.disabled = false;
+        builderOut.classList.remove('is-off');
+      } else {
+        builderMsg.hidden = false;
+        builderMsg.innerHTML = '';
+        var sp = document.createElement('span');
+        sp.textContent = res.error;
+        builderMsg.appendChild(sp);
+        if (res.suggestHour != null) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'msg-btn';
+          btn.textContent = '시를 ' + pad2(res.suggestHour) + '시로 변경';
+          btn.addEventListener('click', function () {
+            bHour.value = pad2(res.suggestHour);
+            onBuilderChange();
+          });
+          builderMsg.appendChild(btn);
+        }
+        buildCron.textContent = '—';
+        buildYaml.textContent = "on:\n  schedule:\n    - cron: '—'";
+        builderTip.textContent = '';
+        copyUtcBtn.disabled = true;
+        copyYamlBtn.disabled = true;
+        builderOut.classList.add('is-off');
+      }
+    }
+
+    function onBuilderChange() {
+      refreshBuilderOutput();
+      if (!state.build) return;
+      setMode('utc');
+      exprInput.value = state.build.cron;
+      updateAll({ syncBuilder: false });
+    }
+
+    function syncBuilderFrom(f) {
+      if (!f) return;
+      var M = f.minute.set, H = f.hour.set;
+      if (M.length !== 1) return;
+      if (H.length === 24) {
+        bMinute.value = pad2(M[0]);
+        bPeriod.value = 'hourly';
+        refreshBuilderOutput();
+        return;
+      }
+      if (H.length !== 1) return;
+      if (!f.month.isAll) return;
+
+      var period = null;
+      if (f.dom.isAll && f.dow.isAll) period = 'daily';
+      else if (f.dom.isAll && eqSet(f.dow.set, [1, 2, 3, 4, 5])) period = 'weekday';
+      else if (f.dom.isAll && eqSet(f.dow.set, [0, 6])) period = 'weekend';
+      else if (f.dom.isAll && f.dow.set.length === 1) period = 'dow:' + f.dow.set[0];
+      else if (f.dow.isAll && eqSet(f.dom.set, [1])) period = 'monthly1';
+      else return;
+
+      if (period === 'monthly1' && H[0] < 9) return;
+
+      bMinute.value = pad2(M[0]);
+      bHour.value = pad2(H[0]);
+      bPeriod.value = period;
+      refreshBuilderOutput();
+    }
+
+    function updatePresetState(normalized) {
+      presetBtns.forEach(function (btn) {
+        var id = btn.getAttribute('data-preset');
+        var p = null;
+        for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) p = PRESETS[i];
+        if (!p) return;
+        var target = state.mode === 'utc' ? p.utc : p.kst;
+        btn.classList.toggle('is-on', normalized === target);
+      });
+    }
+
+    function updateAll(opts) {
+      opts = opts || {};
+      var res = parseCron(exprInput.value);
+
+      errorBox.hidden = true;
+      exprInput.classList.remove('invalid');
+      exprInput.removeAttribute('aria-invalid');
+      segEls.forEach(function (el) { el.classList.remove('invalid'); });
+
+      if (!res.ok) {
+        errorText.textContent = res.message;
+        errorBox.hidden = false;
+        exprInput.classList.add('invalid');
+        exprInput.setAttribute('aria-invalid', 'true');
+        if (res.fieldIndex >= 0 && segEls[res.fieldIndex]) segEls[res.fieldIndex].classList.add('invalid');
+
+        state.info = null;
+        interpBox.classList.add('is-error');
+        interpMain.textContent = '크론 식을 확인해 주세요';
+        interpSub.textContent = '형식이 맞으면 한글 해석이 여기에 표시돼요';
+        eqUtc.textContent = '—';
+        eqKst.textContent = '—';
+        eqNote.textContent = '';
+        copyEqUtc.disabled = true;
+        copyEqKst.disabled = true;
+        renderRunsMessage('올바른 크론 식을 입력하면 다음 실행 시각 5회가 여기에 표시돼요.');
+        updatePresetState(res.normalized || '');
+        return;
+      }
+
+      var info = interpret(res.fields, state.mode);
+      state.info = info;
+
+      interpBox.classList.remove('is-error');
+      interpMain.textContent = info.headline;
+      interpSub.textContent = info.note ? '한글 해석 · ' + info.note : '한글 해석';
+      eqUtc.textContent = info.utcExpr || '변환 불가';
+      eqKst.textContent = info.kstExpr || '변환 불가';
+      eqNote.textContent = (state.mode === 'kst' && info.utcExpr) ? 'GitHub Actions에는 UTC 식을 붙여넣으세요' : '';
+      copyEqUtc.disabled = !info.utcExpr;
+      copyEqKst.disabled = !info.kstExpr;
+
+      var runs = nextRuns(info.evalFields, info.evalOffset, Date.now(), 5);
+      renderRuns(runs);
+      updatePresetState(res.normalized);
+
+      if (opts.syncBuilder) {
+        var kstView = null;
+        if (state.mode === 'kst') kstView = res.fields;
+        else {
+          var shifted = shiftFields(res.fields, 9);
+          if (shifted.ok) kstView = shifted.fields;
+        }
+        syncBuilderFrom(kstView);
+      }
+    }
+
+    function refreshRunsOnly() {
+      if (!state.info) return;
+      renderRuns(nextRuns(state.info.evalFields, state.info.evalOffset, Date.now(), 5));
+    }
+
+    function updateClock() {
+      var now = Date.now();
+      var kst = fieldsAt(now, 9);
+      var utc = fieldsAt(now, 0);
+      nowClock.textContent = 'KST ' + pad2(kst.h) + ':' + pad2(kst.mi) + ':' + pad2(kst.s) + ' · UTC ' + pad2(utc.h) + ':' + pad2(utc.mi) + ':' + pad2(utc.s);
+      var minuteKey = Math.floor(now / 60000);
+      if (state.lastMinute === null) state.lastMinute = minuteKey;
+      else if (state.lastMinute !== minuteKey) {
+        state.lastMinute = minuteKey;
+        refreshRunsOnly();
+      }
+    }
+
+    /* ---------- clipboard & feedback ---------- */
+    function copyText(text) {
+      return new Promise(function (resolve) {
+        function fallback() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '0';
+            ta.style.left = '0';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            resolve(ok);
+          } catch (e) {
+            resolve(false);
+          }
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, fallback);
+        } else {
+          fallback();
+        }
+      });
+    }
+
+    var toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2000);
+    }
+
+    function flashLabel(btn) {
+      var label = btn.querySelector('[data-label]');
+      if (!label) return;
+      if (btn.dataset.origLabel === undefined) btn.dataset.origLabel = label.textContent;
+      label.textContent = '복사됨';
+      if (btn._flashTimer) clearTimeout(btn._flashTimer);
+      btn._flashTimer = setTimeout(function () { label.textContent = btn.dataset.origLabel; }, 1400);
+    }
+
+    function copyAndToast(text, msg, btn) {
+      if (!text) return;
+      copyText(text).then(function (ok) {
+        if (ok) {
+          showToast(msg);
+          if (btn) flashLabel(btn);
+        } else {
+          showToast('복사가 안 됐어요. 내용을 직접 선택해 복사해 주세요.');
+        }
+      });
+    }
+
+    /* ---------- init ---------- */
+    function addOption(sel, value, label) {
+      var o = document.createElement('option');
+      o.value = value;
+      o.textContent = label;
+      sel.appendChild(o);
+    }
+
+    function init() {
+      for (var m = 0; m < 60; m++) addOption(bMinute, pad2(m), pad2(m));
+      for (var h = 0; h < 24; h++) addOption(bHour, pad2(h), pad2(h));
+      PERIOD_OPTIONS.forEach(function (p) { addOption(bPeriod, p.value, p.label); });
+
+      bMinute.value = '00';
+      bHour.value = '06';
+      bPeriod.value = 'daily';
+      exprInput.value = FILE_PREFIX;
+      setMode('utc');
+
+      refreshBuilderOutput();
+      updateAll({ syncBuilder: true });
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      exprInput.addEventListener('input', function () { updateAll({ syncBuilder: true }); });
+
+      modeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var m = btn.getAttribute('data-mode');
+          if (m === state.mode) return;
+          setMode(m);
+          updateAll({ syncBuilder: true });
+        });
+      });
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-preset');
+          var p = null;
+          for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) p = PRESETS[i];
+          if (!p) return;
+          exprInput.value = state.mode === 'utc' ? p.utc : p.kst;
+          updateAll({ syncBuilder: true });
+        });
+      });
+
+      bMinute.addEventListener('change', onBuilderChange);
+      bHour.addEventListener('change', onBuilderChange);
+      bPeriod.addEventListener('change', onBuilderChange);
+
+      copyExprBtn.addEventListener('click', function () {
+        copyAndToast(exprInput.value.trim().replace(/\s+/g, ' '), '크론 식을 복사했어요.', copyExprBtn);
+      });
+      copyEqUtc.addEventListener('click', function () {
+        if (state.info && state.info.utcExpr) copyAndToast(state.info.utcExpr, 'UTC 식을 복사했어요.', null);
+      });
+      copyEqKst.addEventListener('click', function () {
+        if (state.info && state.info.kstExpr) copyAndToast(state.info.kstExpr, 'KST 식을 복사했어요.', null);
+      });
+      copyUtcBtn.addEventListener('click', function () {
+        if (state.build && state.build.ok) copyAndToast(state.build.cron, 'UTC 크론 식을 복사했어요.', copyUtcBtn);
+      });
+      copyYamlBtn.addEventListener('click', function () {
+        if (state.build && state.build.ok) copyAndToast(yamlFor(state.build.cron), 'GitHub Actions YAML을 복사했어요.', copyYamlBtn);
+      });
+    }
+
+    /* =========================================================
+       Expose pure functions for automated verification
+       ========================================================= */
+    window.CronTool = {
+      parseCron: parseCron,
+      shiftFields: shiftFields,
+      renderExpr: renderExpr,
+      interpret: interpret,
+      buildHeadline: buildHeadline,
+      dayPhrase: dayPhrase,
+      timePhrase: timePhrase,
+      utcBrief: utcBrief,
+      compactField: compactField,
+      nextRuns: nextRuns,
+      formatKst: formatKst,
+      fieldsAt: fieldsAt,
+      buildFromKst: buildFromKst,
+      yamlFor: yamlFor,
+      PRESETS: PRESETS
+    };
+
+    init();
+  })();
+  </script>
+</body>
+</html>
