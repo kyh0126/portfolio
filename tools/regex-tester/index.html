@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>정규식(Regex) 테스터 · 한글 풀이 (무료 웹도구) | 늘보의 AI 개발 노트</title>
+  <meta name="description" content="정규식 패턴을 입력하면 매칭 결과와 캡처 그룹을 실시간으로 보여 주고, 기호 하나하나를 한글 풀이로 알려 주는 무료 웹도구입니다. 휴대폰·이메일·한글·URL·날짜 프리셋을 바로 쓸 수 있고 모든 검사는 브라우저 안에서만 처리됩니다.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="정규식(Regex) 테스터 · 한글 풀이 (무료 웹도구)">
+  <meta property="og:description" content="정규식 매칭·캡처 그룹을 실시간으로 확인하고 기호 하나하나를 한글로 풀어 보는 무료 도구">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/regex-tester/">
+  <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+  <style>
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('./PretendardVariable.woff2') format('woff2-variations');
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+
+      /* palette — portfolio monochrome dark */
+      --ink: #f0f6fc;
+      --text: #e6edf3;
+      --text-2: #c9d1d9;
+      --muted: #8b949e;
+      --muted-2: #6e7681;
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #21262d;
+      --line: #30363d;
+      --line-soft: #21262d;
+      --line-strong: #484f58;
+
+      /* clickable buttons */
+      --btn-bg: #21262d;
+      --btn-border: #30363d;
+      --btn-text: #f0f6fc;
+      --btn-hover-bg: #30363d;
+      --btn-hover-border: #8b949e;
+
+      --inv-bg: #e6edf3;
+      --inv-text: #0d1117;
+
+      --radius: 8px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] { display: none !important; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-feature-settings: 'ss06' 1, 'ss07' 1;
+    }
+
+    a { color: inherit; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    svg { display: block; }
+
+    ::selection {
+      background: #30363d;
+      color: #f0f6fc;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .page {
+      width: min(1078px, 100% - 40px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== Page head ===== */
+    .page-head {
+      padding: 30px 2px 0;
+    }
+
+    .head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+
+    .head-lead {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color .15s ease;
+    }
+
+    .back-link:hover { color: var(--text); }
+
+    .back-link svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .head-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--line);
+      flex: none;
+    }
+
+    .head-lead h1 {
+      font-size: clamp(1.2rem, 2.6vw, 1.6rem);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -.025em;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .head-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .act-btn:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    main {
+      flex: 1;
+      padding-bottom: 10px;
+    }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    /* ===== Pattern card ===== */
+    .pattern-card {
+      margin-top: 22px;
+      padding: 22px 20px 18px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .re-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 48px;
+      padding: 0 8px 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(13, 17, 23, .45);
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    .re-box:hover { border-color: var(--line-strong); }
+    .re-box:focus-within { border-color: var(--muted); }
+
+    .re-box.is-invalid {
+      border-color: var(--line-strong);
+      background: rgba(13, 17, 23, .72);
+    }
+
+    .re-slash {
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .re-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0 5px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .005em;
+      outline: none;
+    }
+
+    .re-input::placeholder { color: var(--muted-2); opacity: 1; }
+
+    .flag-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: none;
+      margin-left: 6px;
+    }
+
+    .flag-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .flag-btn:hover {
+      background: var(--card-2);
+      color: var(--ink);
+    }
+
+    .flag-btn.is-on {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    .re-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .55);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      letter-spacing: -.01em;
+    }
+
+    .re-error svg {
+      width: 14px;
+      height: 14px;
+      margin-top: 2px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .preset-label {
+      margin-right: 2px;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .chip:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--ink);
+    }
+
+    .chip.is-on {
+      border-color: var(--muted);
+      background: rgba(48, 54, 61, .5);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* ===== Korean token breakdown ===== */
+    .token-strip {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-soft);
+      min-width: 0;
+    }
+
+    .token-label {
+      flex: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .tok {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .tok-code {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: pre;
+      padding: 2px 7px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--card-2);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .tok-desc {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      color: var(--text-2);
+      letter-spacing: -.01em;
+    }
+
+    .tok-dot {
+      flex: none;
+      color: var(--muted-2);
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .tok-empty {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    /* ===== Bottom two-column layout ===== */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 22px;
+      align-items: stretch;
+    }
+
+    .text-card,
+    .result-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 18px 20px 12px;
+    }
+
+    .card-h {
+      font-size: clamp(0.96rem, 1.45vw, 1.1rem);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -.025em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== Code editor (textarea + highlight overlay) ===== */
+    .editor {
+      position: relative;
+      display: flex;
+      height: 268px;
+      border-top: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+      background: rgba(13, 17, 23, .55);
+      overflow: hidden;
+    }
+
+    .gutter {
+      flex: none;
+      width: 42px;
+      border-right: 1px solid var(--line-soft);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .gutter-inner {
+      padding: 14px 10px 14px 0;
+      will-change: transform;
+    }
+
+    .gutter-num {
+      height: 26px;
+      line-height: 26px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .gutter-num.is-hit {
+      color: var(--text-2);
+      font-weight: 700;
+    }
+
+    .code-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .hl-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .hl-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      min-width: 100%;
+      width: max-content;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 26px;
+      letter-spacing: 0;
+      tab-size: 4;
+      white-space: pre;
+      color: var(--text);
+      will-change: transform;
+    }
+
+    .hl-line {
+      min-height: 26px;
+    }
+
+    .hl-line.has-match {
+      background: rgba(110, 118, 129, .17);
+      box-shadow: inset 2px 0 0 var(--line-strong);
+    }
+
+    .hl-match {
+      background: rgba(230, 237, 243, .2);
+      color: var(--ink);
+      border-radius: 3px;
+      box-shadow: 0 0 0 1px rgba(230, 237, 243, .28) inset;
+    }
+
+    .hl-zero {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      margin: 0 -1px;
+      vertical-align: text-bottom;
+      background: var(--ink);
+      border-radius: 1px;
+    }
+
+    .code-input {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 14px 16px;
+      border: 0;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 26px;
+      letter-spacing: 0;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+      resize: none;
+      outline: none;
+      scrollbar-width: thin;
+    }
+
+    .code-input::placeholder { color: var(--muted-2); opacity: 1; }
+    .code-input::selection { background: rgba(230, 237, 243, .25); color: transparent; }
+
+    .badge-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .line-badge {
+      position: absolute;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      height: 19px;
+      padding: 0 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      line-height: 1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editor-foot {
+      padding: 12px 20px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    /* ===== Result card ===== */
+    .result-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 2px 20px 20px;
+      min-width: 0;
+    }
+
+    .match-card {
+      padding: 13px 14px 14px;
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      background: rgba(13, 17, 23, .35);
+      min-width: 0;
+    }
+
+    .match-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px 7px;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .match-no {
+      font-weight: 700;
+      color: var(--text-2);
+    }
+
+    .match-dot { color: var(--muted-2); }
+
+    .match-idx { font-variant-numeric: tabular-nums; }
+
+    .match-text {
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ink);
+      letter-spacing: .005em;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .match-text.is-empty {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .group-wrap {
+      margin-top: 10px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .group-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .group-table th {
+      padding: 7px 10px;
+      background: rgba(48, 54, 61, .35);
+      border-bottom: 1px solid var(--line-soft);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: left;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .group-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: top;
+      min-width: 0;
+    }
+
+    .group-table tbody tr:last-child td { border-bottom: 0; }
+
+    .g-name {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+
+    .g-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .g-val.is-muted {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .g-idx {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 180px;
+      padding: 24px 14px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: rgba(13, 17, 23, .3);
+      text-align: center;
+    }
+
+    .re-empty-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-2);
+      letter-spacing: -.01em;
+    }
+
+    .re-empty-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: -.01em;
+    }
+
+    .cap-notice {
+      padding: 9px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, .55);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+      letter-spacing: -.01em;
+    }
+
+    /* ===== Footer ===== */
+    .site-foot {
+      padding: 26px 0 40px;
+      margin-top: 22px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .foot-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--btn-text);
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .foot-links a:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--btn-text);
+    }
+
+    .foot-links .ico { width: 12px; height: 12px; margin-left: 5px; color: var(--muted); }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 100;
+      max-width: calc(100% - 32px);
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 860px) {
+      .tool-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: min(1078px, 100% - 28px); }
+      .page-head { padding-top: 22px; }
+      .head-divider { display: none; }
+      .head-actions { width: 100%; }
+      .act-btn { flex: 1 1 auto; }
+      .pattern-card { margin-top: 16px; padding: 16px 14px 14px; }
+      .re-input { font-size: 14px; }
+      .card-head { padding: 15px 14px 10px; }
+      .result-body { padding: 2px 14px 16px; }
+      .editor { height: 228px; }
+      .editor-foot { padding: 11px 14px 13px; }
+      .token-strip { flex-direction: column; align-items: stretch; gap: 8px; }
+      .tool-grid { margin-top: 16px; }
+      .match-text { font-size: 15px; }
+      .site-foot { margin-top: 18px; padding: 20px 0 32px; }
+    }
+
+    @media (max-width: 480px) {
+      .re-box { padding: 0 6px 0 10px; gap: 3px; }
+      .flag-btn { width: 26px; height: 26px; }
+      .flag-group { gap: 2px; margin-left: 4px; }
+      .editor { height: 212px; }
+      .gutter { width: 34px; }
+      .gutter-inner { padding-right: 7px; }
+      .hl-content, .code-input { padding: 12px 12px; }
+      .line-badge { right: 6px; }
+      .chip { padding: 0 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <header class="page-head">
+      <div class="head-row">
+        <div class="head-lead">
+          <a class="back-link" href="../../">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+            무료 도구 허브
+          </a>
+          <span class="head-divider" aria-hidden="true"></span>
+          <h1>정규식(Regex) 테스터 · 한글 풀이</h1>
+          <span class="head-badge">실시간 매칭 · 캡처 그룹</span>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="act-btn" id="resetBtn">초기화</button>
+          <button type="button" class="act-btn" id="sampleBtn">샘플 불러오기</button>
+          <button type="button" class="act-btn" id="copyBtn" title="정규식을 /패턴/플래그 리터럴로 복사"><span data-label>복사</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ===== Pattern card ===== -->
+      <section class="card pattern-card" aria-label="정규 표현식 입력과 한글 풀이">
+        <label class="field-label" for="patternInput">정규 표현식 (Regular Expression)</label>
+        <div class="re-box" id="reBox">
+          <span class="re-slash" aria-hidden="true">/</span>
+          <input id="patternInput" class="re-input" type="text" value="^01[0-9]-\d{3,4}-\d{4}$"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                 aria-label="정규식 패턴" placeholder="예: ^01[0-9]-\d{3,4}-\d{4}$" aria-describedby="reError">
+          <span class="re-slash" aria-hidden="true">/</span>
+          <div class="flag-group" role="group" aria-label="정규식 플래그">
+            <button type="button" class="flag-btn is-on" data-flag="g" aria-pressed="true" aria-label="g 플래그 — 모든 매칭 찾기" title="g: 문자열 전체에서 모든 매칭을 찾아요">g</button>
+            <button type="button" class="flag-btn" data-flag="i" aria-pressed="false" aria-label="i 플래그 — 대소문자 무시" title="i: 영문 대소문자를 구분하지 않아요">i</button>
+            <button type="button" class="flag-btn is-on" data-flag="m" aria-pressed="true" aria-label="m 플래그 — 줄 단위로 시작과 끝 적용" title="m: ^와 $를 각 줄의 시작과 끝으로 봐요">m</button>
+            <button type="button" class="flag-btn" data-flag="s" aria-pressed="false" aria-label="s 플래그 — 줄바꿈도 점에 포함" title="s: .이 줄바꿈 문자도 포함해요">s</button>
+          </div>
+        </div>
+
+        <p class="re-error" id="reError" role="alert" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.4h.01"/></svg>
+          <span id="reErrorText"></span>
+        </p>
+
+        <div class="preset-row" role="group" aria-label="패턴 프리셋">
+          <span class="preset-label">패턴 프리셋</span>
+          <button type="button" class="chip is-on" data-preset="phone" aria-pressed="true">휴대폰 번호</button>
+          <button type="button" class="chip" data-preset="email" aria-pressed="false">이메일</button>
+          <button type="button" class="chip" data-preset="korean" aria-pressed="false">한글만</button>
+          <button type="button" class="chip" data-preset="url" aria-pressed="false">URL</button>
+          <button type="button" class="chip" data-preset="date" aria-pressed="false">날짜 YYYY-MM-DD</button>
+        </div>
+
+        <div class="token-strip">
+          <span class="token-label">한글 풀이</span>
+          <div class="tokens" id="tokenList"></div>
+        </div>
+      </section>
+
+      <!-- ===== Test string + result ===== -->
+      <div class="tool-grid">
+
+        <section class="card text-card" aria-label="테스트 문자열">
+          <div class="card-head">
+            <h2 class="card-h">테스트 문자열</h2>
+            <span class="pill-badge" id="lineBadge">4줄</span>
+          </div>
+
+          <div class="editor" id="editor">
+            <div class="gutter" aria-hidden="true"><div class="gutter-inner" id="gutterInner"></div></div>
+            <div class="code-wrap">
+              <div class="hl-layer" aria-hidden="true"><div class="hl-content" id="hlContent"></div></div>
+              <textarea id="testInput" class="code-input" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+                        aria-label="테스트 문자열" placeholder="여기에 테스트할 문자열을 붙여 넣으세요">010-1234-5678
+010-987-6543
+02-123-4567
+hello@example.com</textarea>
+              <div class="badge-layer" id="badgeLayer" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <p class="editor-foot" id="editorStatus">실시간 검사 · 2개 매칭됨</p>
+        </section>
+
+        <section class="card result-card" aria-label="매칭 결과">
+          <div class="card-head">
+            <h2 class="card-h">매칭 결과 · <span id="matchCount">2건</span></h2>
+          </div>
+          <div class="result-body" id="resultBody"></div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-inner">
+        <p>© 2026 김영환 (Kim YeongHwan) · 늘보의 무료 웹도구</p>
+        <div class="foot-links">
+          <a href="../../">포트폴리오 홈</a>
+          <a href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">늘보의 AI 개발 노트
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =========================================================
+       Constants
+       ========================================================= */
+    var MAX_MATCHES = 200;   // displayed match cap (runaway protection)
+    var MAX_STEPS = 5000;    // hard loop guard
+    var LINE_H = 26;         // must match CSS line-height (.code-input / .hl-content)
+    var PAD_TOP = 14;        // must match CSS padding-top of the editor
+    var FLAG_ORDER = ['g', 'i', 'm', 's'];
+
+    var DEFAULT = {
+      pattern: '^01[0-9]-\\d{3,4}-\\d{4}$',
+      flags: 'gm',
+      sample: '010-1234-5678\n010-987-6543\n02-123-4567\nhello@example.com'
+    };
+
+    var PRESETS = {
+      phone: {
+        label: '휴대폰 번호',
+        pattern: '^01[0-9]-\\d{3,4}-\\d{4}$',
+        flags: 'gm',
+        sample: '010-1234-5678\n010-987-6543\n02-123-4567\nhello@example.com'
+      },
+      email: {
+        label: '이메일',
+        pattern: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}',
+        flags: 'gi',
+        sample: 'hello@example.com\nuser.name+tag@mail.co.kr\nnot-an-email\n영환 <yeonghwan@naver.com>'
+      },
+      korean: {
+        label: '한글만',
+        pattern: '[가-힣]+',
+        flags: 'g',
+        sample: '안녕하세요 Hello 123\n한글만 찾아보는 테스트입니다\nRegex 2026년'
+      },
+      url: {
+        label: 'URL',
+        pattern: 'https?:\\/\\/[^\\s"\'<>]+',
+        flags: 'g',
+        sample: 'https://kyh0126.tistory.com/49\nhttp://example.com/path?q=regex&lang=ko\n블로그 주소: https://blog.example.kr\nftp://not-matched.example.com'
+      },
+      date: {
+        label: '날짜 YYYY-MM-DD',
+        pattern: '\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])',
+        flags: 'g',
+        sample: '2026-12-27\n2026-13-01 (없는 달)\n2025-01-05\n99-12-31'
+      }
+    };
+
+    var SUPPORTS_INDICES = (function () {
+      try { return new RegExp('a', 'd').hasIndices === true; } catch (e) { return false; }
+    })();
+
+    /* =========================================================
+       Pure helpers — regex literal & error messages
+       ========================================================= */
+    function buildLiteral(pattern, flags) {
+      var out = '';
+      for (var i = 0; i < pattern.length; i++) {
+        var ch = pattern.charAt(i);
+        if (ch === '\\' && i + 1 < pattern.length) {
+          out += ch + pattern.charAt(i + 1);
+          i++;
+          continue;
+        }
+        if (ch === '/') { out += '\\/'; continue; }
+        out += ch;
+      }
+      return '/' + out + '/' + flags;
+    }
+
+    function explainRegexError(err) {
+      var msg = (err && err.message) ? String(err.message) : '';
+      var d = msg;
+      var cut = msg.lastIndexOf(': ');
+      if (cut !== -1) d = msg.slice(cut + 2);
+      var low = d.toLowerCase();
+
+      if (low.indexOf('unterminated group') !== -1) return '괄호가 닫히지 않았어요. 여는 괄호 "(" 와 닫는 괄호 ")" 개수를 확인해 주세요.';
+      if (low.indexOf('unmatched') !== -1) return '짝이 맞지 않는 괄호가 있어요. 여는 괄호 "(" 와 닫는 괄호 ")" 개수를 확인해 주세요.';
+      if (low.indexOf('unterminated character class') !== -1) return '대괄호가 닫히지 않았어요. "[" 와 "]" 개수를 확인해 주세요.';
+      if (low.indexOf('nothing to repeat') !== -1) return '반복 기호(*, +, ?) 앞에 반복할 문자가 없어요.';
+      if (low.indexOf('numbers out of order') !== -1) return '수량 범위({n,m})의 순서가 잘못됐어요. 작은 수를 먼저 써 주세요. 예: {3,4}';
+      if (low.indexOf('invalid quantifier') !== -1 || low.indexOf('incomplete quantifier') !== -1) return '중괄호 수량({n,m})이 올바르지 않아요. 예: {3,4}';
+      if (low.indexOf('invalid named capture') !== -1 || low.indexOf('invalid capture group name') !== -1) return '이름 있는 그룹의 이름이 올바르지 않아요. 예: (?<name>...)';
+      if (low.indexOf('duplicate capture group name') !== -1) return '같은 이름의 그룹이 두 번 쓰였어요.';
+      if (low.indexOf('invalid group') !== -1) return '그룹 문법이 올바르지 않아요. 예: ( ... ), (?: ... )';
+      if (low.indexOf('invalid escape') !== -1) return '이스케이프(\\) 표기가 올바르지 않아요.';
+      if (low.indexOf('invalid property') !== -1) return '유니코드 속성 표기(\\p{...})가 올바르지 않아요.';
+      if (low.indexOf('invalid range') !== -1) return '문자 범위가 잘못됐어요. 예: [a-z]';
+      if (low.indexOf('invalid flags') !== -1) return '플래그가 올바르지 않아요.';
+      if (low.indexOf('too large') !== -1) return '수량이 너무 커요.';
+      return '정규식 문법이 올바르지 않아요. 괄호, 대괄호, 이스케이프(\\) 표기를 확인해 주세요.';
+    }
+
+    /* =========================================================
+       Pure helper — matching (with zero-length + count guards)
+       ========================================================= */
+    function makeMatch(m) {
+      var groups = [];
+      for (var i = 0; i < m.length; i++) {
+        var val = m[i];
+        var idx = (m.indices && m.indices[i]) ? m.indices[i] : null;
+        var start = null;
+        var end = null;
+        if (i === 0) {
+          start = m.index;
+          end = m.index + m[0].length;
+        } else if (idx) {
+          start = idx[0];
+          end = idx[1];
+        }
+        groups.push({
+          name: 'Group ' + i,
+          value: val === undefined ? null : val,
+          start: start,
+          end: end
+        });
+      }
+      return {
+        index: m.index,
+        end: m.index + m[0].length,
+        text: m[0],
+        groups: groups
+      };
+    }
+
+    function runRegex(pattern, flagsStr, text) {
+      if (pattern === '') {
+        return { state: 'empty', error: null, matches: [], capped: false };
+      }
+      var re;
+      try {
+        re = new RegExp(pattern, flagsStr + (SUPPORTS_INDICES ? 'd' : ''));
+      } catch (err) {
+        return { state: 'error', error: explainRegexError(err), matches: [], capped: false };
+      }
+
+      var isGlobal = flagsStr.indexOf('g') !== -1;
+      var matches = [];
+      var capped = false;
+      var steps = 0;
+
+      if (!isGlobal) {
+        var single = re.exec(text);
+        if (single) matches.push(makeMatch(single));
+        return { state: 'ok', error: null, matches: matches, capped: false };
+      }
+
+      var lastIndex = 0;
+      while (steps++ < MAX_STEPS) {
+        re.lastIndex = lastIndex;
+        var m = re.exec(text);
+        if (m === null) break;
+
+        if (matches.length >= MAX_MATCHES) { capped = true; break; }
+        matches.push(makeMatch(m));
+
+        if (m[0].length === 0) {
+          // zero-length match: exec leaves lastIndex unchanged, so advance manually
+          lastIndex = re.lastIndex + 1;
+          if (lastIndex > text.length) break;
+        } else {
+          lastIndex = re.lastIndex;
+          if (lastIndex > text.length) break;
+        }
+      }
+      if (steps > MAX_STEPS) capped = true;
+
+      return { state: 'ok', error: null, matches: matches, capped: capped };
+    }
+
+    /* =========================================================
+       Pure helper — Korean breakdown of the pattern (한글 풀이)
+       ========================================================= */
+    function quantMerged(baseDesc, countable, q, lazy) {
+      var d;
+      if (countable) {
+        if (q.type === 'plus') d = '1자리 이상';
+        else if (q.type === 'star') d = '0자리 이상';
+        else if (q.type === 'opt') d = '0~1자리(선택)';
+        else if (q.type === 'exact') d = q.min + '자리';
+        else if (q.type === 'atleast') d = q.min + '자리 이상';
+        else d = q.min + '~' + q.max + '자리';
+      } else {
+        if (q.type === 'plus') d = '1회 이상 반복';
+        else if (q.type === 'star') d = '0회 이상 반복';
+        else if (q.type === 'opt') d = '있거나 없음(선택)';
+        else if (q.type === 'exact') d = q.min + '회 반복';
+        else if (q.type === 'atleast') d = q.min + '회 이상 반복';
+        else d = q.min + '~' + q.max + '회 반복';
+      }
+      return baseDesc + ' ' + d + (lazy ? ' (최소 일치)' : '');
+    }
+
+    function readQuantAt(src, pos) {
+      if (pos >= src.length) return null;
+      var c = src.charAt(pos);
+      var q = null;
+      if (c === '+') q = { type: 'plus', raw: '+', next: pos + 1 };
+      else if (c === '*') q = { type: 'star', raw: '*', next: pos + 1 };
+      else if (c === '?') q = { type: 'opt', raw: '?', next: pos + 1 };
+      else if (c === '{') {
+        var m = /^\{(\d+)(,(\d*))?\}/.exec(src.slice(pos));
+        if (m) {
+          var min = parseInt(m[1], 10);
+          if (m[2] === undefined) q = { type: 'exact', min: min, max: min, raw: m[0], next: pos + m[0].length };
+          else if (m[3] === '') q = { type: 'atleast', min: min, raw: m[0], next: pos + m[0].length };
+          else q = { type: 'range', min: min, max: parseInt(m[3], 10), raw: m[0], next: pos + m[0].length };
+        }
+      }
+      if (!q) return null;
+      var lazy = false;
+      if (q.next < src.length && src.charAt(q.next) === '?') { lazy = true; q.next += 1; q.raw += '?'; }
+      q.lazy = lazy;
+      return q;
+    }
+
+    function qChar(ch) {
+      if (ch === ' ') return '공백';
+      if (ch === '"') return '큰따옴표(")';
+      if (ch === "'") return "작은따옴표(')";
+      return "'" + ch + "'";
+    }
+
+    function describeCharClass(content) {
+      var neg = content.charAt(0) === '^';
+      var body = neg ? content.slice(1) : content;
+      if (body === '') return neg ? '줄바꿈까지 모든 문자 1개' : '문자 1개';
+      var parts = [];
+      var k = 0;
+      while (k < body.length) {
+        var ch = body.charAt(k);
+        if (ch === '\\' && k + 1 < body.length) {
+          var e = body.charAt(k + 1);
+          if (e === 'd') { parts.push('숫자'); k += 2; continue; }
+          if (e === 'D') { parts.push('숫자 아님'); k += 2; continue; }
+          if (e === 'w') { parts.push('영문·숫자·_'); k += 2; continue; }
+          if (e === 'W') { parts.push('영문·숫자·_ 아님'); k += 2; continue; }
+          if (e === 's') { parts.push('공백'); k += 2; continue; }
+          if (e === 'S') { parts.push('공백 아님'); k += 2; continue; }
+          if (e === 'n') { parts.push('줄바꿈'); k += 2; continue; }
+          if (e === 't') { parts.push('탭'); k += 2; continue; }
+          parts.push(qChar(e));
+          k += 2;
+          continue;
+        }
+        if (k + 2 < body.length && body.charAt(k + 1) === '-') {
+          var a = ch;
+          var b = body.charAt(k + 2);
+          if (a === '0' && b === '9') parts.push('0~9');
+          else if (a === 'a' && b === 'z') parts.push('a~z');
+          else if (a === 'A' && b === 'Z') parts.push('A~Z');
+          else if (a === '가' && b === '힣') parts.push('한글(가~힣)');
+          else parts.push(a + '~' + b);
+          k += 3;
+          continue;
+        }
+        parts.push(qChar(ch));
+        k += 1;
+      }
+      var joined = parts.join(', ');
+      if (neg) return joined + ' 제외한 문자 1개';
+      return joined + ' 중 하나';
+    }
+
+    function literalDesc(run) {
+      if (run === ' ') return '공백 1칸 그대로';
+      if (/^\s+$/.test(run)) return '공백 ' + run.length + '칸 그대로';
+      if (run.length === 1) return '"' + run + '" 문자 그대로';
+      return '"' + run + '" 그대로';
+    }
+
+    function isPlainLiteral(ch) {
+      return '\\^$.*+?()[]{}|'.indexOf(ch) === -1;
+    }
+
+    function tokenizeRegex(pattern, flags) {
+      var tokens = [];
+      var fl = flags || '';
+      var n = pattern.length;
+      var i = 0;
+      var multiline = fl.indexOf('m') !== -1;
+      var dotAll = fl.indexOf('s') !== -1;
+      var groupNo = 0;
+
+      function pushTok(raw, desc) {
+        tokens.push({ raw: raw, desc: desc });
+      }
+
+      function pushWithQuant(raw, desc, countable, afterPos) {
+        var q = readQuantAt(pattern, afterPos);
+        if (q) {
+          tokens.push({ raw: raw + q.raw, desc: quantMerged(desc, countable, q, q.lazy) });
+          return q.next;
+        }
+        pushTok(raw, desc);
+        return afterPos;
+      }
+
+      while (i < n) {
+        var c = pattern.charAt(i);
+
+        if (c === '\\') {
+          if (i + 1 >= n) {
+            pushTok('\\', '이스케이프 기호 (뒤에 문자가 없어요)');
+            i += 1;
+            continue;
+          }
+          var e = pattern.charAt(i + 1);
+          var raw = '\\' + e;
+          var desc = '';
+          var countable = false;
+          var next = i + 2;
+
+          if (e === 'd') { desc = '숫자'; countable = true; }
+          else if (e === 'D') { desc = '숫자가 아닌 문자'; countable = true; }
+          else if (e === 'w') { desc = '영문·숫자·밑줄(_)'; countable = true; }
+          else if (e === 'W') { desc = '영문·숫자·밑줄이 아닌 문자'; countable = true; }
+          else if (e === 's') { desc = '공백'; countable = true; }
+          else if (e === 'S') { desc = '공백이 아닌 문자'; countable = true; }
+          else if (e === 'b') { desc = '단어 경계'; }
+          else if (e === 'B') { desc = '단어 경계 아님'; }
+          else if (e === 'n') { desc = '줄바꿈'; countable = true; }
+          else if (e === 't') { desc = '탭(tab)'; countable = true; }
+          else if (e === 'r') { desc = '캐리지 리턴'; countable = true; }
+          else if (e === 'f') { desc = '폼 피드'; countable = true; }
+          else if (e === 'v') { desc = '수직 탭'; countable = true; }
+          else if (e === '0') { desc = '널 문자'; countable = true; }
+          else if (e >= '1' && e <= '9') {
+            var dg = e;
+            var dk = i + 2;
+            while (dk < n && /[0-9]/.test(pattern.charAt(dk))) { dg += pattern.charAt(dk); dk++; }
+            raw = '\\' + dg;
+            next = dk;
+            desc = '그룹 ' + dg + '과 같은 내용(역참조)';
+          }
+          else if (e === 'k' && pattern.charAt(i + 2) === '<') {
+            var kc = pattern.indexOf('>', i + 3);
+            if (kc !== -1) {
+              var kn = pattern.slice(i + 3, kc);
+              raw = pattern.slice(i, kc + 1);
+              next = kc + 1;
+              desc = '그룹 "' + kn + '"과 같은 내용(역참조)';
+            } else { desc = '"k" 문자 그대로'; }
+          }
+          else if (e === 'u') {
+            var um = /^\\u(\{[0-9a-fA-F]+\}|[0-9a-fA-F]{4})/.exec(pattern.slice(i));
+            if (um) {
+              raw = um[0];
+              next = i + um[0].length;
+              desc = '유니코드 문자 ' + um[1];
+              countable = true;
+            } else { desc = '"u" 문자 그대로'; }
+          }
+          else if (e === 'x') {
+            var xm = /^\\x[0-9a-fA-F]{2}/.exec(pattern.slice(i));
+            if (xm) {
+              raw = xm[0];
+              next = i + xm[0].length;
+              desc = '16진수 문자 ' + xm[0].slice(2);
+              countable = true;
+            } else { desc = '"x" 문자 그대로'; }
+          }
+          else if (e === 'c') {
+            if (i + 2 < n) {
+              raw = pattern.slice(i, i + 3);
+              next = i + 3;
+              desc = '제어 문자';
+              countable = true;
+            } else { desc = '"c" 문자 그대로'; }
+          }
+          else if (e === 'p' || e === 'P') {
+            var pm = /^\\[pP]\{[^}]*\}/.exec(pattern.slice(i));
+            if (pm) {
+              raw = pm[0];
+              next = i + pm[0].length;
+              var prop = pm[0].slice(3, -1);
+              desc = (e === 'p' ? '유니코드 속성 {' : '유니코드 속성이 아닌 문자 {') + prop + '}';
+              countable = (e === 'p');
+            } else { desc = '"' + e + '" 문자 그대로'; }
+          }
+          else if (e === ' ') { desc = '공백 그대로'; countable = true; }
+          else { desc = '"' + e + '" 문자 그대로'; countable = true; }
+
+          i = pushWithQuant(raw, desc, countable, next);
+          continue;
+        }
+
+        if (c === '[') {
+          var j = i + 1;
+          if (pattern.charAt(j) === '^') j++;
+          if (pattern.charAt(j) === ']') j++;
+          var close = pattern.indexOf(']', j);
+          if (close === -1) {
+            pushTok(pattern.slice(i), '문자 클래스 (대괄호가 닫히지 않았어요)');
+            i = n;
+            continue;
+          }
+          var content = pattern.slice(i + 1, close);
+          var rawClass = pattern.slice(i, close + 1);
+          i = pushWithQuant(rawClass, describeCharClass(content), true, close + 1);
+          continue;
+        }
+
+        if (c === '(') {
+          var openRaw = '(';
+          var openDesc = '';
+          var after = i + 1;
+          if (pattern.charAt(i + 1) === '?') {
+            var c2 = pattern.charAt(i + 2);
+            if (c2 === ':') { openRaw = '(?:'; openDesc = '비캡처 그룹 시작'; after = i + 3; }
+            else if (c2 === '=') { openRaw = '(?='; openDesc = '앞쪽 확인(긍정 lookahead) 시작'; after = i + 3; }
+            else if (c2 === '!') { openRaw = '(?!'; openDesc = '앞쪽 확인(부정 lookahead) 시작'; after = i + 3; }
+            else if (c2 === '<' && pattern.charAt(i + 3) === '=') { openRaw = '(?<='; openDesc = '뒤쪽 확인(긍정 lookbehind) 시작'; after = i + 4; }
+            else if (c2 === '<' && pattern.charAt(i + 3) === '!') { openRaw = '(?<!'; openDesc = '뒤쪽 확인(부정 lookbehind) 시작'; after = i + 4; }
+            else if (c2 === '<') {
+              var gt = pattern.indexOf('>', i + 3);
+              var gn = gt !== -1 ? pattern.slice(i + 3, gt) : '';
+              if (gt !== -1 && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(gn)) {
+                groupNo++;
+                openRaw = pattern.slice(i, gt + 1);
+                after = gt + 1;
+                openDesc = '이름 있는 캡처 그룹 "' + gn + '" 시작';
+              } else { openRaw = '(?<'; after = i + 3; openDesc = '그룹 문법 확인'; }
+            }
+            else { openRaw = '(?'; after = i + 2; openDesc = '그룹 문법 확인'; }
+          } else {
+            groupNo++;
+            openRaw = '(';
+            after = i + 1;
+            openDesc = '캡처 그룹 ' + groupNo + ' 시작';
+          }
+          i = pushWithQuant(openRaw, openDesc, false, after);
+          continue;
+        }
+
+        if (c === ')') { i = pushWithQuant(')', '그룹 끝', false, i + 1); continue; }
+        if (c === '|') { pushTok('|', '또는 (둘 중 하나)'); i += 1; continue; }
+        if (c === '^') { pushTok('^', multiline ? '줄 시작' : '문자열 시작'); i += 1; continue; }
+        if (c === '$') { pushTok('$', multiline ? '줄 끝' : '문자열 끝'); i += 1; continue; }
+        if (c === '.') {
+          i = pushWithQuant('.', dotAll ? '아무 문자 1개 (줄바꿈 포함)' : '아무 문자 1개 (줄바꿈 제외)', true, i + 1);
+          continue;
+        }
+        if (c === '*' || c === '+' || c === '?') {
+          var qd = c === '*' ? '0회 이상 반복' : c === '+' ? '1회 이상 반복' : '0~1회(선택)';
+          pushTok(c, qd + ' (반복할 대상이 없어요)');
+          i += 1;
+          continue;
+        }
+        if (c === '{') {
+          var bq = readQuantAt(pattern, i);
+          if (bq) { pushTok(bq.raw, '반복 수량 (앞에 반복할 문자가 없어요)'); i = bq.next; continue; }
+          pushTok('{', '중괄호 그대로');
+          i += 1;
+          continue;
+        }
+        if (c === ']' || c === '}') {
+          pushTok(c, '"' + c + '" 문자 그대로');
+          i += 1;
+          continue;
+        }
+
+        // plain literal run
+        var start = i;
+        while (i < n && isPlainLiteral(pattern.charAt(i))) i++;
+        if (i === start) {
+          pushTok(c, '"' + c + '" 문자 그대로');
+          i += 1;
+          continue;
+        }
+        var run = pattern.slice(start, i);
+        var qAtEnd = readQuantAt(pattern, i);
+        if (qAtEnd) {
+          if (run.length > 1) {
+            var pre = run.slice(0, -1);
+            pushTok(pre, literalDesc(pre));
+            var lastCh = run.slice(-1);
+            i = pushWithQuant(lastCh, literalDesc(lastCh), false, i);
+          } else {
+            i = pushWithQuant(run, literalDesc(run), false, i);
+          }
+        } else {
+          pushTok(run, literalDesc(run));
+        }
+      }
+
+      return tokens;
+    }
+
+    /* =========================================================
+       DOM & state
+       ========================================================= */
+    var $ = function (id) { return document.getElementById(id); };
+
+    var patternInput = $('patternInput');
+    var testInput = $('testInput');
+    var reBox = $('reBox');
+    var reError = $('reError');
+    var reErrorText = $('reErrorText');
+    var tokenList = $('tokenList');
+    var hlContent = $('hlContent');
+    var gutterInner = $('gutterInner');
+    var badgeLayer = $('badgeLayer');
+    var lineBadge = $('lineBadge');
+    var editorStatus = $('editorStatus');
+    var matchCount = $('matchCount');
+    var resultBody = $('resultBody');
+    var resetBtn = $('resetBtn');
+    var sampleBtn = $('sampleBtn');
+    var copyBtn = $('copyBtn');
+    var toast = $('toast');
+
+    var flagBtns = Array.prototype.slice.call(document.querySelectorAll('.flag-btn'));
+    var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.chip[data-preset]'));
+
+    var state = { flags: { g: true, i: false, m: true, s: false } };
+    var lastResult = null;
+
+    function flagsString() {
+      var s = '';
+      for (var k = 0; k < FLAG_ORDER.length; k++) {
+        if (state.flags[FLAG_ORDER[k]]) s += FLAG_ORDER[k];
+      }
+      return s;
+    }
+
+    function syncFlagButtons() {
+      for (var k = 0; k < flagBtns.length; k++) {
+        var f = flagBtns[k].getAttribute('data-flag');
+        var on = !!state.flags[f];
+        flagBtns[k].classList.toggle('is-on', on);
+        flagBtns[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+
+    function setFlagsFromString(str) {
+      for (var k = 0; k < FLAG_ORDER.length; k++) {
+        state.flags[FLAG_ORDER[k]] = str.indexOf(FLAG_ORDER[k]) !== -1;
+      }
+      syncFlagButtons();
+    }
+
+    /* =========================================================
+       Toast + clipboard
+       ========================================================= */
+    var toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    }
+
+    function flashLabel(btn) {
+      var label = btn.querySelector('[data-label]');
+      if (!label) return;
+      if (btn.dataset.origLabel === undefined) btn.dataset.origLabel = label.textContent;
+      label.textContent = '복사됨';
+      if (btn._flashTimer) clearTimeout(btn._flashTimer);
+      btn._flashTimer = setTimeout(function () { label.textContent = btn.dataset.origLabel; }, 1400);
+    }
+
+    function copyText(text, okMessage, btn) {
+      function success() {
+        showToast(okMessage || ('복사됨 · ' + text));
+        if (btn) flashLabel(btn);
+      }
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) success();
+          else showToast('복사가 안 됐어요. 내용을 직접 선택해 복사해 주세요.');
+        } catch (err) {
+          showToast('복사가 안 됐어요. 내용을 직접 선택해 복사해 주세요.');
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(success, fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    /* =========================================================
+       Render — token breakdown
+       ========================================================= */
+    function renderTokens(pattern, tokens) {
+      tokenList.textContent = '';
+      if (pattern === '') {
+        var empty = document.createElement('span');
+        empty.className = 'tok-empty';
+        empty.textContent = '정규식을 입력하면 기호를 하나씩 한글로 풀어 보여 드려요.';
+        tokenList.appendChild(empty);
+        return;
+      }
+      if (!tokens.length) {
+        var none = document.createElement('span');
+        none.className = 'tok-empty';
+        none.textContent = '풀어 보여 드릴 기호가 없어요.';
+        tokenList.appendChild(none);
+        return;
+      }
+      for (var i = 0; i < tokens.length; i++) {
+        if (i > 0) {
+          var dot = document.createElement('span');
+          dot.className = 'tok-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          dot.textContent = '·';
+          tokenList.appendChild(dot);
+        }
+        var tok = document.createElement('span');
+        tok.className = 'tok';
+        var code = document.createElement('code');
+        code.className = 'tok-code';
+        code.textContent = tokens[i].raw;
+        var d = document.createElement('span');
+        d.className = 'tok-desc';
+        d.textContent = tokens[i].desc;
+        tok.appendChild(code);
+        tok.appendChild(d);
+        tokenList.appendChild(tok);
+      }
+    }
+
+    function updatePresetState(pattern, flags) {
+      for (var i = 0; i < presetBtns.length; i++) {
+        var id = presetBtns[i].getAttribute('data-preset');
+        var p = PRESETS[id];
+        var on = !!p && p.pattern === pattern && p.flags === flags;
+        presetBtns[i].classList.toggle('is-on', on);
+        presetBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+
+    /* =========================================================
+       Render — results
+       ========================================================= */
+    var VAL_LIMIT = 160;
+
+    function truncateVal(s) {
+      if (s.length > VAL_LIMIT) return s.slice(0, VAL_LIMIT) + '…';
+      return s;
+    }
+
+    function emptyState(title, sub) {
+      var box = document.createElement('div');
+      box.className = 'result-empty';
+      var t = document.createElement('p');
+      t.className = 're-empty-title';
+      t.textContent = title;
+      var s = document.createElement('p');
+      s.className = 're-empty-sub';
+      s.textContent = sub;
+      box.appendChild(t);
+      box.appendChild(s);
+      return box;
+    }
+
+    function buildMatchCard(m, no) {
+      var card = document.createElement('article');
+      card.className = 'match-card';
+      card.setAttribute('data-match', String(no));
+
+      var head = document.createElement('p');
+      head.className = 'match-head';
+      var noEl = document.createElement('span');
+      noEl.className = 'match-no';
+      noEl.textContent = '매칭 ' + no;
+      var dot1 = document.createElement('span');
+      dot1.className = 'match-dot';
+      dot1.textContent = '·';
+      dot1.setAttribute('aria-hidden', 'true');
+      var idxEl = document.createElement('span');
+      idxEl.className = 'match-idx';
+      idxEl.textContent = '인덱스 ' + m.index + ' ~ ' + m.end + (m.index === m.end ? ' (빈 매칭)' : '');
+      head.appendChild(noEl);
+      head.appendChild(dot1);
+      head.appendChild(idxEl);
+      card.appendChild(head);
+
+      var txt = document.createElement('p');
+      txt.className = 'match-text';
+      if (m.text === '') {
+        txt.classList.add('is-empty');
+        txt.textContent = '(빈 문자열)';
+      } else {
+        txt.textContent = truncateVal(m.text);
+        if (m.text.length > VAL_LIMIT) txt.title = m.text;
+      }
+      card.appendChild(txt);
+
+      var wrap = document.createElement('div');
+      wrap.className = 'group-wrap';
+      var table = document.createElement('table');
+      table.className = 'group-table';
+
+      var cg = document.createElement('colgroup');
+      var widths = ['22%', '48%', '30%'];
+      for (var w = 0; w < widths.length; w++) {
+        var col = document.createElement('col');
+        col.style.width = widths[w];
+        cg.appendChild(col);
+      }
+      table.appendChild(cg);
+
+      var thead = document.createElement('thead');
+      var htr = document.createElement('tr');
+      var heads = ['그룹', '매칭된 텍스트', '인덱스'];
+      for (var h = 0; h < heads.length; h++) {
+        var th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = heads[h];
+        htr.appendChild(th);
+      }
+      thead.appendChild(htr);
+      table.appendChild(thead);
+
+      var tbody = document.createElement('tbody');
+      for (var i = 0; i < m.groups.length; i++) {
+        var g = m.groups[i];
+        var tr = document.createElement('tr');
+
+        var tdName = document.createElement('td');
+        var sName = document.createElement('span');
+        sName.className = 'g-name';
+        sName.textContent = g.name;
+        tdName.appendChild(sName);
+
+        var tdVal = document.createElement('td');
+        var sVal = document.createElement('span');
+        if (g.value === null || g.value === undefined) {
+          sVal.className = 'g-val is-muted';
+          sVal.textContent = '참여 안 함';
+        } else if (g.value === '') {
+          sVal.className = 'g-val is-muted';
+          sVal.textContent = '(빈 문자열)';
+        } else {
+          sVal.className = 'g-val';
+          sVal.textContent = truncateVal(g.value);
+          if (g.value.length > VAL_LIMIT) sVal.title = g.value;
+        }
+        tdVal.appendChild(sVal);
+
+        var tdIdx = document.createElement('td');
+        var sIdx = document.createElement('span');
+        sIdx.className = 'g-idx';
+        sIdx.textContent = (g.start === null || g.start === undefined) ? '—' : (g.start + ' ~ ' + g.end);
+        tdIdx.appendChild(sIdx);
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdVal);
+        tr.appendChild(tdIdx);
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      card.appendChild(wrap);
+      return card;
+    }
+
+    function renderResult(res) {
+      if (res.state === 'error') {
+        reErrorText.textContent = res.error;
+        reError.hidden = false;
+        reBox.classList.add('is-invalid');
+        patternInput.setAttribute('aria-invalid', 'true');
+      } else {
+        reError.hidden = true;
+        reErrorText.textContent = '';
+        reBox.classList.remove('is-invalid');
+        patternInput.removeAttribute('aria-invalid');
+      }
+
+      if (res.state === 'ok') {
+        matchCount.textContent = res.capped ? (MAX_MATCHES + '건 이상') : (res.matches.length + '건');
+      } else {
+        matchCount.textContent = '0건';
+      }
+
+      resultBody.textContent = '';
+      if (res.state === 'error') {
+        resultBody.appendChild(emptyState('정규식에 오류가 있어요', '위 패턴 상자의 안내를 확인한 뒤 다시 입력해 주세요.'));
+      } else if (res.state === 'empty') {
+        resultBody.appendChild(emptyState('정규식을 입력해 주세요', '패턴을 입력하면 실시간으로 매칭 결과를 보여 드려요.'));
+      } else if (res.matches.length === 0) {
+        resultBody.appendChild(emptyState('매칭된 부분이 없어요', '패턴이나 테스트 문자열을 바꿔 보세요.'));
+      } else {
+        var frag = document.createDocumentFragment();
+        for (var i = 0; i < res.matches.length; i++) {
+          frag.appendChild(buildMatchCard(res.matches[i], i + 1));
+        }
+        if (res.capped) {
+          var note = document.createElement('p');
+          note.className = 'cap-notice';
+          note.setAttribute('role', 'status');
+          note.textContent = '매칭이 ' + MAX_MATCHES + '건을 넘어요. 처음 ' + MAX_MATCHES + '건만 표시하고 여기서 멈췄어요. 패턴을 조금 더 구체적으로 좁혀 보세요.';
+          frag.appendChild(note);
+        }
+        resultBody.appendChild(frag);
+      }
+
+      if (res.state === 'error') {
+        editorStatus.textContent = '정규식 오류 · 패턴을 고치면 다시 검사해요';
+      } else if (res.state === 'empty') {
+        editorStatus.textContent = '실시간 검사 · 정규식을 입력해 주세요';
+      } else if (res.capped) {
+        editorStatus.textContent = '실시간 검사 · ' + MAX_MATCHES + '건 이상 매칭 (처음 ' + MAX_MATCHES + '건 표시)';
+      } else if (res.matches.length === 0) {
+        editorStatus.textContent = '실시간 검사 · 매칭 없음';
+      } else {
+        editorStatus.textContent = '실시간 검사 · ' + res.matches.length + '개 매칭됨';
+      }
+    }
+
+    /* =========================================================
+       Render — editor highlight (overlay under the textarea)
+       ========================================================= */
+    function lineIndexAt(starts, idx) {
+      var lo = 0;
+      var hi = starts.length - 1;
+      var ans = 0;
+      while (lo <= hi) {
+        var mid = (lo + hi) >> 1;
+        if (starts[mid] <= idx) { ans = mid; lo = mid + 1; }
+        else { hi = mid - 1; }
+      }
+      return ans;
+    }
+
+    function badgeLabel(nums) {
+      if (nums.length === 1) return '매칭 ' + nums[0];
+      if (nums.length === 2) return '매칭 ' + nums[0] + ' · ' + nums[1];
+      return '매칭 ' + nums[0] + ' 외 ' + (nums.length - 1) + '건';
+    }
+
+    function buildLineNode(lineText, pieces) {
+      var div = document.createElement('div');
+      div.className = 'hl-line' + (pieces.length ? ' has-match' : '');
+      if (!pieces.length) {
+        if (lineText.length) div.appendChild(document.createTextNode(lineText));
+        return div;
+      }
+      pieces.sort(function (a, b) { return a.s - b.s || a.e - b.e; });
+      var pos = 0;
+      for (var k = 0; k < pieces.length; k++) {
+        var p = pieces[k];
+        if (p.s > pos) div.appendChild(document.createTextNode(lineText.slice(pos, p.s)));
+        if (p.zero) {
+          var z = document.createElement('span');
+          z.className = 'hl-zero';
+          div.appendChild(z);
+          if (p.s > pos) pos = p.s;
+        } else {
+          var sp = document.createElement('span');
+          sp.className = 'hl-match';
+          sp.textContent = lineText.slice(p.s, p.e);
+          div.appendChild(sp);
+          if (p.e > pos) pos = p.e;
+        }
+      }
+      if (pos < lineText.length) div.appendChild(document.createTextNode(lineText.slice(pos)));
+      return div;
+    }
+
+    function renderEditorHighlight(text, matches) {
+      var lines = text.split('\n');
+      var lineStarts = [];
+      var off = 0;
+      for (var i = 0; i < lines.length; i++) {
+        lineStarts.push(off);
+        off += lines[i].length + 1;
+      }
+
+      var lineHits = [];
+      var linePieces = [];
+      for (var li0 = 0; li0 < lines.length; li0++) { lineHits.push([]); linePieces.push([]); }
+
+      for (var mi = 0; mi < matches.length; mi++) {
+        var m = matches[mi];
+        var hitNo = mi + 1;
+        if (m.index === m.end) {
+          var zl = lineIndexAt(lineStarts, m.index);
+          if (zl >= lines.length) zl = lines.length - 1;
+          if (lineHits[zl].indexOf(hitNo) === -1) lineHits[zl].push(hitNo);
+          var zpos = m.index - lineStarts[zl];
+          if (zpos > lines[zl].length) zpos = lines[zl].length;
+          linePieces[zl].push({ s: zpos, e: zpos, zero: true });
+          continue;
+        }
+        for (var li = 0; li < lines.length; li++) {
+          var ls = lineStarts[li];
+          var le = ls + lines[li].length;
+          if (m.end <= ls) break;
+          if (m.index >= le) continue;
+          var ps = Math.max(m.index, ls) - ls;
+          var pe = Math.min(m.end, le) - ls;
+          if (pe <= ps) continue;
+          if (lineHits[li].indexOf(hitNo) === -1) lineHits[li].push(hitNo);
+          linePieces[li].push({ s: ps, e: pe, zero: false });
+        }
+      }
+
+      hlContent.textContent = '';
+      gutterInner.textContent = '';
+      badgeLayer.textContent = '';
+      var hlFrag = document.createDocumentFragment();
+      var gFrag = document.createDocumentFragment();
+      var bFrag = document.createDocumentFragment();
+
+      for (var ln = 0; ln < lines.length; ln++) {
+        hlFrag.appendChild(buildLineNode(lines[ln], linePieces[ln]));
+
+        var gn = document.createElement('div');
+        gn.className = 'gutter-num' + (lineHits[ln].length ? ' is-hit' : '');
+        gn.textContent = String(ln + 1);
+        gFrag.appendChild(gn);
+
+        if (lineHits[ln].length) {
+          var b = document.createElement('span');
+          b.className = 'line-badge';
+          b.style.top = (PAD_TOP + ln * LINE_H + 3) + 'px';
+          b.textContent = badgeLabel(lineHits[ln]);
+          bFrag.appendChild(b);
+        }
+      }
+
+      hlContent.appendChild(hlFrag);
+      gutterInner.appendChild(gFrag);
+      badgeLayer.appendChild(bFrag);
+
+      lineBadge.textContent = text === '' ? '0줄' : (lines.length + '줄');
+    }
+
+    function syncScroll() {
+      var sx = testInput.scrollLeft;
+      var sy = testInput.scrollTop;
+      hlContent.style.transform = 'translate(' + (-sx) + 'px,' + (-sy) + 'px)';
+      gutterInner.style.transform = 'translateY(' + (-sy) + 'px)';
+      badgeLayer.style.transform = 'translateY(' + (-sy) + 'px)';
+    }
+
+    /* =========================================================
+       Main update
+       ========================================================= */
+    function update() {
+      var pattern = patternInput.value;
+      var flags = flagsString();
+      var text = testInput.value;
+
+      var tokens = tokenizeRegex(pattern, flags);
+      renderTokens(pattern, tokens);
+      updatePresetState(pattern, flags);
+
+      var res = runRegex(pattern, flags, text);
+      lastResult = res;
+      renderResult(res);
+      renderEditorHighlight(text, res.state === 'ok' ? res.matches : []);
+      syncScroll();
+    }
+
+    /* =========================================================
+       Actions
+       ========================================================= */
+    function applyPreset(id) {
+      var p = PRESETS[id];
+      if (!p) return;
+      patternInput.value = p.pattern;
+      setFlagsFromString(p.flags);
+      testInput.value = p.sample;
+      testInput.scrollTop = 0;
+      testInput.scrollLeft = 0;
+      update();
+    }
+
+    function resetDefaults() {
+      applyPreset('phone');
+      showToast('처음 상태로 되돌렸어요');
+    }
+
+    function loadSample() {
+      var pattern = patternInput.value;
+      var flags = flagsString();
+      var chosen = null;
+      for (var id in PRESETS) {
+        if (Object.prototype.hasOwnProperty.call(PRESETS, id) &&
+            PRESETS[id].pattern === pattern && PRESETS[id].flags === flags) {
+          chosen = PRESETS[id];
+          break;
+        }
+      }
+      testInput.value = chosen ? chosen.sample : DEFAULT.sample;
+      testInput.scrollTop = 0;
+      testInput.scrollLeft = 0;
+      update();
+      showToast('샘플 문자열을 불러왔어요');
+    }
+
+    /* =========================================================
+       Events
+       ========================================================= */
+    patternInput.addEventListener('input', update);
+    testInput.addEventListener('input', update);
+    testInput.addEventListener('scroll', syncScroll);
+
+    for (var fb = 0; fb < flagBtns.length; fb++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          var f = btn.getAttribute('data-flag');
+          state.flags[f] = !state.flags[f];
+          syncFlagButtons();
+          update();
+        });
+      })(flagBtns[fb]);
+    }
+
+    for (var pb = 0; pb < presetBtns.length; pb++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          applyPreset(btn.getAttribute('data-preset'));
+        });
+      })(presetBtns[pb]);
+    }
+
+    resetBtn.addEventListener('click', resetDefaults);
+    sampleBtn.addEventListener('click', loadSample);
+
+    copyBtn.addEventListener('click', function () {
+      var pattern = patternInput.value;
+      if (pattern === '') {
+        showToast('복사할 정규식이 없어요. 패턴을 먼저 입력해 주세요.');
+        return;
+      }
+      copyText(buildLiteral(pattern, flagsString()), '정규식 리터럴을 복사했어요', copyBtn);
+    });
+
+    /* =========================================================
+       Init
+       ========================================================= */
+    if (patternInput.value === '') patternInput.value = DEFAULT.pattern;
+    if (testInput.value === '') testInput.value = DEFAULT.sample;
+    syncFlagButtons();
+    update();
+
+    /* Expose pure functions for verification */
+    window.RegexTesterTool = {
+      PRESETS: PRESETS,
+      DEFAULT: DEFAULT,
+      FLAG_ORDER: FLAG_ORDER,
+      MAX_MATCHES: MAX_MATCHES,
+      runRegex: runRegex,
+      tokenizeRegex: tokenizeRegex,
+      describeCharClass: describeCharClass,
+      explainRegexError: explainRegexError,
+      buildLiteral: buildLiteral,
+      getState: function () {
+        return { pattern: patternInput.value, flags: flagsString(), text: testInput.value };
+      },
+      getLastResult: function () { return lastResult; }
+    };
+  })();
+  </script>
+</body>
+</html>
