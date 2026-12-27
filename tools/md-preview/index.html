@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>마크다운(MD) 미리보기 · HTML 변환 (무료 웹도구) | 늘보의 AI 개발 노트</title>
+  <meta name="description" content="마크다운을 입력하는 즉시 GFM 미리보기로 바꾸고, 안전하게 정리된 HTML 소스를 복사할 수 있는 무료 웹도구입니다. 표·체크박스·인용·코드 블록을 지원하고 위험한 HTML 태그와 링크는 차단합니다. 모든 변환은 브라우저 안에서만 처리됩니다.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="마크다운(MD) 미리보기 · HTML 변환 (무료 웹도구)">
+  <meta property="og:description" content="마크다운을 GFM 미리보기로 실시간 변환하고 안전한 HTML 소스로 복사하는 무료 도구">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/md-preview/">
+  <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+  <style>
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('./PretendardVariable.woff2') format('woff2-variations');
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+
+      /* palette — portfolio monochrome dark */
+      --ink: #f0f6fc;
+      --text: #e6edf3;
+      --text-2: #c9d1d9;
+      --muted: #8b949e;
+      --muted-2: #6e7681;
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #21262d;
+      --line: #30363d;
+      --line-soft: #21262d;
+      --line-strong: #484f58;
+
+      /* clickable buttons */
+      --btn-bg: #21262d;
+      --btn-border: #30363d;
+      --btn-text: #f0f6fc;
+      --btn-hover-bg: #30363d;
+      --btn-hover-border: #8b949e;
+
+      --inv-bg: #e6edf3;
+      --inv-text: #0d1117;
+
+      --radius: 8px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] { display: none !important; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-feature-settings: 'ss06' 1, 'ss07' 1;
+    }
+
+    a { color: inherit; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    svg { display: block; }
+
+    ::selection {
+      background: #30363d;
+      color: #f0f6fc;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .page {
+      width: min(1078px, 100% - 40px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== Page head ===== */
+    .page-head {
+      padding: 22px 2px 0;
+    }
+
+    .head-top {
+      display: flex;
+      align-items: center;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(22, 27, 34, .5);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--card-2);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .back-link svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 12px;
+    }
+
+    .head-lead {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      min-width: 0;
+    }
+
+    .head-lead h1 {
+      font-size: clamp(1.32rem, 2.8vw, 1.75rem);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -.03em;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .head-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .act-btn:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    .act-btn.is-primary {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    .act-btn.is-primary:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--inv-text);
+    }
+
+    main {
+      flex: 1;
+      padding-bottom: 10px;
+    }
+
+    /* ===== Toolbar ===== */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 16px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(22, 27, 34, .55);
+    }
+
+    .fmt-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .fmt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--card);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .fmt-btn:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--ink);
+    }
+
+    .fmt-btn:active {
+      background: #3a424c;
+    }
+
+    .fmt-btn[data-format="bold"],
+    .fmt-btn[data-format="italic"],
+    .fmt-btn[data-format="heading"] {
+      width: 34px;
+      padding: 0;
+    }
+
+    .fmt-btn .ico {
+      width: 14px;
+      height: 14px;
+      stroke-width: 1.9;
+    }
+
+    .glyph {
+      font-size: 13px;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .glyph-b { font-weight: 800; }
+    .glyph-h { font-weight: 800; }
+    .glyph-i {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .view-group {
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .view-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 13px;
+      border: 0;
+      border-left: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .view-btn:first-child { border-left: 0; }
+
+    .view-btn:hover {
+      background: rgba(48, 54, 61, .35);
+      color: var(--text);
+    }
+
+    .view-btn.is-on {
+      background: var(--card-2);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* ===== Workspace / cards ===== */
+    .workspace {
+      --pane-h: 560px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 18px;
+      align-items: stretch;
+    }
+
+    body[data-view="edit"] .workspace,
+    body[data-view="preview"] .workspace,
+    body[data-view="html"] .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    body[data-view="edit"] .preview-card { display: none; }
+    body[data-view="preview"] .editor-card,
+    body[data-view="html"] .editor-card { display: none; }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      transition: border-color .15s ease;
+    }
+
+    .card:focus-within { border-color: var(--line-strong); }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .pane-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+
+    .pane-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      white-space: nowrap;
+    }
+
+    .mini-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .mini-copy-btn:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    .pane-foot {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 9px 16px;
+      border-top: 1px solid var(--line-soft);
+      color: var(--muted);
+      font-size: 11.5px;
+      letter-spacing: -.01em;
+    }
+
+    /* ===== Editor ===== */
+    .editor-body {
+      display: flex;
+      height: var(--pane-h);
+      min-height: 0;
+      background: rgba(13, 17, 23, .28);
+    }
+
+    .gutter {
+      flex: none;
+      width: 46px;
+      height: 100%;
+      overflow: hidden;
+      border-right: 1px solid var(--line-soft);
+      background: rgba(13, 17, 23, .35);
+      user-select: none;
+    }
+
+    .gutter-inner {
+      padding-top: 14px;
+      padding-bottom: 14px;
+      will-change: transform;
+    }
+
+    .gutter-num {
+      height: 24px;
+      line-height: 24px;
+      padding-right: 11px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted-2);
+    }
+
+    .editor-area {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+      margin: 0;
+      padding: 14px 16px;
+      border: 0;
+      resize: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 24px;
+      letter-spacing: 0;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      outline: none;
+      caret-color: var(--ink);
+    }
+
+    .editor-area:focus-visible { outline: none; }
+    .editor-area::placeholder { color: var(--muted-2); opacity: 1; }
+
+    /* ===== Preview / HTML ===== */
+    .preview-body {
+      height: var(--pane-h);
+      overflow: auto;
+      padding: 22px 24px 26px;
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.7;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .preview-body:empty::before {
+      content: '마크다운을 입력하면 여기에 실시간으로 표시돼요.';
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .html-pane {
+      height: var(--pane-h);
+      overflow: auto;
+      padding: 18px 20px;
+      background: rgba(13, 17, 23, .35);
+    }
+
+    .html-pane pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text-2);
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .html-pane code { font-family: inherit; }
+
+    /* ===== Rendered Markdown (GFM) ===== */
+    .md-body > :first-child { margin-top: 0 !important; }
+
+    .md-body h1,
+    .md-body h2,
+    .md-body h3,
+    .md-body h4,
+    .md-body h5,
+    .md-body h6 {
+      margin: 22px 0 10px;
+      color: var(--ink);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -.02em;
+    }
+
+    .md-body h1 {
+      font-size: 1.62rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .md-body h2 {
+      font-size: 1.28rem;
+      padding-bottom: 2px;
+    }
+
+    .md-body h3 { font-size: 1.08rem; margin-top: 18px; }
+    .md-body h4 { font-size: .98rem; margin-top: 16px; }
+    .md-body h5 { font-size: .9rem; }
+    .md-body h6 { font-size: .85rem; color: var(--text-2); }
+
+    .md-body p { margin: 0 0 12px; }
+    .md-body strong { color: var(--ink); font-weight: 800; }
+    .md-body em { font-style: italic; }
+    .md-body del { color: var(--muted); text-decoration: line-through; }
+
+    .md-body a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--muted);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: text-decoration-color .15s ease;
+    }
+
+    .md-body a:hover { text-decoration-color: var(--ink); }
+
+    .md-body .md-link-blocked {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--line-strong);
+      cursor: not-allowed;
+    }
+
+    .md-body .md-image-link { color: var(--text-2); }
+
+    .md-body ul,
+    .md-body ol {
+      margin: 0 0 12px;
+      padding-left: 22px;
+    }
+
+    .md-body ul { list-style: disc; }
+    .md-body ol { list-style: decimal; }
+    .md-body li { margin: 4px 0; }
+    .md-body li > ul,
+    .md-body li > ol { margin: 4px 0 0; }
+    .md-body li > p { margin: 0 0 8px; }
+
+    .md-body ul.task-list {
+      padding-left: 4px;
+      list-style: none;
+    }
+
+    .md-body li.task-list-item { list-style: none; }
+
+    .md-body .task-checkbox {
+      width: 13px;
+      height: 13px;
+      margin: 0 7px 0 0;
+      vertical-align: -1.5px;
+      accent-color: #8b949e;
+      cursor: default;
+    }
+
+    .md-body blockquote {
+      margin: 0 0 14px;
+      padding: 9px 14px;
+      border-left: 3px solid var(--line-strong);
+      border-radius: 0 6px 6px 0;
+      background: rgba(13, 17, 23, .45);
+      color: var(--text-2);
+    }
+
+    .md-body blockquote p:last-child { margin-bottom: 0; }
+    .md-body blockquote blockquote { margin: 8px 0 0; }
+
+    .md-body code {
+      padding: 2px 5px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: rgba(13, 17, 23, .6);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: .86em;
+      overflow-wrap: anywhere;
+    }
+
+    .md-body pre {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0d1117;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      overflow-x: auto;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .md-body pre code {
+      display: inline;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      overflow-wrap: normal;
+    }
+
+    .md-body hr {
+      margin: 20px 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .md-body .table-wrap {
+      margin: 0 0 14px;
+      overflow-x: auto;
+    }
+
+    .md-body table {
+      width: auto;
+      max-width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .md-body th,
+    .md-body td {
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .md-body th {
+      background: var(--card-2);
+      color: var(--ink);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .md-body td { color: var(--text); }
+    .md-body tbody tr:nth-child(even) td { background: rgba(13, 17, 23, .32); }
+
+    /* ===== Scrollbars ===== */
+    .editor-area,
+    .preview-body,
+    .html-pane,
+    .md-body pre,
+    .md-body .table-wrap {
+      scrollbar-color: var(--line-strong) transparent;
+      scrollbar-width: thin;
+    }
+
+    .editor-area::-webkit-scrollbar,
+    .preview-body::-webkit-scrollbar,
+    .html-pane::-webkit-scrollbar,
+    .md-body pre::-webkit-scrollbar,
+    .md-body .table-wrap::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .editor-area::-webkit-scrollbar-thumb,
+    .preview-body::-webkit-scrollbar-thumb,
+    .html-pane::-webkit-scrollbar-thumb,
+    .md-body pre::-webkit-scrollbar-thumb,
+    .md-body .table-wrap::-webkit-scrollbar-thumb {
+      background: var(--line);
+      border-radius: 4px;
+    }
+
+    .editor-area::-webkit-scrollbar-thumb:hover,
+    .preview-body::-webkit-scrollbar-thumb:hover,
+    .html-pane::-webkit-scrollbar-thumb:hover,
+    .md-body pre::-webkit-scrollbar-thumb:hover,
+    .md-body .table-wrap::-webkit-scrollbar-thumb:hover {
+      background: var(--line-strong);
+    }
+
+    /* ===== Footer ===== */
+    .site-foot {
+      margin-top: 22px;
+      padding: 26px 0 40px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .foot-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: .76rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .foot-links a:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--btn-text);
+    }
+
+    .foot-links .ico { width: 12px; height: 12px; margin-left: 5px; color: var(--muted); }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 100;
+      max-width: calc(100% - 32px);
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 860px) {
+      .workspace {
+        --pane-h: 420px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: min(1078px, 100% - 28px); }
+      .page-head { padding-top: 18px; }
+      .head-row { margin-top: 10px; }
+      .head-actions { width: 100%; }
+      .act-btn { flex: 1 1 auto; }
+      .toolbar { margin-top: 14px; padding: 8px; gap: 8px; }
+      .view-group { width: 100%; }
+      .view-btn { flex: 1 1 0; padding: 0 6px; }
+      .workspace { --pane-h: 360px; margin-top: 14px; gap: 14px; }
+      .pane-head { min-height: 48px; padding: 11px 14px; }
+      .preview-body { padding: 16px 14px 20px; }
+      .html-pane { padding: 14px; }
+      .editor-area { padding: 12px 12px; font-size: 12.5px; }
+      .gutter-inner { padding-top: 12px; }
+      .gutter { width: 40px; }
+      .gutter-num { padding-right: 8px; font-size: 11px; }
+      .pane-foot { min-height: 38px; padding: 8px 14px; }
+      .site-foot { margin-top: 18px; padding: 20px 0 32px; }
+    }
+
+    @media (max-width: 400px) {
+      .fmt-btn { height: 30px; padding: 0 8px; gap: 4px; font-size: 11.5px; }
+      .fmt-btn[data-format="bold"],
+      .fmt-btn[data-format="italic"],
+      .fmt-btn[data-format="heading"] { width: 32px; }
+      .fmt-btn .ico { width: 13px; height: 13px; }
+      .md-body h1 { font-size: 1.42rem; }
+      .md-body h2 { font-size: 1.16rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body data-view="split">
+
+  <div class="page">
+    <header class="page-head">
+      <div class="head-top">
+        <a class="back-link" href="../../">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+          무료 도구 허브
+        </a>
+      </div>
+      <div class="head-row">
+        <div class="head-lead">
+          <h1>마크다운(MD) 미리보기 · HTML 변환</h1>
+          <span class="head-badge">GFM · 안전한 HTML 복사</span>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="act-btn" id="resetBtn">초기화</button>
+          <button type="button" class="act-btn" id="sampleBtn">샘플</button>
+          <button type="button" class="act-btn is-primary" id="copyBtn">HTML 복사</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="toolbar" aria-label="마크다운 서식과 보기 모드">
+        <div class="fmt-group" role="group" aria-label="서식 삽입">
+          <button type="button" class="fmt-btn" data-format="bold" title="굵게 (**텍스트**)" aria-label="굵게"><span class="glyph glyph-b">B</span></button>
+          <button type="button" class="fmt-btn" data-format="italic" title="기울임 (*텍스트*)" aria-label="기울임"><span class="glyph glyph-i">I</span></button>
+          <button type="button" class="fmt-btn" data-format="heading" title="제목 (## 제목)" aria-label="제목"><span class="glyph glyph-h">H</span></button>
+          <button type="button" class="fmt-btn" data-format="code" title="코드 (인라인 또는 코드 블록)" aria-label="코드">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-4 6 4 6"/><path d="M16 6l4 6-4 6"/></svg>
+            <span>코드</span>
+          </button>
+          <button type="button" class="fmt-btn" data-format="table" title="표 삽입 (2열)" aria-label="표">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>
+            <span>표</span>
+          </button>
+          <button type="button" class="fmt-btn" data-format="link" title="링크 삽입 ([텍스트](https://example.com))" aria-label="링크">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4L11.4 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0L5 12.6a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>
+            <span>링크</span>
+          </button>
+          <button type="button" class="fmt-btn" data-format="list" title="목록 삽입 (- 항목)" aria-label="목록">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+            <span>목록</span>
+          </button>
+          <button type="button" class="fmt-btn" data-format="quote" title="인용 삽입 (> 인용문)" aria-label="인용">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v1a2 2 0 0 1-2 2"/><path d="M19 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v1a2 2 0 0 1-2 2"/></svg>
+            <span>인용</span>
+          </button>
+        </div>
+        <div class="view-group" role="group" aria-label="보기 모드">
+          <button type="button" class="view-btn is-on" data-view="split" aria-pressed="true">분할</button>
+          <button type="button" class="view-btn" data-view="edit" aria-pressed="false">편집</button>
+          <button type="button" class="view-btn" data-view="preview" aria-pressed="false">미리보기</button>
+          <button type="button" class="view-btn" data-view="html" aria-pressed="false">HTML</button>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="card editor-card" aria-label="마크다운 입력">
+          <div class="pane-head">
+            <h2 class="pane-title">마크다운 입력</h2>
+          </div>
+          <div class="editor-body">
+            <div class="gutter" aria-hidden="true"><div class="gutter-inner" id="gutterInner"></div></div>
+            <textarea id="editor" class="editor-area" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="여기에 마크다운을 입력하세요" aria-label="마크다운 입력"></textarea>
+          </div>
+          <div class="pane-foot" id="editorStatus" aria-live="polite">0줄 · 0자</div>
+        </section>
+
+        <section class="card preview-card" aria-label="미리보기와 HTML 소스">
+          <div class="pane-head">
+            <h2 class="pane-title" id="outputTitle">미리보기</h2>
+            <div class="pane-tools">
+              <span class="pill-badge" id="outputBadge">Preview (GFM)</span>
+              <button type="button" class="mini-copy-btn" id="htmlCopyBtn" hidden>HTML 복사</button>
+            </div>
+          </div>
+          <div class="preview-body md-body" id="previewBody"></div>
+          <div class="html-pane" id="htmlPane" hidden>
+            <pre><code id="htmlOutput"></code></pre>
+          </div>
+          <div class="pane-foot" id="outputStatus">HTML 렌더링 완료</div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-inner">
+        <p>© 2026 김영환 (Kim YeongHwan) · 늘보의 무료 웹도구</p>
+        <div class="foot-links">
+          <a href="../../">포트폴리오 홈</a>
+          <a href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">늘보의 AI 개발 노트
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =========================================================
+       Constants
+       ========================================================= */
+    var DEFAULT_SAMPLE = [
+      '# 프로젝트 소개',
+      '',
+      '## 주요 기능',
+      '- 실시간 변환',
+      '- GFM 표와 정렬 지원',
+      '- **굵게**, *기울임*, ~~취소선~~, `인라인 코드`',
+      '- [늘보의 AI 개발 노트](https://kyh0126.tistory.com/)',
+      '',
+      '### 할 일',
+      '- [x] 마크다운 파서 만들기',
+      '- [ ] 다크 테마 다듬기',
+      '',
+      '## 기능 비교',
+      '| 항목 | 설명 | 지원 |',
+      '| :--- | :---: | ---: |',
+      '| 실시간 변환 | 입력하는 즉시 미리보기 | 100% |',
+      '| 표 지원 | 정렬과 테두리 스타일 | GFM |',
+      '| 안전한 HTML | 위험한 태그·링크 차단 | 안전 |',
+      '',
+      '> 입력한 내용은 브라우저 밖으로 나가지 않고, HTML 태그는 글자 그대로 안전하게 표시돼요.',
+      '',
+      '## 코드 예시',
+      '```js',
+      'function greet(name) {',
+      '  console.log(123);',
+      "  return '안녕하세요, ' + name + '님!';",
+      '}',
+      '```'
+    ].join('\n');
+
+    var ESCAPABLE = '\\`*_{}[]()#+-.!<>~|';
+
+    /* =========================================================
+       HTML escaping & URL sanitizing
+       ========================================================= */
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fromCodePointSafe(cp) {
+      if (cp < 0 || cp > 0x10FFFF) return '';
+      if (typeof String.fromCodePoint === 'function') return String.fromCodePoint(cp);
+      if (cp <= 0xFFFF) return String.fromCharCode(cp);
+      cp -= 0x10000;
+      return String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+    }
+
+    function decodeEntitiesForProbe(value) {
+      var cur = String(value);
+      for (var pass = 0; pass < 3; pass++) {
+        var prev = cur;
+        cur = cur
+          .replace(/&#x([0-9a-f]+);?/gi, function (_, hex) {
+            return fromCodePointSafe(parseInt(hex, 16));
+          })
+          .replace(/&#([0-9]+);?/g, function (_, dec) {
+            return fromCodePointSafe(parseInt(dec, 10));
+          })
+          .replace(/&colon;/gi, ':')
+          .replace(/&tab;/gi, '')
+          .replace(/&newline;/gi, '')
+          .replace(/&sol;/gi, '/');
+        if (cur === prev) break;
+      }
+      return cur;
+    }
+
+    /*
+     * Allow-list URL check:
+     *   http:, https:, mailto:, #fragment, relative paths
+     * Blocks javascript:, data:, vbscript:, file:, protocol-relative //, and
+     * entity/whitespace obfuscated variants. Returns null when blocked.
+     */
+    function sanitizeUrl(raw) {
+      var s = String(raw == null ? '' : raw).trim();
+      if (!s) return null;
+      if (s.charAt(0) === '<' && s.charAt(s.length - 1) === '>') s = s.slice(1, -1).trim();
+      if (!s) return null;
+
+      var decoded = decodeEntitiesForProbe(s);
+      var probe = decoded.replace(/[\u0000-\u0020\u007f-\u009f\u2028\u2029]/g, '');
+      if (!probe) return null;
+      if (probe.indexOf('\\') !== -1) return null;
+
+      var schemeMatch = /^([a-z][a-z0-9+.\-]*):/i.exec(probe);
+      if (schemeMatch) {
+        var scheme = schemeMatch[1].toLowerCase();
+        if (scheme !== 'http' && scheme !== 'https' && scheme !== 'mailto') return null;
+        return s;
+      }
+
+      if (probe.charAt(0) === '/' && probe.charAt(1) === '/') return null;
+
+      var firstDelim = probe.search(/[\/?#]/);
+      var head = firstDelim === -1 ? probe : probe.slice(0, firstDelim);
+      if (head.indexOf(':') !== -1) return null;
+
+      return s;
+    }
+
+    function buildLink(url, innerHtml, title) {
+      var safe = sanitizeUrl(url);
+      if (!safe) {
+        return '<span class="md-link-blocked" title="안전하지 않은 링크 형식이라 연결하지 않았어요">' + innerHtml + '</span>';
+      }
+      var attrs = ' href="' + escapeHtml(safe) + '"';
+      if (title) attrs += ' title="' + escapeHtml(title) + '"';
+      attrs += ' rel="noopener noreferrer"';
+      if (/^(https?:|mailto:)/i.test(safe.trim())) attrs += ' target="_blank"';
+      return '<a' + attrs + '>' + innerHtml + '</a>';
+    }
+
+    /* =========================================================
+       Inline parser
+       ========================================================= */
+    function parseLinkAt(text, start) {
+      if (text.charAt(start) !== '[') return null;
+      var depth = 0;
+      var j = start;
+      var len = text.length;
+      for (; j < len; j++) {
+        var c = text.charAt(j);
+        if (c === '\\' && j + 1 < len) { j++; continue; }
+        if (c === '`') {
+          var run = 0;
+          while (text.charAt(j + run) === '`') run++;
+          var fence = new Array(run + 1).join('`');
+          var close = text.indexOf(fence, j + run);
+          if (close !== -1) { j = close + run - 1; continue; }
+        }
+        if (c === '[') depth++;
+        else if (c === ']') {
+          depth--;
+          if (depth === 0) break;
+        }
+      }
+      if (depth !== 0 || j >= len) return null;
+      if (text.charAt(j + 1) !== '(') return null;
+
+      var label = text.slice(start + 1, j);
+      var k = j + 2;
+      while (k < len && /[ \t\n]/.test(text.charAt(k))) k++;
+
+      var url = '';
+      if (text.charAt(k) === '<') {
+        var gt = k + 1;
+        while (gt < len && text.charAt(gt) !== '>' && text.charAt(gt) !== '\n') gt++;
+        if (gt >= len || text.charAt(gt) !== '>') return null;
+        url = text.slice(k + 1, gt);
+        k = gt + 1;
+      } else {
+        var urlStart = k;
+        var paren = 0;
+        for (; k < len; k++) {
+          var ch = text.charAt(k);
+          if (ch === '\\' && k + 1 < len) { k++; continue; }
+          if (ch === '(') { paren++; continue; }
+          if (ch === ')') {
+            if (paren === 0) break;
+            paren--;
+            continue;
+          }
+          if (ch === ' ' || ch === '\t' || ch === '\n') break;
+        }
+        url = text.slice(urlStart, k);
+      }
+
+      while (k < len && /[ \t\n]/.test(text.charAt(k))) k++;
+
+      var title = '';
+      if (text.charAt(k) === '"' || text.charAt(k) === "'") {
+        var q = text.charAt(k);
+        var tEnd = k + 1;
+        while (tEnd < len && text.charAt(tEnd) !== q) {
+          if (text.charAt(tEnd) === '\\' && tEnd + 1 < len) {
+            title += text.charAt(tEnd + 1);
+            tEnd += 2;
+            continue;
+          }
+          if (text.charAt(tEnd) === '\n') return null;
+          title += text.charAt(tEnd);
+          tEnd++;
+        }
+        if (tEnd >= len) return null;
+        k = tEnd + 1;
+        while (k < len && /[ \t\n]/.test(text.charAt(k))) k++;
+      }
+
+      if (text.charAt(k) !== ')') return null;
+
+      url = url.replace(/\\([\\`*_{}\[\]()#+\-.!>~|])/g, '$1');
+      return { label: label, url: url, title: title, end: k + 1 };
+    }
+
+    function renderInline(text) {
+      text = String(text == null ? '' : text).replace(/[\u0001\u0002]/g, '');
+      var tokens = [];
+      var out = '';
+      var i = 0;
+      var n = text.length;
+
+      function stash(html) {
+        tokens.push(html);
+        return '\u0001' + (tokens.length - 1) + '\u0002';
+      }
+
+      while (i < n) {
+        var ch = text.charAt(i);
+
+        // backslash escape: stash as literal so emphasis cannot touch it
+        if (ch === '\\' && i + 1 < n && ESCAPABLE.indexOf(text.charAt(i + 1)) !== -1) {
+          out += stash(escapeHtml(text.charAt(i + 1)));
+          i += 2;
+          continue;
+        }
+
+        // code span
+        if (ch === '`') {
+          var run = 0;
+          while (i + run < n && text.charAt(i + run) === '`') run++;
+          var fence = new Array(run + 1).join('`');
+          var searchFrom = i + run;
+          var close = -1;
+          while (true) {
+            var idx = text.indexOf(fence, searchFrom);
+            if (idx === -1) break;
+            var beforeOk = idx === 0 || text.charAt(idx - 1) !== '`';
+            var afterOk = idx + run >= n || text.charAt(idx + run) !== '`';
+            if (beforeOk && afterOk) { close = idx; break; }
+            searchFrom = idx + 1;
+          }
+          if (close !== -1) {
+            var code = text.slice(i + run, close).replace(/\n/g, ' ');
+            if (code.length >= 2 && code.charAt(0) === ' ' && code.charAt(code.length - 1) === ' ' && /\S/.test(code)) {
+              code = code.slice(1, -1);
+            }
+            out += stash('<code>' + escapeHtml(code) + '</code>');
+            i = close + run;
+            continue;
+          }
+          out += fence;
+          i += run;
+          continue;
+        }
+
+        // autolink: <https://...> or <mailto:...>
+        if (ch === '<') {
+          var am = /^<((?:https?:\/\/|mailto:)[^\s<>]+)>/i.exec(text.slice(i));
+          if (am) {
+            out += stash(buildLink(am[1], escapeHtml(am[1]), ''));
+            i += am[0].length;
+            continue;
+          }
+        }
+
+        // image or link
+        if (ch === '[' || (ch === '!' && text.charAt(i + 1) === '[')) {
+          var isImg = ch === '!';
+          var linkStart = isImg ? i + 1 : i;
+          var parsed = parseLinkAt(text, linkStart);
+          if (parsed) {
+            if (isImg) {
+              var imgAlt = parsed.label || '이미지';
+              var isu = sanitizeUrl(parsed.url);
+              if (isu) {
+                out += stash('<a class="md-image-link" href="' + escapeHtml(isu) + '" target="_blank" rel="noopener noreferrer">이미지: ' + escapeHtml(imgAlt) + '</a>');
+              } else {
+                out += stash('<span class="md-image-link md-link-blocked" title="안전하지 않은 링크라 연결하지 않았어요">이미지: ' + escapeHtml(imgAlt) + '</span>');
+              }
+            } else {
+              out += stash(buildLink(parsed.url, renderInline(parsed.label), parsed.title));
+            }
+            i = parsed.end;
+            continue;
+          }
+        }
+
+        out += ch;
+        i++;
+      }
+
+      var s = escapeHtml(out);
+
+      // Emphasis, strong and strikethrough (tokens stay opaque)
+      s = s.replace(/\*\*\*(?=\S)([\s\S]*?\S)\*\*\*/g, '<strong><em>$1</em></strong>');
+      s = s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/(^|[^A-Za-z0-9_])__(?=\S)([\s\S]*?\S)__(?![A-Za-z0-9_])/g, '$1<strong>$2</strong>');
+      s = s.replace(/~~(?=\S)([\s\S]*?\S)~~/g, '<del>$1</del>');
+      s = s.replace(/\*(?=\S)([^*\n]*?[^\s*])\*/g, '<em>$1</em>');
+      s = s.replace(/(^|[^A-Za-z0-9_])_(?=\S)([^_\n]*?[^\s_])_(?![A-Za-z0-9_])/g, '$1<em>$2</em>');
+
+      s = s.replace(/\u0001(\d+)\u0002/g, function (_, num) {
+        return tokens[parseInt(num, 10)] || '';
+      });
+      return s;
+    }
+
+    /* =========================================================
+       Block parser (GFM)
+       ========================================================= */
+    var RE_BLANK = /^[ \t]*$/;
+    var RE_FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})[ \t]*([^\n]*)$/;
+    var RE_ATX = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$/;
+    var RE_HR = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
+    var RE_QUOTE = /^ {0,3}>/;
+
+    function isFenceClose(line, ch, len) {
+      var i = 0;
+      var n = line.length;
+      var spaces = 0;
+      while (i < n && line.charAt(i) === ' ' && spaces < 4) { i++; spaces++; }
+      if (spaces > 3) return false;
+      var run = 0;
+      while (i < n && line.charAt(i) === ch) { i++; run++; }
+      if (run < len) return false;
+      while (i < n && (line.charAt(i) === ' ' || line.charAt(i) === '\t')) i++;
+      return i === n;
+    }
+
+    function countIndent(line) {
+      var m = /^ */.exec(line);
+      return m ? m[0].length : 0;
+    }
+
+    function matchListMarker(line) {
+      var m = /^([ ]*)([-+*]|\d{1,9}[.)])(?:([ \t]+)(.*)|[ \t]*$)/.exec(line);
+      if (!m) return null;
+      var marker = m[2];
+      var whitespace = m[3] || '';
+      var content = m[4] !== undefined ? m[4] : '';
+      var ordered = /\d/.test(marker.charAt(0));
+      var indent = m[1].length;
+      var contentIndent = indent + marker.length + (whitespace ? whitespace.length : 1);
+      return {
+        indent: indent,
+        marker: marker,
+        ordered: ordered,
+        start: ordered ? parseInt(marker, 10) : 1,
+        content: content,
+        contentIndent: contentIndent
+      };
+    }
+
+    function isEscapedAt(s, idx) {
+      var count = 0;
+      for (var k = idx - 1; k >= 0 && s.charAt(k) === '\\'; k--) count++;
+      return count % 2 === 1;
+    }
+
+    function splitTableRow(line) {
+      var s = line.trim();
+      if (s.charAt(0) === '|') s = s.slice(1);
+      if (s.length > 0 && s.charAt(s.length - 1) === '|' && !isEscapedAt(s, s.length - 1)) {
+        s = s.slice(0, -1);
+      }
+      var cells = [];
+      var cur = '';
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charAt(i);
+        if (c === '\\' && i + 1 < s.length && s.charAt(i + 1) === '|') {
+          cur += '|';
+          i++;
+          continue;
+        }
+        if (c === '|') {
+          cells.push(cur.trim());
+          cur = '';
+          continue;
+        }
+        cur += c;
+      }
+      cells.push(cur.trim());
+      return cells;
+    }
+
+    function isTableDelimiter(line) {
+      if (line.indexOf('|') === -1 || line.indexOf('-') === -1) return false;
+      var cells = splitTableRow(line);
+      if (!cells.length) return false;
+      for (var i = 0; i < cells.length; i++) {
+        if (!/^:?-+:?$/.test(cells[i])) return false;
+      }
+      return true;
+    }
+
+    function isTableStartAt(lines, idx) {
+      if (idx + 1 >= lines.length) return false;
+      var line = lines[idx];
+      if (line.indexOf('|') === -1) return false;
+      if (!isTableDelimiter(lines[idx + 1])) return false;
+      return splitTableRow(line).length === splitTableRow(lines[idx + 1]).length;
+    }
+
+    function parseTable(lines, start) {
+      var header = splitTableRow(lines[start]);
+      var delim = splitTableRow(lines[start + 1]);
+      var colCount = header.length;
+      var aligns = [];
+      var c;
+      for (c = 0; c < colCount; c++) {
+        var d = delim[c] || '---';
+        var leftColon = d.charAt(0) === ':';
+        var rightColon = d.charAt(d.length - 1) === ':';
+        aligns.push(leftColon && rightColon ? 'center' : rightColon ? 'right' : leftColon ? 'left' : '');
+      }
+
+      var html = '<div class="table-wrap"><table>\n<thead>\n<tr>';
+      for (c = 0; c < colCount; c++) {
+        var thStyle = aligns[c] ? ' style="text-align:' + aligns[c] + '"' : '';
+        html += '<th' + thStyle + '>' + renderInline(header[c] || '') + '</th>';
+      }
+      html += '</tr>\n</thead>\n<tbody>\n';
+
+      var i = start + 2;
+      var n = lines.length;
+      while (i < n) {
+        var line = lines[i];
+        if (RE_BLANK.test(line)) break;
+        if (line.indexOf('|') === -1) break;
+        if (RE_ATX.test(line) || RE_QUOTE.test(line) || RE_HR.test(line)) break;
+        var fm = RE_FENCE_OPEN.exec(line);
+        if (fm && !(fm[1].charAt(0) === '`' && fm[2].indexOf('`') !== -1)) break;
+        var cells = splitTableRow(line);
+        html += '<tr>';
+        for (c = 0; c < colCount; c++) {
+          var tdStyle = aligns[c] ? ' style="text-align:' + aligns[c] + '"' : '';
+          html += '<td' + tdStyle + '>' + renderInline(cells[c] || '') + '</td>';
+        }
+        html += '</tr>\n';
+        i++;
+      }
+      html += '</tbody>\n</table></div>';
+      return { html: html, next: i };
+    }
+
+    function unwrapTightParagraph(html) {
+      if (html.indexOf('<p>') !== 0) return html;
+      var close = html.indexOf('</p>');
+      if (close === -1) return html;
+      var rest = html.slice(close + 4);
+      if (rest.indexOf('<p>') !== -1) return html;
+      var first = html.slice(3, close);
+      return first + (rest ? '\n' + rest.replace(/^\n+/, '') : '');
+    }
+
+    function parseList(lines, start) {
+      var first = matchListMarker(lines[start]);
+      var ordered = first.ordered;
+      var baseIndent = first.indent;
+      var startNum = first.start;
+      var items = [];
+      var current = null;
+      var loose = false;
+      var i = start;
+      var n = lines.length;
+
+      function pushCurrent() {
+        if (!current) return;
+        while (current.lines.length && RE_BLANK.test(current.lines[current.lines.length - 1])) {
+          current.lines.pop();
+        }
+        items.push(current);
+        current = null;
+      }
+
+      while (i < n) {
+        var line = lines[i];
+
+        if (RE_BLANK.test(line)) {
+          var j = i;
+          while (j < n && RE_BLANK.test(lines[j])) j++;
+          if (j >= n) { i = j; break; }
+          var nl = lines[j];
+          var ni = countIndent(nl);
+          var nm = matchListMarker(nl);
+          if (nm && nm.indent === baseIndent && nm.ordered === ordered) {
+            loose = true;
+            pushCurrent();
+            i = j;
+            continue;
+          }
+          if (current && ni > baseIndent) {
+            current.lines.push('');
+            loose = true;
+            i++;
+            continue;
+          }
+          i = j;
+          break;
+        }
+
+        var ind = countIndent(line);
+        var m = matchListMarker(line);
+
+        if (ind === baseIndent && m && m.ordered === ordered) {
+          pushCurrent();
+          current = { lines: [m.content], task: null, contentIndent: m.contentIndent };
+          var tm = /^\[([ xX])\](?:[ \t]+(.*)|[ \t]*$)/.exec(m.content);
+          if (tm) {
+            current.task = tm[1].toLowerCase() === 'x';
+            current.lines[0] = tm[2] !== undefined ? tm[2] : '';
+          }
+          i++;
+          continue;
+        }
+
+        if (current && ind > baseIndent) {
+          var strip = Math.min(ind, current.contentIndent);
+          current.lines.push(line.slice(strip));
+          i++;
+          continue;
+        }
+
+        if (m && m.indent === baseIndent && m.ordered !== ordered) break;
+
+        if (current) {
+          var isBlockStart = RE_ATX.test(line) || RE_QUOTE.test(line) || RE_HR.test(line) ||
+            (function () {
+              var fm = RE_FENCE_OPEN.exec(line);
+              return !!(fm && !(fm[1].charAt(0) === '`' && fm[2].indexOf('`') !== -1));
+            })() || isTableStartAt(lines, i);
+          if (!isBlockStart && !m) {
+            // lazy paragraph continuation
+            current.lines.push(line.replace(/^[ \t]+/, ''));
+            i++;
+            continue;
+          }
+        }
+        break;
+      }
+
+      pushCurrent();
+
+      var tag = ordered ? 'ol' : 'ul';
+      var hasTask = false;
+      for (var t = 0; t < items.length; t++) {
+        if (items[t].task !== null) { hasTask = true; break; }
+      }
+      var html = '<' + tag + (hasTask ? ' class="task-list"' : '') +
+        (ordered && startNum !== 1 ? ' start="' + startNum + '"' : '') + '>\n';
+
+      for (var k = 0; k < items.length; k++) {
+        var it = items[k];
+        var tight = !loose && it.lines.indexOf('') === -1;
+        var inner = parseBlocks(it.lines);
+        if (tight) inner = unwrapTightParagraph(inner);
+
+        var cls = '';
+        if (it.task !== null) {
+          cls = ' class="task-list-item"';
+          var cb = '<input type="checkbox" class="task-checkbox" disabled' +
+            (it.task ? ' checked' : '') +
+            ' aria-label="' + (it.task ? '완료한 항목' : '미완료 항목') + '"> ';
+          if (inner.indexOf('<p>') === 0) inner = inner.replace(/^<p>/, '<p>' + cb);
+          else inner = cb + inner;
+        }
+        html += '<li' + cls + '>' + inner + '</li>\n';
+      }
+      html += '</' + tag + '>';
+      return { html: html, next: i };
+    }
+
+    function parseBlocks(lines) {
+      var out = [];
+      var i = 0;
+      var n = lines.length;
+
+      while (i < n) {
+        var line = lines[i];
+        if (RE_BLANK.test(line)) { i++; continue; }
+
+        // Fenced code block
+        var fm = RE_FENCE_OPEN.exec(line);
+        if (fm && !(fm[1].charAt(0) === '`' && fm[2].indexOf('`') !== -1)) {
+          var fenceStr = fm[1];
+          var fch = fenceStr.charAt(0);
+          var flen = fenceStr.length;
+          var info = fm[2].trim();
+          var lang = info.split(/[ \t]+/)[0] || '';
+          lang = lang.replace(/[^A-Za-z0-9_+#.\-]/g, '').slice(0, 24);
+          var codeLines = [];
+          i++;
+          while (i < n) {
+            if (isFenceClose(lines[i], fch, flen)) { i++; break; }
+            codeLines.push(lines[i]);
+            i++;
+          }
+          var codeHtml = escapeHtml(codeLines.join('\n'));
+          if (lang) {
+            out.push('<pre class="code-block" data-lang="' + escapeHtml(lang) + '"><code class="language-' + escapeHtml(lang) + '">' + codeHtml + '</code></pre>');
+          } else {
+            out.push('<pre class="code-block"><code>' + codeHtml + '</code></pre>');
+          }
+          continue;
+        }
+
+        // ATX heading (H1~H6)
+        var hm = RE_ATX.exec(line);
+        if (hm) {
+          var level = hm[1].length;
+          var htext = (hm[2] || '').replace(/[ \t]+#+[ \t]*$/, '').trim();
+          out.push('<h' + level + '>' + renderInline(htext) + '</h' + level + '>');
+          i++;
+          continue;
+        }
+
+        // Horizontal rule
+        if (RE_HR.test(line)) { out.push('<hr>'); i++; continue; }
+
+        // Blockquote
+        if (RE_QUOTE.test(line)) {
+          var qlines = [];
+          while (i < n && RE_QUOTE.test(lines[i])) {
+            qlines.push(lines[i].replace(/^ {0,3}>[ ]?/, ''));
+            i++;
+          }
+          out.push('<blockquote>\n' + parseBlocks(qlines) + '\n</blockquote>');
+          continue;
+        }
+
+        // GFM table
+        if (isTableStartAt(lines, i)) {
+          var tbl = parseTable(lines, i);
+          out.push(tbl.html);
+          i = tbl.next;
+          continue;
+        }
+
+        // List
+        if (matchListMarker(line)) {
+          var lst = parseList(lines, i);
+          out.push(lst.html);
+          i = lst.next;
+          continue;
+        }
+
+        // Paragraph / setext heading
+        var para = [];
+        while (i < n) {
+          var cur = lines[i];
+          if (RE_BLANK.test(cur)) break;
+          if (RE_ATX.test(cur)) break;
+          if (RE_HR.test(cur)) break;
+          if (RE_QUOTE.test(cur)) break;
+          var cfm = RE_FENCE_OPEN.exec(cur);
+          if (cfm && !(cfm[1].charAt(0) === '`' && cfm[2].indexOf('`') !== -1)) break;
+          if (para.length > 0 && /^ {0,3}(?:=+|-+)[ \t]*$/.test(cur)) break;
+          if (matchListMarker(cur)) break;
+          if (isTableStartAt(lines, i)) break;
+          para.push(cur);
+          i++;
+        }
+        if (para.length === 0) {
+          para.push(lines[i]);
+          i++;
+        }
+
+        if (i < n) {
+          if (/^ {0,3}=+[ \t]*$/.test(lines[i])) {
+            out.push('<h1>' + renderInline(para.join('\n').trim()) + '</h1>');
+            i++;
+            continue;
+          }
+          if (/^ {0,3}-+[ \t]*$/.test(lines[i])) {
+            out.push('<h2>' + renderInline(para.join('\n').trim()) + '</h2>');
+            i++;
+            continue;
+          }
+        }
+
+        var phtml = '';
+        for (var k = 0; k < para.length; k++) {
+          var pl = para[k].replace(/^[ \t]+/, '');
+          if (k < para.length - 1) {
+            if (/ {2,}$/.test(pl)) {
+              phtml += renderInline(pl.replace(/ {2,}$/, '')) + '<br>\n';
+            } else if (/\\$/.test(pl)) {
+              phtml += renderInline(pl.replace(/\\$/, '')) + '<br>\n';
+            } else {
+              phtml += renderInline(pl) + '\n';
+            }
+          } else {
+            phtml += renderInline(pl);
+          }
+        }
+        out.push('<p>' + phtml + '</p>');
+      }
+
+      return out.join('\n');
+    }
+
+    function renderMarkdown(md) {
+      var text = String(md == null ? '' : md);
+      text = text.replace(/\r\n?/g, '\n');
+      text = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+      return parseBlocks(text.split('\n'));
+    }
+
+    /* =========================================================
+       DOM & state
+       ========================================================= */
+    var $ = function (id) { return document.getElementById(id); };
+
+    var editor = $('editor');
+    var gutterInner = $('gutterInner');
+    var editorStatus = $('editorStatus');
+    var previewBody = $('previewBody');
+    var htmlPane = $('htmlPane');
+    var htmlOutput = $('htmlOutput');
+    var outputTitle = $('outputTitle');
+    var outputBadge = $('outputBadge');
+    var htmlCopyBtn = $('htmlCopyBtn');
+    var outputStatus = $('outputStatus');
+    var resetBtn = $('resetBtn');
+    var sampleBtn = $('sampleBtn');
+    var copyBtn = $('copyBtn');
+    var toast = $('toast');
+
+    var fmtBtns = Array.prototype.slice.call(document.querySelectorAll('.fmt-btn'));
+    var viewBtns = Array.prototype.slice.call(document.querySelectorAll('.view-btn'));
+
+    var state = { view: 'split', html: '' };
+    var toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    }
+
+    function updateGutter() {
+      var val = editor.value;
+      var count = val === '' ? 1 : val.split('\n').length;
+      var html = '';
+      for (var i = 1; i <= count; i++) {
+        html += '<div class="gutter-num">' + i + '</div>';
+      }
+      gutterInner.innerHTML = html;
+      gutterInner.style.transform = 'translateY(' + (-editor.scrollTop) + 'px)';
+    }
+
+    function updateStatus() {
+      var val = editor.value;
+      if (val === '') {
+        editorStatus.textContent = '0줄 · 0자';
+        return;
+      }
+      var lines = val.split('\n').length;
+      var chars = typeof Array.from === 'function' ? Array.from(val).length : val.length;
+      editorStatus.textContent = lines + '줄 · ' + chars + '자';
+    }
+
+    function render() {
+      var html = renderMarkdown(editor.value);
+      state.html = html;
+      previewBody.innerHTML = html;
+      htmlOutput.textContent = html;
+      updateGutter();
+      updateStatus();
+      if (state.view === 'html') outputStatus.textContent = '안전하게 정리된 HTML';
+    }
+
+    function setView(view) {
+      if (['split', 'edit', 'preview', 'html'].indexOf(view) === -1) view = 'split';
+      state.view = view;
+      document.body.setAttribute('data-view', view);
+      for (var i = 0; i < viewBtns.length; i++) {
+        var btn = viewBtns[i];
+        var on = btn.getAttribute('data-view') === view;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      var isHtml = view === 'html';
+      outputTitle.textContent = isHtml ? 'HTML 소스' : '미리보기';
+      outputBadge.hidden = isHtml;
+      htmlCopyBtn.hidden = !isHtml;
+      previewBody.hidden = isHtml;
+      htmlPane.hidden = !isHtml;
+      outputStatus.textContent = isHtml ? '안전하게 정리된 HTML' : 'HTML 렌더링 완료';
+      if (isHtml) {
+        htmlOutput.textContent = state.html;
+      } else {
+        previewBody.innerHTML = state.html;
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function copyText(text, okMsg) {
+      function done(ok) {
+        showToast(ok ? okMsg : '복사에 실패했어요. 직접 선택해서 복사해 주세요.');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+          done(fallbackCopy(text));
+        });
+      } else {
+        done(fallbackCopy(text));
+      }
+    }
+
+    function copyHtml() {
+      if (state.html === '') {
+        showToast('복사할 HTML이 없어요. 먼저 마크다운을 입력해 주세요.');
+        return;
+      }
+      copyText(state.html, '정리된 HTML을 복사했어요');
+    }
+
+    /* =========================================================
+       Toolbar formatting actions
+       ========================================================= */
+    function updateEditorAfterMutation(newValue, selStart, selEnd) {
+      editor.value = newValue;
+      editor.focus();
+      if (typeof selStart === 'number') {
+        editor.setSelectionRange(selStart, typeof selEnd === 'number' ? selEnd : selStart);
+      }
+      render();
+    }
+
+    function wrapSelection(before, after, placeholder) {
+      var start = editor.selectionStart;
+      var end = editor.selectionEnd;
+      var val = editor.value;
+      var sel = val.slice(start, end);
+      var text = sel || placeholder;
+      var newVal = val.slice(0, start) + before + text + after + val.slice(end);
+      var selStart = start + before.length;
+      updateEditorAfterMutation(newVal, selStart, selStart + text.length);
+    }
+
+    function insertHeading() {
+      prefixLines('## ', '제목');
+    }
+
+    function insertList() {
+      prefixLines('- ', '항목');
+    }
+
+    function insertQuote() {
+      prefixLines('> ', '인용문');
+    }
+
+    function prefixLines(prefix, placeholder) {
+      var start = editor.selectionStart;
+      var end = editor.selectionEnd;
+      var val = editor.value;
+      var blockStart = val.lastIndexOf('\n', start - 1) + 1;
+      var blockEnd = val.indexOf('\n', end);
+      if (blockEnd === -1) blockEnd = val.length;
+      if (end > start && val.charAt(end - 1) === '\n') blockEnd = end - 1;
+      if (blockEnd < blockStart) blockEnd = blockStart;
+
+      var block = val.slice(blockStart, blockEnd);
+      var lines = block.split('\n');
+      var wasSingleEmpty = lines.length === 1 && lines[0].trim() === '';
+      var transformed = [];
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (wasSingleEmpty) {
+          transformed.push(prefix + placeholder);
+          continue;
+        }
+        if (line.trim() === '') {
+          transformed.push(line);
+          continue;
+        }
+        var cleaned = line;
+        if (prefix === '## ') cleaned = line.replace(/^#{1,6}[ \t]+/, '');
+        else if (prefix === '- ') cleaned = line.replace(/^[-+*][ \t]+/, '');
+        else if (prefix === '> ') cleaned = line.replace(/^>[ \t]?/, '');
+        transformed.push(prefix + cleaned);
+      }
+
+      var newBlock = transformed.join('\n');
+      var newVal = val.slice(0, blockStart) + newBlock + val.slice(blockEnd);
+      var selStart = blockStart;
+      var selEnd = blockStart + newBlock.length;
+      if (wasSingleEmpty) {
+        selStart = blockStart + prefix.length;
+        selEnd = selStart + placeholder.length;
+      }
+      updateEditorAfterMutation(newVal, selStart, selEnd);
+    }
+
+    function insertCode() {
+      var start = editor.selectionStart;
+      var end = editor.selectionEnd;
+      var val = editor.value;
+      var sel = val.slice(start, end);
+
+      if (sel.indexOf('\n') !== -1) {
+        var prefix = (start > 0 && val.charAt(start - 1) !== '\n') ? '\n' : '';
+        var suffix = (end < val.length && val.charAt(end) !== '\n') ? '\n' : '';
+        var block = prefix + '```\n' + sel + '\n```' + suffix;
+        var newVal = val.slice(0, start) + block + val.slice(end);
+        var innerStart = start + prefix.length + 4;
+        updateEditorAfterMutation(newVal, innerStart, innerStart + sel.length);
+        return;
+      }
+
+      var ticks = '`';
+      while (sel.indexOf(ticks) !== -1) ticks += '`';
+      var pad = sel.indexOf('`') !== -1 ? ' ' : '';
+      var text = sel || '코드';
+      var newVal2 = val.slice(0, start) + ticks + pad + text + pad + ticks + val.slice(end);
+      var s2 = start + ticks.length + pad.length;
+      updateEditorAfterMutation(newVal2, s2, s2 + text.length);
+    }
+
+    function insertTable() {
+      var start = editor.selectionStart;
+      var end = editor.selectionEnd;
+      var val = editor.value;
+      var snippet = '| 항목 | 설명 |\n| --- | --- |\n| 실시간 변환 | 표 지원 |';
+      var prefix = '';
+      if (start > 0 && val.charAt(start - 1) !== '\n') {
+        prefix = '\n\n';
+      } else if (start > 0) {
+        var prevLineStart = val.lastIndexOf('\n', start - 2) + 1;
+        if (val.slice(prevLineStart, start).trim() !== '') prefix = '\n';
+      }
+      var suffix = '';
+      if (end < val.length && val.charAt(end) !== '\n') suffix = '\n';
+      var insert = prefix + snippet + suffix;
+      var newVal = val.slice(0, start) + insert + val.slice(end);
+      var caret = start + prefix.length + snippet.length;
+      updateEditorAfterMutation(newVal, caret, caret);
+    }
+
+    function insertLink() {
+      var start = editor.selectionStart;
+      var end = editor.selectionEnd;
+      var val = editor.value;
+      var sel = val.slice(start, end);
+      var label = sel || '텍스트';
+      var insert = '[' + label + '](https://example.com)';
+      var newVal = val.slice(0, start) + insert + val.slice(end);
+      var labelStart = start + 1;
+      updateEditorAfterMutation(newVal, labelStart, labelStart + label.length);
+    }
+
+    function applyFormat(kind) {
+      if (kind === 'bold') wrapSelection('**', '**', '굵은 텍스트');
+      else if (kind === 'italic') wrapSelection('*', '*', '기울인 텍스트');
+      else if (kind === 'heading') insertHeading();
+      else if (kind === 'code') insertCode();
+      else if (kind === 'table') insertTable();
+      else if (kind === 'link') insertLink();
+      else if (kind === 'list') insertList();
+      else if (kind === 'quote') insertQuote();
+    }
+
+    /* =========================================================
+       Event listeners
+       ========================================================= */
+    editor.addEventListener('input', render);
+    editor.addEventListener('scroll', function () {
+      gutterInner.style.transform = 'translateY(' + (-editor.scrollTop) + 'px)';
+    });
+
+    for (var fb = 0; fb < fmtBtns.length; fb++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          applyFormat(btn.getAttribute('data-format'));
+        });
+      })(fmtBtns[fb]);
+    }
+
+    for (var vb = 0; vb < viewBtns.length; vb++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          setView(btn.getAttribute('data-view'));
+        });
+      })(viewBtns[vb]);
+    }
+
+    resetBtn.addEventListener('click', function () {
+      editor.value = '';
+      editor.scrollTop = 0;
+      editor.focus();
+      editor.setSelectionRange(0, 0);
+      render();
+      showToast('입력 내용을 비웠어요');
+    });
+
+    sampleBtn.addEventListener('click', function () {
+      editor.value = DEFAULT_SAMPLE;
+      editor.scrollTop = 0;
+      editor.focus();
+      editor.setSelectionRange(0, 0);
+      render();
+      showToast('기본 샘플을 불러왔어요');
+    });
+
+    copyBtn.addEventListener('click', copyHtml);
+    htmlCopyBtn.addEventListener('click', copyHtml);
+
+    /* =========================================================
+       Init
+       ========================================================= */
+    editor.value = DEFAULT_SAMPLE;
+    render();
+    setView('split');
+
+    /* Expose pure functions for verification */
+    window.MdPreviewTool = {
+      DEFAULT_SAMPLE: DEFAULT_SAMPLE,
+      escapeHtml: escapeHtml,
+      sanitizeUrl: sanitizeUrl,
+      renderInline: renderInline,
+      renderMarkdown: renderMarkdown,
+      getState: function () {
+        return { view: state.view, markdown: editor.value, html: state.html };
+      }
+    };
+  })();
+  </script>
+</body>
+</html>
