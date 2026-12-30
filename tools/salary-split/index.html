@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2027 월급 나누기 · 목돈 계산기 (고정지출·목표 목돈·혜택 최대 배분) | 늘보의 무료 웹도구</title>
+  <meta name="description" content="월 실수령액을 저축·고정비·변동비로 나누고, 고정지출과 목표 목돈을 입력하면 비율과 달성 기간을 자동 계산하는 무료 웹도구입니다. 주택청약·청년미래적금·연금저축·IRP 혜택을 최대로 받는 배분과 공유 링크까지 브라우저 안에서 처리합니다.">
+  <meta name="theme-color" content="#0d1117">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="2027 월급 나누기 · 목돈 계산기 (무료 웹도구)">
+  <meta property="og:description" content="월급 분할 비율, 혜택 최대 배분, 목표 목돈 달성 기간을 한 번에 계산하는 무료 도구">
+  <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/salary-split/">
+  <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+  <style>
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('./PretendardVariable.woff2') format('woff2-variations');
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+
+      /* palette — portfolio monochrome dark */
+      --ink: #f0f6fc;
+      --text: #e6edf3;
+      --text-2: #c9d1d9;
+      --muted: #8b949e;
+      --muted-2: #6e7681;
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #21262d;
+      --line: #30363d;
+      --line-soft: #21262d;
+      --line-strong: #484f58;
+
+      /* clickable buttons */
+      --btn-bg: #21262d;
+      --btn-border: #30363d;
+      --btn-text: #f0f6fc;
+      --btn-hover-bg: #30363d;
+      --btn-hover-border: #8b949e;
+
+      --inv-bg: #e6edf3;
+      --inv-text: #0d1117;
+
+      /* category accents (same three as the approved mockup) */
+      --c-sav: #3fb950;
+      --c-fix: #58a6ff;
+      --c-var: #d29922;
+      --c-warn: #e3b341;
+
+      --radius: 8px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] { display: none !important; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-feature-settings: 'ss06' 1, 'ss07' 1;
+    }
+
+    a { color: inherit; }
+    button, input { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    svg { display: block; }
+
+    ::selection {
+      background: #30363d;
+      color: #f0f6fc;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: 2px;
+    }
+
+    .ico {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .page {
+      width: min(920px, 100% - 40px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== Page head ===== */
+    .page-head {
+      padding: 22px 2px 0;
+    }
+
+    .head-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(22, 27, 34, .5);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--card-2);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .back-link svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .head-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 11px;
+      border: 1px solid rgba(63, 185, 80, .45);
+      border-radius: 999px;
+      background: rgba(63, 185, 80, .1);
+      color: var(--c-sav);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 12px;
+    }
+
+    .head-lead {
+      min-width: 0;
+    }
+
+    .head-lead h1 {
+      font-size: clamp(1.34rem, 3vw, 1.8rem);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -.03em;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .head-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .84rem;
+      line-height: 1.5;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .act-btn:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    .act-btn.is-primary {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+    }
+
+    .act-btn.is-primary:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--inv-text);
+    }
+
+    .act-btn .ico { width: 14px; height: 14px; }
+
+    main {
+      flex: 1;
+      padding-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    /* ===== Cards ===== */
+    .card {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 18px 20px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: .95rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .pill.is-green {
+      border-color: rgba(63, 185, 80, .45);
+      background: rgba(63, 185, 80, .12);
+      color: var(--c-sav);
+    }
+
+    .pill.is-locked {
+      border-color: rgba(88, 166, 255, .45);
+      background: rgba(88, 166, 255, .12);
+      color: var(--c-fix);
+    }
+
+    .pill .ico { width: 11px; height: 11px; }
+
+    /* ===== Pay input ===== */
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: #0d1117;
+      padding: 8px 14px;
+      transition: border-color .15s ease;
+    }
+
+    .input-row:focus-within { border-color: var(--muted); }
+
+    .input-row input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.2;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-row input::placeholder {
+      color: var(--muted-2);
+      font-size: .95rem;
+      font-weight: 500;
+      letter-spacing: -.01em;
+    }
+
+    .input-unit {
+      flex: none;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .input-row.is-small input {
+      font-size: 1.12rem;
+      font-weight: 700;
+      height: 32px;
+    }
+
+    .input-row.is-small { padding: 6px 12px; }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .chip:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--ink);
+    }
+
+    .chip.is-on {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 700;
+    }
+
+    .chip:disabled {
+      opacity: .5;
+      cursor: default;
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.55;
+    }
+
+    .warn {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border: 1px solid rgba(210, 153, 34, .5);
+      border-radius: 8px;
+      background: rgba(210, 153, 34, .1);
+      color: var(--c-warn);
+      font-size: .78rem;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    /* ===== Ratio bar ===== */
+    .ratio-bar {
+      display: flex;
+      gap: 2px;
+      height: 58px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0d1117;
+    }
+
+    .seg {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 0 4px;
+      overflow: hidden;
+      color: #0d1117;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.2;
+      transition: flex-grow .12s ease;
+    }
+
+    .seg-sav { background: var(--c-sav); }
+    .seg-fix { background: var(--c-fix); }
+    .seg-var { background: var(--c-var); }
+
+    .seg-name {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: .82;
+      white-space: nowrap;
+    }
+
+    .seg-pct {
+      font-size: 14.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg.is-tiny .seg-name,
+    .seg.is-tiny .seg-pct { display: none; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px 14px;
+      margin-top: 10px;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .legend .lg {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .legend .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    .dot-sav { background: var(--c-sav); }
+    .dot-fix { background: var(--c-fix); }
+    .dot-var { background: var(--c-var); }
+
+    /* ===== Split cards ===== */
+    .split-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .split-card {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--line-strong);
+      border-radius: 10px;
+      background: rgba(22, 27, 34, .72);
+      padding: 12px 14px;
+    }
+
+    .split-card.is-sav { border-left-color: var(--c-sav); }
+    .split-card.is-fix { border-left-color: var(--c-fix); }
+    .split-card.is-var { border-left-color: var(--c-var); }
+
+    .split-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .split-name {
+      font-size: .84rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .is-sav .split-name { color: var(--c-sav); }
+    .is-fix .split-name { color: var(--c-fix); }
+    .is-var .split-name { color: var(--c-var); }
+
+    .split-amt {
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .split-sub {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: .75rem;
+      line-height: 1.5;
+    }
+
+    /* ===== Benefits card ===== */
+    .card-benefits {
+      border-color: #274634;
+      background: #0f1a14;
+    }
+
+    .card-benefits .card-title { color: #7ee2a0; }
+
+    .ben-priority {
+      margin-bottom: 4px;
+      color: var(--text-2);
+      font-size: .78rem;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .ben-status {
+      margin-top: 4px;
+      margin-bottom: 6px;
+      color: var(--text-2);
+      font-size: .78rem;
+      line-height: 1.55;
+    }
+
+    .ben-list {
+      list-style: none;
+    }
+
+    .ben-row {
+      padding: 12px 0;
+      border-top: 1px solid rgba(48, 54, 61, .8);
+    }
+
+    .ben-row:first-child { border-top: 0; }
+
+    .ben-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ben-rank {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      border: 1px solid rgba(63, 185, 80, .55);
+      border-radius: 50%;
+      color: var(--c-sav);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .ben-row.is-extra .ben-rank {
+      border-color: var(--line-strong);
+      color: var(--muted);
+    }
+
+    .ben-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ben-name {
+      display: block;
+      color: var(--ink);
+      font-size: .84rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      line-height: 1.45;
+    }
+
+    .ben-limit {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .ben-amt {
+      flex: none;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ben-row.is-extra .ben-amt { color: var(--text-2); }
+
+    .ben-benefit {
+      margin-top: 5px;
+      padding-left: 27px;
+      color: var(--text-2);
+      font-size: .77rem;
+      line-height: 1.55;
+    }
+
+    .ben-benefit strong {
+      color: #7ee2a0;
+      font-weight: 700;
+    }
+
+    .ben-note {
+      margin-top: 2px;
+      padding-left: 27px;
+      color: var(--muted);
+      font-size: .72rem;
+      line-height: 1.55;
+    }
+
+    .ben-total {
+      margin-top: 2px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(48, 54, 61, .9);
+      color: var(--ink);
+      font-size: .8rem;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .ben-total-note {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 500;
+      line-height: 1.55;
+    }
+
+    .ben-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .rate-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0d1117;
+    }
+
+    .rate-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 10px;
+      border-left: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .rate-btn:first-child { border-left: 0; }
+
+    .rate-btn:hover { color: var(--text); background: rgba(48, 54, 61, .35); }
+
+    .rate-btn.is-on {
+      background: var(--card-2);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .small-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .small-btn:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+    }
+
+    .small-btn .ico { width: 12px; height: 12px; }
+
+    details.criteria {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(13, 17, 23, .45);
+    }
+
+    details.criteria summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      color: var(--text-2);
+      font-size: .77rem;
+      font-weight: 700;
+      line-height: 1.5;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details.criteria summary::-webkit-details-marker { display: none; }
+
+    details.criteria summary .caret {
+      width: 12px;
+      height: 12px;
+      transition: transform .15s ease;
+    }
+
+    details.criteria[open] summary .caret { transform: rotate(90deg); }
+
+    .criteria-body {
+      padding: 0 12px 12px;
+      color: var(--text-2);
+      font-size: .74rem;
+      line-height: 1.65;
+    }
+
+    .criteria-body ul {
+      padding-left: 16px;
+      margin: 0 0 8px;
+    }
+
+    .criteria-body li { margin: 5px 0; }
+
+    .criteria-body strong { color: var(--ink); }
+
+    .criteria-body .src {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .71rem;
+      line-height: 1.7;
+    }
+
+    .criteria-body a {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* ===== Goal card ===== */
+    .goal-result {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .goal-title {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .goal-time {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 2px;
+      color: var(--c-sav);
+      font-size: clamp(1.4rem, 4vw, 1.7rem);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.3;
+    }
+
+    .goal-time .ico {
+      width: 20px;
+      height: 20px;
+      color: var(--c-sav);
+      stroke-width: 1.9;
+    }
+
+    .goal-basis {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.55;
+    }
+
+    /* ===== Ratio panel ===== */
+    .wide-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: .84rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      text-align: center;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .wide-btn:hover {
+      background: var(--card-2);
+      border-color: var(--line-strong);
+    }
+
+    .wide-btn .ico {
+      width: 14px;
+      height: 14px;
+      transition: transform .15s ease;
+    }
+
+    .wide-btn[aria-expanded="true"] .ico { transform: rotate(180deg); }
+
+    .ratio-panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 16px 20px 18px;
+    }
+
+    .ratio-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .slider-row {
+      padding: 10px 0;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .slider-row:first-of-type { border-top: 0; }
+
+    .slider-row.is-locked { opacity: .72; }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .slider-top label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    .slider-val {
+      margin-left: auto;
+      color: var(--ink);
+      font-size: .8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .lock-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 7px;
+      border: 1px solid rgba(88, 166, 255, .45);
+      border-radius: 999px;
+      color: var(--c-fix);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 26px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      accent-color: var(--c-sav);
+    }
+
+    #fixedSlider { accent-color: var(--c-fix); }
+    #varSlider { accent-color: var(--c-var); }
+
+    input[type="range"]:disabled { cursor: default; }
+
+    .ratio-panel-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .ratio-panel-foot .hint { margin-top: 0; flex: 1 1 180px; }
+
+    /* ===== Footer ===== */
+    .site-foot {
+      margin-top: 22px;
+      padding: 26px 0 40px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .foot-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: .76rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    .foot-links a:hover {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      color: var(--btn-text);
+    }
+
+    .foot-links .ico { width: 12px; height: 12px; margin-left: 5px; color: var(--muted); }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 100;
+      max-width: calc(100% - 32px);
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ===== Responsive ===== */
+    @media (min-width: 760px) {
+      .split-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: min(920px, 100% - 28px); }
+      .page-head { padding-top: 18px; }
+      .head-row { margin-top: 10px; }
+      .head-actions { width: 100%; margin-left: 0; }
+      .act-btn { flex: 1 1 auto; }
+      main { margin-top: 14px; gap: 12px; }
+      .card { padding: 15px 15px; }
+      .ratio-panel { padding: 14px 15px 16px; }
+      .input-row input { font-size: 1.4rem; }
+      .split-amt { font-size: 1.16rem; }
+      .site-foot { margin-top: 18px; padding: 20px 0 32px; }
+    }
+
+    @media (max-width: 400px) {
+      .seg-pct { font-size: 13px; }
+      .ben-benefit, .ben-note { padding-left: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <header class="page-head">
+      <div class="head-top">
+        <a class="back-link" href="../../">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+          무료 도구 허브
+        </a>
+        <span class="head-badge">무료 웹도구 11호</span>
+      </div>
+      <div class="head-row">
+        <div class="head-lead">
+          <h1>2027 월급 나누기 · 목돈 계산기</h1>
+          <p class="head-sub">내 월급에 딱 맞는 항목 분할 비율 계산 · 혜택 기준일 2026-12-31</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="act-btn is-primary" id="shareBtn">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2.5-2.5a5 5 0 0 0-7-7L11.5 5.5"/><path d="M14 11a5 5 0 0 0-7.5-.5L4 13a5 5 0 0 0 7 7l1.5-1.5"/></svg>
+            공유 링크 복사
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. 월 실수령액 -->
+      <section class="card" aria-labelledby="payTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="payTitle">월 실수령액</h2>
+          <span class="pill">원 단위 입력</span>
+        </div>
+        <div class="input-row">
+          <input id="payInput" type="text" inputmode="numeric" autocomplete="off" value="2,300,000" placeholder="예: 2,300,000" aria-label="월 실수령액 (원)">
+          <span class="input-unit">원</span>
+        </div>
+        <div class="chip-row" role="group" aria-label="실수령액 빠른 조절">
+          <button type="button" class="chip" id="payDec10">+10만</button>
+          <button type="button" class="chip" id="payDec50">+50만</button>
+          <button type="button" class="chip" id="payReset">초기화</button>
+        </div>
+        <p class="hint" id="payHint">실수령액 기준 자동 분할 비율 적용 (저축 40 : 고정비 35 : 변동비 25)</p>
+        <p class="warn" id="payWarn" hidden>실수령액을 1원 이상 입력해 주세요.</p>
+      </section>
+
+      <!-- 2. 고정지출 (선택) -->
+      <section class="card" aria-labelledby="fixedTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="fixedTitle">고정지출 <span class="hint" style="margin:0;font-weight:500;">(선택 입력)</span></h2>
+          <span class="pill" id="fixedBadge">자동 35%</span>
+        </div>
+        <div class="input-row is-small">
+          <input id="fixedInput" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="비워 두면 자동 (실수령액의 35%)" aria-label="월 고정지출 (원, 선택)">
+          <span class="input-unit">원</span>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="chip" id="fixedClearBtn" hidden>자동(35%)으로 되돌리기</button>
+        </div>
+        <p class="hint" id="fixedHint">비워 두면 실수령액의 35%를 고정비로 자동 계산해요. 금액을 넣으면 고정비가 그 금액으로 잠기고, 남은 금액을 저축 40 : 변동비 25 비율로 다시 나눠요.</p>
+        <p class="warn" id="fixedWarn" hidden></p>
+      </section>
+
+      <!-- 3. 비율 바 + 분할 카드 -->
+      <section class="card" aria-labelledby="splitTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="splitTitle">월급 분할 비율</h2>
+          <span class="pill" id="splitModeBadge">자동 비율</span>
+        </div>
+        <div class="ratio-bar" id="ratioBar" role="img" aria-label="저축 40%, 고정비 35%, 변동비 25%">
+          <div class="seg seg-sav" id="segSav" data-name="저축">
+            <span class="seg-name">저축</span>
+            <span class="seg-pct">40%</span>
+          </div>
+          <div class="seg seg-fix" id="segFix" data-name="고정비">
+            <span class="seg-name">고정비</span>
+            <span class="seg-pct">35%</span>
+          </div>
+          <div class="seg seg-var" id="segVar" data-name="변동비">
+            <span class="seg-name">변동비</span>
+            <span class="seg-pct">25%</span>
+          </div>
+        </div>
+        <div class="legend" id="legend">
+          <span class="lg"><span class="dot dot-sav"></span><span class="lg-sav">저축 40%</span></span>
+          <span class="lg"><span class="dot dot-fix"></span><span class="lg-fix">고정비 35%</span></span>
+          <span class="lg"><span class="dot dot-var"></span><span class="lg-var">변동비 25%</span></span>
+        </div>
+
+        <div class="split-list">
+          <div class="split-card is-sav">
+            <div class="split-top">
+              <span class="split-name">저축</span>
+              <strong class="split-amt" id="savAmt">92만 원</strong>
+            </div>
+            <p class="split-sub" id="savSub">혜택 배분: 청약 25만 원 · 청년미래적금 50만 원 · 연금저축·IRP 17만 원</p>
+          </div>
+          <div class="split-card is-fix">
+            <div class="split-top">
+              <span class="split-name">고정비</span>
+              <strong class="split-amt" id="fixedAmt">80.5만 원</strong>
+            </div>
+            <p class="split-sub" id="fixedSub">실수령액의 35% 자동 계산</p>
+          </div>
+          <div class="split-card is-var">
+            <div class="split-top">
+              <span class="split-name">변동비</span>
+              <strong class="split-amt" id="varAmt">57.5만 원</strong>
+            </div>
+            <p class="split-sub" id="varSub">실수령액의 25%</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 혜택 최대 기준 배분 -->
+      <section class="card card-benefits" aria-labelledby="benTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="benTitle">혜택 최대 기준 배분</h2>
+          <span class="pill is-green">공식 기준 · 2026-12-31 확인</span>
+        </div>
+        <p class="ben-priority">우선순위: ① 주택청약종합저축 (월 25만 원) → ② 청년미래적금 (월 50만 원) → ③ 연금저축·IRP (월 75만 원) → ④ 추가 자유 저축·투자</p>
+        <p class="ben-status" id="benStatus">남는 저축액 기준 · 월 저축 가능액 92만 원을 혜택이 큰 순서대로 배분했어요.</p>
+
+        <ol class="ben-list">
+          <li class="ben-row" id="b1Row">
+            <div class="ben-head">
+              <span class="ben-rank" aria-hidden="true">1</span>
+              <div class="ben-main">
+                <span class="ben-name">주택청약종합저축</span>
+                <span class="ben-limit">한도 월 25만 원 · 연 300만 원 (공공분양 저축총액 인정액)</span>
+              </div>
+              <strong class="ben-amt" id="b1Amt">25만 원</strong>
+            </div>
+            <p class="ben-benefit" id="b1Benefit">소득공제 40% → 연 120만 원 소득공제 (한도 꽉 채움)</p>
+            <p class="ben-note">총급여 7,000만 원 이하 · 무주택 세대주 또는 세대주의 배우자 · 무주택확인서 제출 (소득공제이지 세액공제가 아님)</p>
+          </li>
+          <li class="ben-row" id="b2Row">
+            <div class="ben-head">
+              <span class="ben-rank" aria-hidden="true">2</span>
+              <div class="ben-main">
+                <span class="ben-name">청년미래적금</span>
+                <span class="ben-limit">한도 월 50만 원 · 연 600만 원 · 3년 만기 · 이자소득 비과세</span>
+              </div>
+              <strong class="ben-amt" id="b2Amt">50만 원</strong>
+            </div>
+            <p class="ben-benefit" id="b2Benefit">정부기여금 6% → 월 3만 원 · 3년 108만 원 + 이자소득 비과세</p>
+            <p class="ben-note">만 19~34세 · 2027년부터 소득요건 폐지 (일반형 6% · 우대형 15% · 비수도권 중소기업 25%) · 3차 모집 2027년 1분기 예정</p>
+          </li>
+          <li class="ben-row" id="b3Row">
+            <div class="ben-head">
+              <span class="ben-rank" aria-hidden="true">3</span>
+              <div class="ben-main">
+                <span class="ben-name">연금저축 · IRP</span>
+                <span class="ben-limit">한도 월 75만 원 (연금저축 50 + IRP 25) · 합산 연 900만 원</span>
+              </div>
+              <strong class="ben-amt" id="b3Amt">17만 원</strong>
+            </div>
+            <p class="ben-benefit" id="b3Benefit">세액공제 16.5% → 월 2.8만 원 · 연 33.7만 원</p>
+            <p class="ben-note">총급여 5,500만 원 이하 16.5% · 초과 13.2% (지방소득세 포함) · 2027년부터 청년 IRP 납입분은 소득과 무관하게 15%(16.5%, 시행령 확인)</p>
+          </li>
+          <li class="ben-row is-extra" id="b4Row" hidden>
+            <div class="ben-head">
+              <span class="ben-rank" aria-hidden="true">4</span>
+              <div class="ben-main">
+                <span class="ben-name">추가 자유 저축·투자</span>
+                <span class="ben-limit">월 150만 원 혜택 한도를 넘는 금액</span>
+              </div>
+              <strong class="ben-amt" id="b4Amt">0원</strong>
+            </div>
+            <p class="ben-benefit">일반 ISA(비과세 200만 원 · 서민형 400만 원, 연 2,000만 원) · 예·적금 등 자유롭게 운용</p>
+            <p class="ben-note">2027년 하반기 출시 예정인 생산적금융 ISA(청년형 납입 10% 소득공제 · 연 200만 원 한도)도 참고하세요.</p>
+          </li>
+        </ol>
+
+        <p class="ben-total" id="benTotal">월 혜택 합계 약 5.8만 원 (연 69.7만 원) · 청약 소득공제 연 120만 원 별도</p>
+        <p class="ben-total-note">월 혜택 합계 = 청년미래적금 정부기여금(일반형 6% 가정) + 연금 세액공제(지방소득세 포함). 청약은 소득공제라 실제 절감 세액은 소득세율에 따라 달라져요.</p>
+
+        <div class="ben-tools">
+          <div class="rate-group" id="rateGroup" role="group" aria-label="연금 세액공제율 (총급여 구간)">
+            <button type="button" class="rate-btn is-on" data-rate="16.5" aria-pressed="true">총급여 5,500만 이하 · 16.5%</button>
+            <button type="button" class="rate-btn" data-rate="13.2" aria-pressed="false">5,500만 초과 · 13.2%</button>
+          </div>
+          <button type="button" class="small-btn" id="benCopyBtn">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            배분 요약 복사
+          </button>
+        </div>
+
+        <details class="criteria">
+          <summary>
+            <svg class="caret" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            기준·조건·출처 자세히 보기 (2026-12-31 기준)
+          </summary>
+          <div class="criteria-body">
+            <ul>
+              <li><strong>주택청약종합저축</strong> — 소득공제는 연 납입 300만 원(월 25만 원) 한도로 40%, 최대 연 120만 원. 총급여 7,000만 원 이하 무주택 세대의 세대주 또는 세대주의 배우자(12월 31일 기준)이고 가입 은행에 무주택확인서를 내야 해요. 공공분양 저축총액에 인정되는 월 납입액도 2024년 11월 1일부터 월 25만 원(주택공급에 관한 규칙 제10조)이고, 통장 자체의 월 납입 한도는 2만~50만 원이에요. 2027년 1월 1일부터는 적용기한 없이 유지돼요(조세특례제한법 제87조 개정, 법률 제22152호).</li>
+              <li><strong>청년미래적금</strong> — 만 19~34세(병역 최대 6년 미산입), 1인 1계좌, 월 1,000원~50만 원(연 600만 원), 3년 만기, 이자소득 비과세. 2027년 1월 1일부터 일반형은 개인·가구소득 요건이 폐지되고 가입자 모두 정부기여금 6%, 우대형은 12%에서 15%로 오르며, 비수도권 중소기업 재직 청년을 위한 25% 우대트랙이 신설돼요(요건은 공고 전). 3차 모집은 2027년 1분기 예정이고 날짜·금리·세부 요건은 아직 공고 전이에요. 3년을 채우지 않고 해지하면 비과세가 추징되고 기여금도 받지 못해요.</li>
+              <li><strong>연금저축·IRP</strong> — 세액공제 대상은 연금저축 연 600만 원(월 50만 원), 연금저축과 퇴직연금(IRP·DC형) 합산 연 900만 원(월 75만 원). 공제율은 총급여 5,500만 원(종합소득 4,500만 원) 이하 15%, 초과 12%이고 지방소득세를 포함하면 16.5% / 13.2%예요. 2027년 1월 1일 이후 납입분부터 청년의 퇴직연금계좌(IRP) 납입액은 소득과 무관하게 15%(지방세 포함 16.5%) 세액공제를 받아요(소득세법 제59조의3 개정, 법률 제22151호). 청년의 나이 범위는 시행령에서 정해요. 연금 수령 전 중도인출은 제한되고, 수령할 때 연금소득세가 붙어요.</li>
+              <li><strong>일반 ISA</strong> — 비과세 200만 원(서민형·농어민형 400만 원), 연 2,000만 원·총 1억 원까지, 의무보유 3년. 2027년 1월 1일 시행되는 생산적금융 ISA는 총 2억 원·비과세 한도 없음, 청년형은 납입액 10% 소득공제(연 200만 원 한도)지만 계좌 출시는 2027년 하반기 예고예요.</li>
+              <li><strong>꼭 확인하세요</strong> — 이 배분은 위 순서(청약 → 청년미래적금 → 연금저축·IRP)를 기준으로 한 참고용 추천이에요. 가입 가능 여부, 세액공제 한도(산출세액 한도), 중도인출 제한, 소득·가구·연령 요건은 사람마다 달라요. 실제 가입 전 국세청·금융위원회·서민금융진흥원·취급 기관의 최신 공고를 확인하세요.</li>
+            </ul>
+            <p class="src">출처: 국세청 주택마련저축 소득공제 · 연금계좌 세액공제 안내, 국가법령정보센터(소득세법 제59조의3, 조세특례제한법 제87조·제91조의18·제91조의25·제91조의29), 금융위원회 2027년 청년미래적금 카드뉴스(2026-12-23), 서민금융진흥원 청년미래적금.</p>
+            <p class="src">
+              <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239022&amp;mi=2312" target="_blank" rel="noopener">국세청 주택마련저축 소득공제</a> ·
+              <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875&amp;mi=2295" target="_blank" rel="noopener">국세청 연금계좌 세액공제</a> ·
+              <a href="https://www.fsc.go.kr/edu/cardnews?cnId=3604" target="_blank" rel="noopener">금융위원회 청년미래적금 카드뉴스</a> ·
+              <a href="https://www.kinfa.or.kr/financialProduct/youthFutureSavings.do" target="_blank" rel="noopener">서민금융진흥원 청년미래적금</a> ·
+              <a href="https://www.law.go.kr/" target="_blank" rel="noopener">국가법령정보센터</a>
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5. 목표 목돈 시뮬레이션 -->
+      <section class="card" aria-labelledby="goalTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="goalTitle">목표 목돈 달성 시뮬레이션</h2>
+          <span class="pill" id="goalBadge">기본 1,000만 원 적용</span>
+        </div>
+        <div class="input-row is-small">
+          <input id="goalInput" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="기본 1,000만 원 (비워 두면 자동)" aria-label="목표 목돈 (원, 선택)">
+          <span class="input-unit">원</span>
+        </div>
+        <div class="chip-row" role="group" aria-label="목표 목돈 빠른 선택">
+          <button type="button" class="chip" data-goal="10000000">1,000만</button>
+          <button type="button" class="chip" data-goal="30000000">3,000만</button>
+          <button type="button" class="chip" data-goal="50000000">5,000만</button>
+          <button type="button" class="chip" data-goal="0">기본값(비우기)</button>
+        </div>
+        <p class="hint" id="goalHint">비워 두면 기본 1,000만 원으로 계산해요.</p>
+        <div class="goal-result">
+          <p class="goal-title" id="goalResultTitle">목표 목돈 1,000만 원 달성까지</p>
+          <p class="goal-time">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+            <span id="goalTime">약 11개월</span>
+          </p>
+          <p class="goal-basis" id="goalBasis">매월 저축 가능액 92만 원 기준 · 이자·수익률 제외 (11개월)</p>
+        </div>
+      </section>
+
+      <!-- 6. 비율 맞춤 설정 -->
+      <button type="button" class="wide-btn" id="ratioToggleBtn" aria-expanded="false" aria-controls="ratioPanel">
+        <span id="ratioToggleText">비율 맞춤 설정하기</span>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+
+      <section class="ratio-panel" id="ratioPanel" hidden aria-label="저축·고정비·변동비 비율 조절">
+        <div class="ratio-panel-head">
+          <h2 class="card-title">비율 조절 (실수령액 기준 %)</h2>
+          <span class="pill" id="ratioModePill">자동 비율</span>
+        </div>
+        <div class="slider-row" id="savRow">
+          <div class="slider-top">
+            <label for="savSlider"><span class="dot dot-sav"></span>저축</label>
+            <span class="slider-val" id="savVal">40%</span>
+          </div>
+          <input type="range" id="savSlider" min="0" max="100" step="1" value="40" aria-label="저축 비율 (%)">
+        </div>
+        <div class="slider-row" id="fixedRow">
+          <div class="slider-top">
+            <label for="fixedSlider"><span class="dot dot-fix"></span>고정비</label>
+            <span class="lock-tag" id="fixedLockTag" hidden>고정지출 직접 입력 · 잠금</span>
+            <span class="slider-val" id="fixedVal">35%</span>
+          </div>
+          <input type="range" id="fixedSlider" min="0" max="100" step="1" value="35" aria-label="고정비 비율 (%)">
+        </div>
+        <div class="slider-row" id="varRow">
+          <div class="slider-top">
+            <label for="varSlider"><span class="dot dot-var"></span>변동비</label>
+            <span class="slider-val" id="varVal">25%</span>
+          </div>
+          <input type="range" id="varSlider" min="0" max="100" step="1" value="25" aria-label="변동비 비율 (%)">
+        </div>
+        <div class="ratio-panel-foot">
+          <p class="hint">슬라이더를 움직이면 나머지 항목이 비율대로 자동 조정돼요. 고정지출을 직접 입력하면 고정비는 잠겨요.</p>
+          <button type="button" class="small-btn" id="ratioResetBtn">기본 비율 40:35:25로 되돌리기</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-inner">
+        <p>© 2026 김영환 (Kim YeongHwan) · 늘보의 무료 웹도구</p>
+        <div class="foot-links">
+          <a href="../../">포트폴리오 홈</a>
+          <a href="https://kyh0126.tistory.com/" target="_blank" rel="noopener">늘보의 AI 개발 노트
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var LIMIT = { cheongyak: 250000, youth: 500000, pension: 750000 };
+    var TOTAL_LIMIT = LIMIT.cheongyak + LIMIT.youth + LIMIT.pension;
+    var DEFAULT_PAY = 2300000;
+    var DEFAULT_GOAL = 10000000;
+    var DEFAULT_WS = 40;
+    var DEFAULT_WV = 25;
+    var DEFAULT_RATE = 16.5;
+
+    var state = {
+      pay: DEFAULT_PAY,
+      fixed: null,
+      goal: null,
+      wS: DEFAULT_WS,
+      wV: DEFAULT_WV,
+      rate: DEFAULT_RATE
+    };
+    var ratioOpen = false;
+    var toastTimer = null;
+
+    function $(id) { return document.getElementById(id); }
+
+    var el = {
+      payInput: $('payInput'), payDec10: $('payDec10'), payDec50: $('payDec50'), payReset: $('payReset'),
+      payHint: $('payHint'), payWarn: $('payWarn'),
+      fixedInput: $('fixedInput'), fixedBadge: $('fixedBadge'), fixedClearBtn: $('fixedClearBtn'),
+      fixedHint: $('fixedHint'), fixedWarn: $('fixedWarn'),
+      ratioBar: $('ratioBar'), segSav: $('segSav'), segFix: $('segFix'), segVar: $('segVar'),
+      lgSav: document.querySelector('#legend .lg-sav'), lgFix: document.querySelector('#legend .lg-fix'), lgVar: document.querySelector('#legend .lg-var'),
+      splitModeBadge: $('splitModeBadge'),
+      savAmt: $('savAmt'), savSub: $('savSub'), fixedAmt: $('fixedAmt'), fixedSub: $('fixedSub'), varAmt: $('varAmt'), varSub: $('varSub'),
+      benStatus: $('benStatus'), b1Amt: $('b1Amt'), b1Benefit: $('b1Benefit'), b2Amt: $('b2Amt'), b2Benefit: $('b2Benefit'),
+      b3Amt: $('b3Amt'), b3Benefit: $('b3Benefit'), b4Row: $('b4Row'), b4Amt: $('b4Amt'),
+      benTotal: $('benTotal'), benCopyBtn: $('benCopyBtn'), rateGroup: $('rateGroup'),
+      goalInput: $('goalInput'), goalBadge: $('goalBadge'), goalHint: $('goalHint'),
+      goalResultTitle: $('goalResultTitle'), goalTime: $('goalTime'), goalBasis: $('goalBasis'),
+      ratioToggleBtn: $('ratioToggleBtn'), ratioToggleText: $('ratioToggleText'), ratioPanel: $('ratioPanel'),
+      ratioModePill: $('ratioModePill'), savSlider: $('savSlider'), fixedSlider: $('fixedSlider'), varSlider: $('varSlider'),
+      savVal: $('savVal'), fixedVal: $('fixedVal'), varVal: $('varVal'), fixedLockTag: $('fixedLockTag'),
+      fixedRow: $('fixedRow'), savRow: $('savRow'), varRow: $('varRow'),
+      ratioResetBtn: $('ratioResetBtn'), shareBtn: $('shareBtn'), toast: $('toast')
+    };
+
+    /* ---------------- helpers ---------------- */
+
+    function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+
+    function round1(n) { return Math.round(n * 10) / 10; }
+
+    function digitsOf(str) {
+      var d = String(str == null ? '' : str).replace(/[^0-9]/g, '');
+      return d;
+    }
+
+    function fmtWon(n) {
+      return Math.round(n).toLocaleString('ko-KR');
+    }
+
+    function fmtMan(won) {
+      var v = Math.abs(Math.round(won));
+      var sign = won < 0 ? '-' : '';
+      if (v === 0) return '0원';
+      if (v < 10000) return sign + v.toLocaleString('ko-KR') + '원';
+      var man = v / 10000;
+      var r = Math.round(man * 10) / 10;
+      if (r >= 100000) return sign + Math.round(man).toLocaleString('ko-KR') + '만 원';
+      if (r % 1 === 0) return sign + r.toLocaleString('ko-KR') + '만 원';
+      var parts = r.toFixed(1).split('.');
+      parts[0] = Number(parts[0]).toLocaleString('ko-KR');
+      return sign + parts.join('.') + '만 원';
+    }
+
+    function fmtPct(p) {
+      var r = round1(p);
+      if (r % 1 === 0) return String(r);
+      return r.toFixed(1);
+    }
+
+    function fmtMonths(m) {
+      if (m >= 1200) return '약 100년 이상';
+      if (m < 12) return '약 ' + m + '개월';
+      var y = Math.floor(m / 12);
+      var r = m % 12;
+      return r === 0 ? '약 ' + y + '년' : '약 ' + y + '년 ' + r + '개월';
+    }
+
+    /* ---------------- calculation ---------------- */
+
+    function compute() {
+      var pay = state.pay;
+      var auto = state.fixed === null;
+      var res = { pay: pay, auto: auto, savAmt: 0, fixedAmt: 0, varAmt: 0, pS: 0, pF: 0, pV: 0, deficit: 0 };
+
+      if (auto) {
+        var pS = clamp(state.wS, 0, 100);
+        var pV = clamp(state.wV, 0, 100);
+        if (pS + pV > 100) pV = 100 - pS;
+        var pF = 100 - pS - pV;
+        res.savAmt = Math.round(pay * pS / 100);
+        res.varAmt = Math.round(pay * pV / 100);
+        res.fixedAmt = Math.max(0, pay - res.savAmt - res.varAmt);
+        res.pS = pS;
+        res.pF = pF;
+        res.pV = pV;
+      } else {
+        var fixed = state.fixed;
+        var remain = pay - fixed;
+        res.fixedAmt = fixed;
+        if (remain <= 0) {
+          res.savAmt = 0;
+          res.varAmt = 0;
+          res.deficit = Math.max(0, fixed - pay);
+        } else {
+          var sum = state.wS + state.wV;
+          if (sum <= 0) {
+            res.savAmt = 0;
+            res.varAmt = remain;
+          } else {
+            res.savAmt = Math.round(remain * state.wS / sum);
+            res.varAmt = remain - res.savAmt;
+          }
+        }
+        if (pay > 0) {
+          res.pS = res.savAmt / pay * 100;
+          res.pF = Math.min(100, res.fixedAmt / pay * 100);
+          res.pV = res.varAmt / pay * 100;
+          if (res.deficit > 0) {
+            res.pS = 0;
+            res.pF = 100;
+            res.pV = 0;
+          }
+        }
+      }
+      return res;
+    }
+
+    function allocate(sav) {
+      var rem = Math.max(0, Math.round(sav));
+      var a1 = Math.min(rem, LIMIT.cheongyak); rem -= a1;
+      var a2 = Math.min(rem, LIMIT.youth); rem -= a2;
+      var a3 = Math.min(rem, LIMIT.pension); rem -= a3;
+      return { a1: a1, a2: a2, a3: a3, extra: rem };
+    }
+
+    function effectiveGoal() {
+      return (state.goal !== null && state.goal > 0) ? state.goal : DEFAULT_GOAL;
+    }
+
+    function fixedPctOfPay() {
+      if (state.fixed === null || state.pay <= 0) return 0;
+      return Math.min(100, state.fixed / state.pay * 100);
+    }
+
+    /* ---------------- render ---------------- */
+
+    function setSeg(seg, pct, name) {
+      var p = clamp(pct, 0, 100);
+      if (p <= 0.05) {
+        seg.hidden = true;
+        seg.style.flexGrow = '0';
+        seg.classList.remove('is-tiny');
+        return;
+      }
+      seg.hidden = false;
+      seg.style.flexGrow = String(p);
+      seg.classList.toggle('is-tiny', p < 13);
+      seg.querySelector('.seg-pct').textContent = Math.round(p) + '%';
+      seg.setAttribute('aria-label', name + ' ' + Math.round(p) + '%');
+    }
+
+    function benSummaryText(al) {
+      var parts = [];
+      if (al.a1 > 0) parts.push('청약 ' + fmtMan(al.a1));
+      if (al.a2 > 0) parts.push('청년미래적금 ' + fmtMan(al.a2));
+      if (al.a3 > 0) parts.push('연금저축·IRP ' + fmtMan(al.a3));
+      if (al.extra > 0) parts.push('자유 저축 ' + fmtMan(al.extra));
+      return parts.join(' · ');
+    }
+
+    function render() {
+      var c = compute();
+      var al = allocate(c.savAmt);
+      var pctS = Math.round(c.pS), pctF = Math.round(c.pF), pctV = Math.round(c.pV);
+
+      /* bar */
+      setSeg(el.segSav, c.pS, '저축');
+      setSeg(el.segFix, c.pF, '고정비');
+      setSeg(el.segVar, c.pV, '변동비');
+      el.ratioBar.setAttribute('aria-label', '저축 ' + pctS + '%, 고정비 ' + pctF + '%, 변동비 ' + pctV + '%');
+      el.lgSav.textContent = '저축 ' + pctS + '%';
+      el.lgFix.textContent = '고정비 ' + pctF + '%';
+      el.lgVar.textContent = '변동비 ' + pctV + '%';
+
+      /* pay hint */
+      if (state.fixed === null) {
+        el.payHint.textContent = '실수령액 기준 자동 분할 비율 적용 (저축 ' + fmtPct(c.pS) + ' : 고정비 ' + fmtPct(c.pF) + ' : 변동비 ' + fmtPct(c.pV) + ')';
+      } else {
+        var ws = state.wS, wv = state.wV;
+        el.payHint.textContent = '고정지출 직접 입력 기준 · 남은 금액을 저축 ' + fmtPct(ws) + ' : 변동비 ' + fmtPct(wv) + ' 비율로 나눠요';
+      }
+      el.payWarn.hidden = state.pay > 0;
+
+      /* split cards */
+      el.splitModeBadge.textContent = state.fixed === null ? '자동 비율' : '고정지출 직접 입력';
+      el.savAmt.textContent = fmtMan(c.savAmt);
+      el.fixedAmt.textContent = fmtMan(c.fixedAmt);
+      el.varAmt.textContent = fmtMan(c.varAmt);
+
+      var sumTxt = benSummaryText(al);
+      el.savSub.textContent = c.savAmt > 0 ? '혜택 배분: ' + sumTxt : '저축 가능액이 없어요';
+
+      if (state.fixed === null) {
+        el.fixedSub.textContent = '실수령액의 ' + fmtPct(c.pF) + '% 자동 계산';
+      } else if (c.deficit > 0) {
+        el.fixedSub.textContent = '실수령액보다 ' + fmtMan(c.deficit) + ' 많아요';
+      } else if (state.pay > 0 && state.fixed === state.pay) {
+        el.fixedSub.textContent = '실수령액과 같아 저축·변동비 0원';
+      } else {
+        el.fixedSub.textContent = '직접 입력한 금액 기준 · 잠금';
+      }
+      el.varSub.textContent = '실수령액의 ' + fmtPct(c.pV) + '%';
+
+      /* fixed badge / clear button / warning */
+      el.fixedBadge.textContent = state.fixed === null ? '자동 35%' : '직접 입력 · 잠금';
+      el.fixedBadge.classList.toggle('is-locked', state.fixed !== null);
+      el.fixedClearBtn.hidden = state.fixed === null;
+
+      if (state.fixed !== null && state.pay > 0 && state.fixed > state.pay) {
+        el.fixedWarn.hidden = false;
+        el.fixedWarn.textContent = '고정지출이 실수령액보다 ' + fmtMan(state.fixed - state.pay) + ' 많아요. 저축·변동비를 0원으로 두고 계산했어요. 고정지출을 줄이거나 실수령액을 확인해 주세요.';
+      } else if (state.fixed !== null && state.pay > 0 && state.fixed === state.pay) {
+        el.fixedWarn.hidden = false;
+        el.fixedWarn.textContent = '고정지출이 실수령액과 같아 저축·변동비가 0원이에요.';
+      } else if (state.fixed !== null && state.pay <= 0 && state.fixed > 0) {
+        el.fixedWarn.hidden = false;
+        el.fixedWarn.textContent = '실수령액이 0원이라 고정지출 ' + fmtMan(state.fixed) + '을 맞출 수 없어요.';
+      } else {
+        el.fixedWarn.hidden = true;
+        el.fixedWarn.textContent = '';
+      }
+
+      /* benefits card */
+      var sav = c.savAmt;
+      if (sav <= 0) {
+        el.benStatus.textContent = '저축 가능액이 0원이라 혜택 배분을 계산할 수 없어요.';
+      } else if (sav < TOTAL_LIMIT) {
+        el.benStatus.textContent = '남는 저축액 기준 · 월 저축 가능액 ' + fmtMan(sav) + '을 혜택이 큰 순서대로 배분했어요. 월 150만 원 한도까지 ' + fmtMan(TOTAL_LIMIT - sav) + ' 부족해요.';
+      } else if (sav === TOTAL_LIMIT) {
+        el.benStatus.textContent = '월 150만 원 혜택 한도를 모두 채웠어요. 추가 자유 저축·투자로 돌릴 금액은 없어요.';
+      } else {
+        el.benStatus.textContent = '월 150만 원 혜택 한도를 모두 채웠어요. 한도를 넘는 ' + fmtMan(al.extra) + '은 추가 자유 저축·투자로 돌려요.';
+      }
+
+      el.b1Amt.textContent = fmtMan(al.a1);
+      el.b2Amt.textContent = fmtMan(al.a2);
+      el.b3Amt.textContent = fmtMan(al.a3);
+      el.b4Amt.textContent = fmtMan(al.extra);
+      el.b4Row.hidden = !(al.extra > 0);
+
+      if (al.a1 > 0) {
+        el.b1Benefit.textContent = '소득공제 40% → 연 ' + fmtMan(al.a1 * 12 * 0.4) + ' 소득공제 · ' + (al.a1 >= LIMIT.cheongyak ? '한도 꽉 채움' : '한도 월 25만 원 중 ' + fmtMan(LIMIT.cheongyak - al.a1) + ' 못 채움');
+      } else {
+        el.b1Benefit.textContent = '배분 0원 · 저축 가능액이 생기면 청약부터 채워요';
+      }
+      if (al.a2 > 0) {
+        el.b2Benefit.textContent = '정부기여금 6% → 월 ' + fmtMan(al.a2 * 0.06) + ' · 3년 ' + fmtMan(al.a2 * 0.06 * 36) + ' + 이자소득 비과세 · ' + (al.a2 >= LIMIT.youth ? '한도 꽉 채움' : '한도 월 50만 원 중 ' + fmtMan(LIMIT.youth - al.a2) + ' 못 채움');
+      } else {
+        el.b2Benefit.textContent = '배분 0원';
+      }
+      var ratePct = state.rate === 16.5 ? '16.5' : '13.2';
+      if (al.a3 > 0) {
+        el.b3Benefit.textContent = '세액공제 ' + ratePct + '% → 월 ' + fmtMan(al.a3 * state.rate / 100) + ' · 연 ' + fmtMan(al.a3 * state.rate / 100 * 12) + ' · ' + (al.a3 >= LIMIT.pension ? '한도 꽉 채움' : '한도 월 75만 원 중 ' + fmtMan(LIMIT.pension - al.a3) + ' 못 채움');
+      } else {
+        el.b3Benefit.textContent = '배분 0원';
+      }
+
+      var monthlyBenefit = al.a2 * 0.06 + al.a3 * state.rate / 100;
+      var dedYear = al.a1 * 12 * 0.4;
+      el.benTotal.textContent = '월 혜택 합계 약 ' + fmtMan(monthlyBenefit) + ' (연 ' + fmtMan(monthlyBenefit * 12) + ') · 청약 소득공제 연 ' + fmtMan(dedYear) + ' 별도';
+
+      var rateBtns = el.rateGroup.querySelectorAll('.rate-btn');
+      for (var i = 0; i < rateBtns.length; i++) {
+        var on = parseFloat(rateBtns[i].getAttribute('data-rate')) === state.rate;
+        rateBtns[i].classList.toggle('is-on', on);
+        rateBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+
+      /* goal simulation */
+      var goal = effectiveGoal();
+      el.goalResultTitle.textContent = '목표 목돈 ' + fmtMan(goal) + ' 달성까지';
+      if (state.goal === null) {
+        el.goalBadge.textContent = '기본 1,000만 원 적용';
+        el.goalBadge.classList.remove('is-locked');
+        el.goalHint.textContent = '비워 두면 기본 1,000만 원으로 계산해요.';
+      } else if (state.goal <= 0) {
+        el.goalBadge.textContent = '기본 1,000만 원 적용';
+        el.goalBadge.classList.remove('is-locked');
+        el.goalHint.textContent = '1원 이상 입력해 주세요. 지금은 기본 1,000만 원으로 계산해요.';
+      } else {
+        el.goalBadge.textContent = '입력한 목표 금액 적용';
+        el.goalBadge.classList.toggle('is-locked', true);
+        el.goalHint.textContent = '입력한 목표 금액 기준으로 달성 기간을 계산했어요.';
+      }
+
+      if (c.savAmt <= 0) {
+        el.goalTime.textContent = '계산 불가';
+        el.goalBasis.textContent = '저축 가능액이 0원이에요. 고정지출을 줄이거나 실수령액을 확인해 주세요.';
+      } else {
+        var months = Math.ceil(goal / c.savAmt);
+        el.goalTime.textContent = fmtMonths(months);
+        var mTxt = months >= 1200 ? '총 1,200개월 이상' : '총 ' + months.toLocaleString('ko-KR') + '개월';
+        el.goalBasis.textContent = '매월 저축 가능액 ' + fmtMan(c.savAmt) + ' 기준 · 이자·수익률 제외 (' + mTxt + ')';
+      }
+
+      /* sliders */
+      var pF = fixedPctOfPay();
+      var maxSideRaw = state.fixed === null ? 100 : Math.max(0, 100 - pF);
+      var maxSide = Math.round(maxSideRaw);
+      var savingSliderVal = Math.round(clamp(state.fixed === null ? state.wS : c.pS, 0, maxSideRaw));
+      var varSliderVal = Math.round(clamp(state.fixed === null ? state.wV : c.pV, 0, maxSideRaw));
+
+      el.savSlider.max = String(maxSide);
+      el.varSlider.max = String(maxSide);
+      el.savSlider.value = String(savingSliderVal);
+      el.varSlider.value = String(varSliderVal);
+      el.varSlider.disabled = maxSideRaw <= 0;
+      el.savSlider.disabled = maxSideRaw <= 0;
+      el.savRow.classList.toggle('is-locked', maxSideRaw <= 0);
+      el.varRow.classList.toggle('is-locked', maxSideRaw <= 0);
+
+      el.fixedSlider.max = '100';
+      el.fixedSlider.value = String(Math.round(c.pF));
+      el.fixedSlider.disabled = state.fixed !== null || state.pay <= 0;
+      el.fixedRow.classList.toggle('is-locked', el.fixedSlider.disabled);
+      el.fixedLockTag.hidden = state.fixed === null;
+      el.ratioModePill.textContent = state.fixed === null ? '자동 비율' : '고정비 잠금';
+      el.ratioModePill.classList.toggle('is-locked', state.fixed !== null);
+
+      el.savVal.textContent = Math.round(c.pS) + '%';
+      el.fixedVal.textContent = Math.round(c.pF) + '%';
+      el.varVal.textContent = Math.round(c.pV) + '%';
+    }
+
+    /* ---------------- URL ---------------- */
+
+    function trimNum(n) {
+      var r = round1(n);
+      return r % 1 === 0 ? String(r) : r.toFixed(1);
+    }
+
+    function buildURL() {
+      var params = new URLSearchParams();
+      params.set('pay', String(Math.round(state.pay)));
+      if (state.fixed !== null) params.set('fixed', String(Math.round(state.fixed)));
+      if (state.goal !== null && state.goal > 0) params.set('goal', String(Math.round(state.goal)));
+      params.set('sav', trimNum(state.wS));
+      params.set('var', trimNum(state.wV));
+      if (state.rate !== DEFAULT_RATE) params.set('rate', String(state.rate));
+      var base = location.href.split('#')[0].split('?')[0];
+      return base + '?' + params.toString();
+    }
+
+    function syncURL() {
+      try {
+        if (window.history && history.replaceState) {
+          history.replaceState(null, '', buildURL());
+        }
+      } catch (e) { /* file:// 등에서는 주소만 갱신하지 않는다 */ }
+    }
+
+    function parseUrlInt(raw) {
+      var t = String(raw == null ? '' : raw).trim();
+      if (!/^[0-9,]+$/.test(t)) return null;
+      var d = t.replace(/,/g, '');
+      if (d === '') return null;
+      return parseInt(d, 10);
+    }
+
+    function loadFromURL() {
+      var q;
+      try { q = new URLSearchParams(location.search); } catch (e) { return; }
+
+      if (q.has('pay')) {
+        var pv = parseUrlInt(q.get('pay'));
+        if (pv !== null) state.pay = clamp(pv, 0, 100000000);
+      }
+      if (q.has('fixed')) {
+        var fv = parseUrlInt(q.get('fixed'));
+        if (fv !== null) state.fixed = clamp(fv, 0, 100000000);
+      }
+      if (q.has('goal')) {
+        var gv = parseUrlInt(q.get('goal'));
+        if (gv !== null) {
+          var g = clamp(gv, 0, 100000000000);
+          state.goal = g > 0 ? g : null;
+        }
+      }
+      var s = parseFloat(q.get('sav'));
+      var v = parseFloat(q.get('var'));
+      if (isFinite(s) && isFinite(v) && s >= 0 && v >= 0 && s <= 100 && v <= 100) {
+        if (s + v > 100) {
+          var t = s + v;
+          s = s / t * 100;
+          v = v / t * 100;
+        }
+        state.wS = round1(s);
+        state.wV = round1(v);
+        if (state.wS + state.wV > 100) state.wV = round1(Math.max(0, 100 - state.wS));
+      }
+      if (q.get('rate') === '13.2') state.rate = 13.2;
+    }
+
+    function writeInputs() {
+      el.payInput.value = state.pay > 0 ? fmtWon(state.pay) : '';
+      el.fixedInput.value = state.fixed !== null ? fmtWon(state.fixed) : '';
+      el.goalInput.value = (state.goal !== null && state.goal > 0) ? fmtWon(state.goal) : '';
+    }
+
+    function sync(withURL) {
+      render();
+      if (withURL !== false) syncURL();
+    }
+
+    /* ---------------- toast / clipboard ---------------- */
+
+    function toast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2400);
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    /* ---------------- events ---------------- */
+
+    function setFormatted(input, value) {
+      var f = value > 0 ? fmtWon(value) : '';
+      if (input.value !== f) {
+        input.value = f;
+        try { input.setSelectionRange(f.length, f.length); } catch (e) { /* noop */ }
+      }
+    }
+
+    el.payInput.addEventListener('input', function () {
+      var d = digitsOf(el.payInput.value);
+      state.pay = d === '' ? 0 : clamp(parseInt(d, 10), 0, 100000000);
+      setFormatted(el.payInput, state.pay);
+      sync();
+    });
+
+    el.payDec10.addEventListener('click', function () {
+      state.pay = clamp(state.pay + 100000, 0, 100000000);
+      el.payInput.value = fmtWon(state.pay);
+      sync();
+    });
+
+    el.payDec50.addEventListener('click', function () {
+      state.pay = clamp(state.pay + 500000, 0, 100000000);
+      el.payInput.value = fmtWon(state.pay);
+      sync();
+    });
+
+    el.payReset.addEventListener('click', function () {
+      state.pay = DEFAULT_PAY;
+      el.payInput.value = fmtWon(state.pay);
+      sync();
+      toast('실수령액을 기본 230만 원으로 되돌렸어요');
+    });
+
+    el.fixedInput.addEventListener('input', function () {
+      var d = digitsOf(el.fixedInput.value);
+      if (d === '') {
+        if (state.fixed !== null) {
+          state.fixed = null;
+          state.wS = DEFAULT_WS;
+          state.wV = DEFAULT_WV;
+        }
+      } else {
+        state.fixed = clamp(parseInt(d, 10), 0, 100000000);
+        setFormatted(el.fixedInput, state.fixed);
+      }
+      sync();
+    });
+
+    el.fixedClearBtn.addEventListener('click', function () {
+      state.fixed = null;
+      state.wS = DEFAULT_WS;
+      state.wV = DEFAULT_WV;
+      el.fixedInput.value = '';
+      sync();
+      toast('고정지출을 비우고 자동(35%)으로 되돌렸어요');
+    });
+
+    el.goalInput.addEventListener('input', function () {
+      var d = digitsOf(el.goalInput.value);
+      if (d === '') {
+        state.goal = null;
+      } else {
+        var n = clamp(parseInt(d, 10), 0, 100000000000);
+        state.goal = n;
+        if (n > 0) setFormatted(el.goalInput, n);
+      }
+      sync();
+    });
+
+    var goalChips = document.querySelectorAll('[data-goal]');
+    for (var gi = 0; gi < goalChips.length; gi++) {
+      goalChips[gi].addEventListener('click', function () {
+        var g = parseInt(this.getAttribute('data-goal'), 10);
+        if (g > 0) {
+          state.goal = g;
+          el.goalInput.value = fmtWon(g);
+        } else {
+          state.goal = null;
+          el.goalInput.value = '';
+        }
+        sync();
+      });
+    }
+
+    var rateBtnsAll = el.rateGroup.querySelectorAll('.rate-btn');
+    for (var ri = 0; ri < rateBtnsAll.length; ri++) {
+      rateBtnsAll[ri].addEventListener('click', function () {
+        state.rate = parseFloat(this.getAttribute('data-rate'));
+        sync();
+      });
+    }
+
+    function autoDrag(which, x) {
+      var pS = state.wS, pV = state.wV;
+      var pF = Math.max(0, 100 - pS - pV);
+      x = clamp(x, 0, 100);
+      var rem = 100 - x;
+      var nS, nF, nV;
+      if (which === 'S') {
+        nS = x;
+        var rest = pF + pV;
+        if (rest <= 0.0001) { nF = rem; nV = 0; }
+        else { nF = rem * pF / rest; nV = rem * pV / rest; }
+      } else if (which === 'F') {
+        nF = x;
+        var rest2 = pS + pV;
+        if (rest2 <= 0.0001) { nS = rem; nV = 0; }
+        else { nS = rem * pS / rest2; nV = rem * pV / rest2; }
+      } else {
+        nV = x;
+        var rest3 = pS + pF;
+        if (rest3 <= 0.0001) { nS = rem; nF = 0; }
+        else { nS = rem * pS / rest3; nF = rem * pF / rest3; }
+      }
+      nS = round1(nS); nV = round1(nV);
+      if (nS + nV > 100) nV = round1(Math.max(0, 100 - nS));
+      state.wS = nS;
+      state.wV = nV;
+    }
+
+    el.savSlider.addEventListener('input', function () {
+      var x = Number(el.savSlider.value);
+      if (state.fixed === null) {
+        autoDrag('S', x);
+      } else {
+        var maxSideRaw = Math.max(0, 100 - fixedPctOfPay());
+        x = clamp(x, 0, maxSideRaw);
+        state.wS = round1(x);
+        state.wV = round1(Math.max(0, maxSideRaw - x));
+      }
+      sync();
+    });
+
+    el.fixedSlider.addEventListener('input', function () {
+      if (state.fixed !== null) return;
+      autoDrag('F', Number(el.fixedSlider.value));
+      sync();
+    });
+
+    el.varSlider.addEventListener('input', function () {
+      var x = Number(el.varSlider.value);
+      if (state.fixed === null) {
+        autoDrag('V', x);
+      } else {
+        var maxSideRaw = Math.max(0, 100 - fixedPctOfPay());
+        x = clamp(x, 0, maxSideRaw);
+        state.wV = round1(x);
+        state.wS = round1(Math.max(0, maxSideRaw - x));
+      }
+      sync();
+    });
+
+    el.ratioResetBtn.addEventListener('click', function () {
+      state.wS = DEFAULT_WS;
+      state.wV = DEFAULT_WV;
+      sync();
+      toast('기본 비율 40:35:25로 되돌렸어요');
+    });
+
+    el.ratioToggleBtn.addEventListener('click', function () {
+      ratioOpen = !ratioOpen;
+      el.ratioPanel.hidden = !ratioOpen;
+      el.ratioToggleBtn.setAttribute('aria-expanded', ratioOpen ? 'true' : 'false');
+      el.ratioToggleText.textContent = ratioOpen ? '비율 설정 접기' : '비율 맞춤 설정하기';
+      if (ratioOpen) {
+        try { el.ratioPanel.scrollIntoView({ block: 'nearest' }); } catch (e) { /* noop */ }
+      }
+    });
+
+    function summaryText() {
+      var c = compute();
+      var al = allocate(c.savAmt);
+      var goal = effectiveGoal();
+      var goalTxt = c.savAmt > 0 ? fmtMonths(Math.ceil(goal / c.savAmt)) : '계산 불가';
+      var parts = ['청약 ' + fmtMan(al.a1), '청년미래적금 ' + fmtMan(al.a2), '연금저축·IRP ' + fmtMan(al.a3)];
+      if (al.extra > 0) parts.push('추가 자유 저축·투자 ' + fmtMan(al.extra));
+      return '월 저축 ' + fmtMan(c.savAmt) + ' → ' + parts.join(' · ') + ' | 목표 ' + fmtMan(goal) + '까지 ' + goalTxt;
+    }
+
+    el.benCopyBtn.addEventListener('click', function () {
+      copyText(summaryText()).then(function (ok) {
+        toast(ok ? '혜택 배분 요약을 복사했어요' : '복사에 실패했어요');
+      });
+    });
+
+    el.shareBtn.addEventListener('click', function () {
+      var url = buildURL();
+      copyText(url).then(function (ok) {
+        toast(ok ? '공유 링크를 복사했어요' : '링크 복사에 실패했어요. 주소창을 복사해 주세요');
+      });
+    });
+
+    /* ---------------- init ---------------- */
+
+    loadFromURL();
+    writeInputs();
+    render();
+  })();
+  </script>
+</body>
+</html>
