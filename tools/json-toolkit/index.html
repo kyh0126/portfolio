@@ -14,8 +14,8 @@
   <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
   <style>
     @font-face {
-      font-family: 'Pretendard';
-      src: url('./PretendardVariable.woff2') format('woff2-variations');
+      font-family: 'Pretendard Variable';
+      src: url('../../assets/fonts/PretendardVariable.woff2') format('woff2-variations');
       font-weight: 45 920;
       font-style: normal;
       font-display: swap;
@@ -31,11 +31,11 @@
       --border-strong: #8b949e;
       --text: #e6edf3;
       --muted: #8b949e;
-      --faint: #6e7681;
+      --faint: #8b949e;
       --inv-bg: #e6edf3;
       --inv-text: #0d1117;
-      --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-      --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'Pretendard', monospace;
+      --sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'Pretendard Variable', 'Pretendard', monospace;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     [hidden] { display: none !important; }
@@ -98,7 +98,7 @@
     .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .head-title { min-width: 0; }
     .kicker { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; color: var(--faint); margin-bottom: 6px; }
-    .app-title { font-size: 23px; font-weight: 750; letter-spacing: -.025em; line-height: 1.2; white-space: nowrap; }
+    .app-title { font-size: 23px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; white-space: nowrap; }
     .local-badge {
       height: 28px; flex: none; margin-top: 3px;
       display: inline-flex; align-items: center; gap: 5px; padding: 0 9px;
@@ -230,7 +230,7 @@
     .diag-ico svg { width: 19px; height: 19px; }
     .diag.valid .diag-ico, .diag.is-empty .diag-ico { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
     .diag-headtxt { min-width: 0; flex: 1; }
-    .diag-title { display: block; font-size: 14.5px; font-weight: 750; letter-spacing: -.02em; line-height: 1.3; }
+    .diag-title { display: block; font-size: 14.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
     .diag-pos { display: block; margin-top: 2px; font-family: var(--mono); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .diag-tag {
       flex: none; height: 21px; padding: 0 7px; border-radius: 5px;
@@ -302,7 +302,7 @@
       white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.3;
     }
     .summary-badge .muted { color: var(--muted); font-weight: 550; margin: 0 2px; }
-    .summary-badge .sm-n { font-weight: 750; }
+    .summary-badge .sm-n { font-weight: 700; }
     .summary-badge.is-alert { color: var(--text); font-size: 13px; white-space: normal; }
     .strip-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
     .strip-meta {

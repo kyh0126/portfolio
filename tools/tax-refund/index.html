@@ -12,9 +12,15 @@
   <meta property="og:description" content="월세·연금저축/IRP·고향사랑기부제 3가지 항목만 계산하는 2026년 귀속 세액공제 계산기">
   <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/tax-refund/">
   <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
+    @font-face {
+      font-family: 'Pretendard Variable';
+      src: url('../../assets/fonts/PretendardVariable.woff2') format('woff2-variations');
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: dark;
       --bg: #0d1117;
@@ -27,7 +33,7 @@
       --text: #e6edf3;
       --text-2: #c9d1d9;
       --muted: #8b949e;
-      --muted-2: #6e7681;
+      --muted-2: #8b949e;
       --accent: #e6edf3;
       --accent-strong: #f0f6fc;
       --accent-weak: #21262d;
@@ -128,7 +134,7 @@
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
       font-size: .95rem;
       flex: none;
@@ -210,7 +216,7 @@
       margin-top: 10px;
       font-size: clamp(1.55rem, 3.6vw, 2.25rem);
       line-height: 1.28;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
       letter-spacing: -.02em;
       max-width: 860px;
@@ -254,7 +260,7 @@
     .scope-box h2 {
       margin-top: 6px;
       font-size: clamp(1.02rem, 2vw, 1.18rem);
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.5;
       color: var(--text);
       letter-spacing: -.01em;
@@ -276,7 +282,7 @@
 
     .scope-col h3 {
       font-size: .76rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: .02em;
       color: var(--text-2);
     }
@@ -317,7 +323,7 @@
 
     .scope-col.is-out p strong {
       color: var(--warn);
-      font-weight: 800;
+      font-weight: 700;
     }
 
     /* ===== Cards & workspace ===== */
@@ -357,7 +363,7 @@
       align-items: center;
       gap: 9px;
       font-size: 1.02rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
       letter-spacing: -.01em;
     }
@@ -445,7 +451,7 @@
       gap: 7px;
       flex-wrap: wrap;
       font-size: .95rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
       letter-spacing: -.01em;
     }
@@ -499,7 +505,7 @@
 
     .tier-box strong {
       font-size: .86rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
       line-height: 1.35;
     }
@@ -607,7 +613,7 @@
       border: 0;
       background: transparent;
       font-size: 1.22rem;
-      font-weight: 800;
+      font-weight: 700;
       text-align: right;
       color: var(--text);
       font-variant-numeric: tabular-nums;
@@ -634,7 +640,7 @@
     .sub-field > label {
       display: block;
       font-size: .78rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text-2);
       line-height: 1.4;
     }
@@ -723,7 +729,7 @@
 
     .result-total strong {
       font-size: clamp(2.05rem, 4.4vw, 2.7rem);
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -.02em;
       font-variant-numeric: tabular-nums;
       color: #f0f6fc;
@@ -745,7 +751,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .result-split b { color: var(--text); font-weight: 800; }
+    .result-split b { color: var(--text); font-weight: 700; }
 
     .result-caveat {
       margin-top: 10px;
@@ -783,7 +789,7 @@
       display: block;
       margin-top: 2px;
       font-size: .94rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
@@ -812,13 +818,13 @@
 
     .b-head strong {
       font-size: .92rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
     }
 
     .b-total {
       font-size: 1.02rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--accent-strong);
       font-variant-numeric: tabular-nums;
     }
@@ -833,7 +839,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .b-meta b { color: var(--text-2); font-weight: 800; }
+    .b-meta b { color: var(--text-2); font-weight: 700; }
 
     .b-eff {
       color: var(--muted-2);
@@ -874,7 +880,7 @@
 
     .tier-list b {
       color: var(--text);
-      font-weight: 800;
+      font-weight: 700;
       white-space: nowrap;
     }
 
@@ -938,13 +944,13 @@
 
     .rem-head strong {
       font-size: .9rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
     }
 
     .rem-left {
       font-size: .84rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--accent-strong);
       font-variant-numeric: tabular-nums;
     }
@@ -960,7 +966,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .rem-note b { color: var(--good); font-weight: 800; }
+    .rem-note b { color: var(--good); font-weight: 700; }
 
     .rem-add {
       margin-top: 3px;
@@ -983,7 +989,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .rem-summary b { font-size: .95rem; font-weight: 800; }
+    .rem-summary b { font-size: .95rem; font-weight: 700; }
     .rem-summary small { font-size: .72rem; font-weight: 600; color: var(--muted); }
 
     /* ===== Notice card ===== */
@@ -1003,7 +1009,7 @@
       line-height: 1.65;
     }
 
-    .notice-key b { color: var(--warn); font-weight: 800; }
+    .notice-key b { color: var(--warn); font-weight: 700; }
 
     .notice-list {
       list-style: none;
@@ -1035,7 +1041,7 @@
       background: var(--accent);
     }
 
-    .notice-list li b { color: var(--text); font-weight: 800; }
+    .notice-list li b { color: var(--text); font-weight: 700; }
 
     /* ===== Bottom CTA ===== */
     .cta-strip {
@@ -1056,7 +1062,7 @@
     .cta-copy strong {
       display: block;
       font-size: 1rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
       letter-spacing: -.01em;
     }
@@ -1086,7 +1092,7 @@
       color: var(--text-2);
       text-decoration: none;
       font-size: .85rem;
-      font-weight: 800;
+      font-weight: 700;
       white-space: nowrap;
       transition: background .15s ease, color .15s ease, border-color .15s ease;
     }
@@ -1195,7 +1201,7 @@
 
       .mobile-total strong {
         font-size: 1.05rem;
-        font-weight: 800;
+        font-weight: 700;
         color: var(--text);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1316,7 +1322,7 @@
     .btn-dl-main:disabled {
       border-color: #30363d;
       background: #161b22;
-      color: #6e7681;
+      color: #8b949e;
       opacity: 1;
     }
 

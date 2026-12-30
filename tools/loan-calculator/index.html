@@ -12,9 +12,15 @@
   <meta property="og:description" content="월 납입금과 총 이자를 비교하고 중도상환 절감액·회차별 상환표를 브라우저에서 바로 계산하는 무료 웹도구">
   <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/loan-calculator/">
   <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
+    @font-face {
+      font-family: 'Pretendard Variable';
+      src: url('../../assets/fonts/PretendardVariable.woff2') format('woff2-variations');
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: dark;
 
@@ -23,7 +29,7 @@
       --text: #e6edf3;
       --text-2: #c9d1d9;
       --muted: #8b949e;
-      --muted-2: #6e7681;
+      --muted-2: #8b949e;
       --bg: #0d1117;
       --card: #161b22;
       --card-2: #21262d;
@@ -218,7 +224,7 @@
       margin-top: 10px;
       font-size: clamp(1.55rem, 3.6vw, 2.3rem);
       line-height: 1.28;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--ink);
       letter-spacing: -.02em;
       max-width: 840px;
@@ -234,34 +240,6 @@
       line-height: 1.75;
     }
 
-    .hero-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-      list-style: none;
-    }
-
-    .hero-chips li {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      font-size: .78rem;
-      font-weight: 600;
-      color: var(--text-2);
-    }
-
-    .hero-chips .dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--muted);
-      flex: none;
-    }
 
     /* ===== Layout ===== */
     .tool-wrap { padding-bottom: 10px; }
@@ -291,7 +269,7 @@
       border: 1px solid var(--line);
       border-radius: 6px;
       background: rgba(22, 27, 34, .6);
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       letter-spacing: -.01em;
@@ -386,7 +364,7 @@
       border-radius: 6px;
       background: var(--card-2);
       color: var(--muted);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: -.01em;
       white-space: nowrap;
@@ -431,7 +409,7 @@
 
     .f-hint {
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 12px;
       color: var(--muted-2);
       white-space: nowrap;
     }
@@ -466,7 +444,7 @@
       background: transparent;
       color: var(--ink);
       font-size: 18px;
-      font-weight: 750;
+      font-weight: 700;
       letter-spacing: -.02em;
       font-variant-numeric: tabular-nums;
       line-height: 1.2;
@@ -594,7 +572,7 @@
     }
 
     .eb-label {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       letter-spacing: -.02em;
@@ -618,7 +596,7 @@
       background: transparent;
       color: var(--ink);
       font-size: 14px;
-      font-weight: 750;
+      font-weight: 700;
       letter-spacing: -.02em;
       font-variant-numeric: tabular-nums;
       line-height: 1.3;
@@ -629,7 +607,7 @@
     .eb-val input::placeholder { color: var(--muted-2); font-weight: 600; }
 
     .eb-val .eb-unit {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       white-space: nowrap;
@@ -638,7 +616,7 @@
 
     .early-note {
       margin-top: 8px;
-      font-size: 10.5px;
+      font-size: 12px;
       color: var(--muted);
       line-height: 1.55;
     }
@@ -692,7 +670,7 @@
       display: inline-flex;
       align-items: center;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
@@ -710,7 +688,7 @@
 
     .hero-amount .num {
       font-size: 38px;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -.035em;
       line-height: 1.12;
       color: var(--ink);
@@ -728,7 +706,7 @@
     .hero-sub {
       margin-top: 5px;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 12px;
       letter-spacing: -.02em;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
@@ -774,7 +752,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 550;
       color: var(--muted);
       letter-spacing: -.01em;
@@ -809,7 +787,7 @@
 
     .lg-val span {
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--muted);
     }
@@ -834,7 +812,7 @@
 
     .card-c {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 12px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -875,7 +853,7 @@
 
     .split-idx {
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 12px;
       color: var(--muted-2);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -883,7 +861,7 @@
 
     .split-amt {
       font-size: 17px;
-      font-weight: 750;
+      font-weight: 700;
       letter-spacing: -.025em;
       line-height: 1.15;
       font-variant-numeric: tabular-nums;
@@ -892,7 +870,7 @@
     }
 
     .split-amt .s-unit {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       margin-left: 2px;
@@ -913,7 +891,7 @@
     .mini-stack.zero-i .i { min-width: 0; }
 
     .split-meta {
-      font-size: 10px;
+      font-size: 12px;
       color: var(--muted);
       letter-spacing: -.01em;
       font-variant-numeric: tabular-nums;
@@ -927,7 +905,7 @@
       align-items: center;
       gap: 6px;
       padding: 0 2px;
-      font-size: 10.5px;
+      font-size: 12px;
       color: var(--muted-2);
       letter-spacing: -.01em;
       line-height: 1.5;
@@ -1013,7 +991,7 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      font-size: 9.5px;
+      font-size: 12px;
       font-weight: 650;
       color: var(--text);
       letter-spacing: -.01em;
@@ -1032,7 +1010,7 @@
 
     .cmp-label {
       margin-top: 8px;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       letter-spacing: -.01em;
@@ -1042,7 +1020,7 @@
     .cmp-amt {
       margin-top: 2px;
       font-size: 19px;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -.03em;
       line-height: 1.18;
       font-variant-numeric: tabular-nums;
@@ -1075,7 +1053,7 @@
       min-height: 23px;
       padding: 4px 0 3px;
       border-top: 1px solid var(--line-soft);
-      font-size: 10.5px;
+      font-size: 12px;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
@@ -1087,7 +1065,7 @@
 
     .crow b {
       font-weight: 650;
-      font-size: 11px;
+      font-size: 12px;
       letter-spacing: -.015em;
       color: var(--text);
     }
@@ -1095,7 +1073,7 @@
     .cmp-foot {
       margin-top: auto;
       padding-top: 8px;
-      font-size: 9.5px;
+      font-size: 12px;
       color: var(--muted-2);
       letter-spacing: -.01em;
       font-variant-numeric: tabular-nums;
@@ -1155,10 +1133,10 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .save-title b { font-weight: 800; color: var(--ink); }
+    .save-title b { font-weight: 700; color: var(--ink); }
 
     .save-sub {
-      font-size: 10px;
+      font-size: 12px;
       color: var(--muted);
       letter-spacing: -.01em;
       line-height: 1.45;
@@ -1185,7 +1163,7 @@
       align-items: center;
       min-height: 28px;
       border-top: 1px solid var(--line-soft);
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 550;
       font-variant-numeric: tabular-nums;
       letter-spacing: -.01em;
@@ -1205,7 +1183,7 @@
       min-height: 24px;
       border-top: 0;
       font-family: var(--font-mono);
-      font-size: 9px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--muted-2);
       letter-spacing: 0;
@@ -1213,7 +1191,7 @@
 
     .arow .c-k {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
@@ -1230,7 +1208,7 @@
       border-radius: 5px;
       padding: 5px 8px;
       margin: 1px 0;
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text);
       letter-spacing: -.01em;
@@ -1252,7 +1230,7 @@
       margin-left: auto;
       padding-left: 6px;
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--muted);
       white-space: nowrap;
@@ -1267,7 +1245,7 @@
 
     .amort-note {
       margin-top: 8px;
-      font-size: 10px;
+      font-size: 12px;
       color: var(--muted-2);
       letter-spacing: -.01em;
       line-height: 1.5;
@@ -1458,7 +1436,7 @@
 
     .modal-title {
       font-size: 16px;
-      font-weight: 750;
+      font-weight: 700;
       letter-spacing: -.02em;
       color: var(--ink);
       line-height: 1.3;
@@ -1467,7 +1445,7 @@
     .modal-sub {
       margin-top: 4px;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 12px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       line-height: 1.55;
@@ -1563,7 +1541,7 @@
       align-items: center;
       min-height: 32px;
       border-top: 1px solid var(--line-soft);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 550;
       font-variant-numeric: tabular-nums;
       letter-spacing: -.01em;
@@ -1585,7 +1563,7 @@
       background: var(--bg);
       border-top: 0;
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--muted-2);
       letter-spacing: 0;
@@ -1593,7 +1571,7 @@
 
     .srow .c-k {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
@@ -1610,7 +1588,7 @@
       background: rgba(230, 237, 243, .05);
       padding: 5px 8px;
       margin: 1px 0;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text);
       white-space: normal;
@@ -1631,7 +1609,7 @@
       margin-left: auto;
       padding-left: 6px;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--muted);
       white-space: nowrap;
@@ -1639,7 +1617,7 @@
 
     .srow.total {
       border-top: 1px solid var(--line);
-      font-weight: 750;
+      font-weight: 700;
       color: var(--ink);
       min-height: 36px;
     }
@@ -1662,7 +1640,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 10px;
+      font-size: 12px;
       color: var(--muted-2);
       line-height: 1.5;
     }
@@ -1751,6 +1729,24 @@
     .toast-msg { min-width: 0; }
 
     /* ===== Responsive ===== */
+    @media (max-width: 999px) {
+      /* Single column: flatten both columns so the monthly payment card sits right under the tabs */
+      .tool-grid { display: flex; flex-direction: column; gap: 12px; }
+      .col-input, .col-result, .calc-results, .early-results { display: contents; }
+      .invalid-card { order: 0; }
+      .local-badge { order: 1; }
+      .tabs { order: 2; }
+      .hero-card { order: 3; }
+      .input-card { order: 4; }
+      .early-card { order: 5; }
+      .split-card { order: 6; }
+      .foot-note { order: 7; }
+      .cmp-grid { order: 8; }
+      .save-strip { order: 9; }
+      .amort-card { order: 10; }
+      .action-bar { order: 11; }
+    }
+
     @media (min-width: 641px) and (max-width: 999px) {
       .tool-grid { max-width: 680px; margin: 0 auto; }
     }
@@ -1771,7 +1767,7 @@
       .cmp { padding: 14px 15px 14px; }
       .save-strip { padding: 12px 14px; }
       .btn-action { height: 48px; font-size: 13.5px; }
-      .arow { min-height: 30px; font-size: 11px; }
+      .arow { min-height: 30px; font-size: 11.5px; }
       .notes-card { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 20px; gap: 16px; }
       .modal-backdrop { align-items: center; padding: 20px; }
       .modal { width: min(760px, 100%); max-height: min(86vh, 820px); border: 1px solid var(--line); border-radius: 14px; }
@@ -1799,7 +1795,7 @@
       .cmp-best .cmp-amt { font-size: 18px; }
       .cmp-amt { font-size: 17px; }
       .early-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .9fr); }
-      .eb-label { font-size: 9.5px; }
+      .eb-label { font-size: 12px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1837,12 +1833,6 @@
         <p class="eyebrow">tools/loan-calculator</p>
         <h1>대출 이자 <span class="h1-dot">·</span> 상환 시뮬레이터</h1>
         <p class="hero-lead">원리금균등·원금균등·만기일시 상환의 월 납입금과 총 이자를 비교하고, 중도상환으로 아끼는 이자와 단축되는 만기까지 계산해요. 입력값은 서버로 보내지 않고 이 브라우저 안에서만 계산돼요.</p>
-        <ul class="hero-chips" aria-label="도구 특징">
-          <li><span class="dot" aria-hidden="true"></span>3가지 상환 방식 + 중도상환 비교</li>
-          <li><span class="dot" aria-hidden="true"></span>원 단위 반올림 · 마지막 회차 차액 정산</li>
-          <li><span class="dot" aria-hidden="true"></span>회차별 상환표 CSV 저장</li>
-          <li><span class="dot" aria-hidden="true"></span>무료 · 회원가입 없음</li>
-        </ul>
       </div>
     </section>
 

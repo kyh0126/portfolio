@@ -14,8 +14,8 @@
   <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
   <style>
     @font-face {
-      font-family: 'Pretendard';
-      src: url('./PretendardVariable.woff2') format('woff2-variations');
+      font-family: 'Pretendard Variable';
+      src: url('../../assets/fonts/PretendardVariable.woff2') format('woff2-variations');
       font-weight: 45 920;
       font-style: normal;
       font-display: swap;
@@ -29,7 +29,7 @@
       --text: #e6edf3;
       --text-2: #c9d1d9;
       --muted: #8b949e;
-      --muted-2: #6e7681;
+      --muted-2: #8b949e;
       --bg: #0d1117;
       --card: #161b22;
       --card-2: #21262d;
@@ -54,7 +54,7 @@
       --c-warn: #e3b341;
 
       --radius: 8px;
-      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
     }
 
@@ -178,7 +178,7 @@
       border-radius: 999px;
       background: rgba(63, 185, 80, .1);
       color: var(--c-sav);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: -.01em;
       white-space: nowrap;
@@ -199,7 +199,7 @@
 
     .head-lead h1 {
       font-size: clamp(1.34rem, 3vw, 1.8rem);
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.3;
       letter-spacing: -.03em;
       color: var(--ink);
@@ -302,7 +302,7 @@
       border-radius: 999px;
       background: var(--card-2);
       color: var(--text-2);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: -.01em;
       white-space: nowrap;
@@ -345,7 +345,7 @@
       background: transparent;
       color: var(--ink);
       font-size: 1.55rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -.02em;
       line-height: 1.2;
       text-align: right;
@@ -457,7 +457,7 @@
       padding: 0 4px;
       overflow: hidden;
       color: #0d1117;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -.02em;
       line-height: 1.2;
       transition: flex-grow .12s ease;
@@ -468,7 +468,7 @@
     .seg-var { background: var(--c-var); }
 
     .seg-name {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       opacity: .82;
       white-space: nowrap;
@@ -476,7 +476,7 @@
 
     .seg-pct {
       font-size: 14.5px;
-      font-weight: 800;
+      font-weight: 700;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
@@ -553,7 +553,7 @@
 
     .split-amt {
       font-size: 1.22rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -.02em;
       color: var(--ink);
       white-space: nowrap;
@@ -620,7 +620,7 @@
       border-radius: 50%;
       color: var(--c-sav);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       line-height: 1;
     }
@@ -657,7 +657,7 @@
       flex: none;
       color: var(--ink);
       font-size: 1rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -.02em;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
@@ -822,7 +822,7 @@
       padding-top: 8px;
       border-top: 1px solid var(--line);
       color: var(--muted);
-      font-size: .71rem;
+      font-size: 12px;
       line-height: 1.7;
     }
 
@@ -853,7 +853,7 @@
       margin-top: 2px;
       color: var(--c-sav);
       font-size: clamp(1.4rem, 4vw, 1.7rem);
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -.03em;
       line-height: 1.3;
     }
@@ -963,7 +963,7 @@
       border: 1px solid rgba(88, 166, 255, .45);
       border-radius: 999px;
       color: var(--c-fix);
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -1148,13 +1148,13 @@
           <span class="pill" id="fixedBadge">자동 35%</span>
         </div>
         <div class="input-row is-small">
-          <input id="fixedInput" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="비워 두면 자동 (실수령액의 35%)" aria-label="월 고정지출 (원, 선택)">
+          <input id="fixedInput" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="예: 805,000" aria-label="월 고정지출 (원, 선택)">
           <span class="input-unit">원</span>
         </div>
         <div class="chip-row">
           <button type="button" class="chip" id="fixedClearBtn" hidden>자동(35%)으로 되돌리기</button>
         </div>
-        <p class="hint" id="fixedHint">비워 두면 실수령액의 35%를 고정비로 자동 계산해요. 금액을 넣으면 고정비가 그 금액으로 잠기고, 남은 금액을 저축 40 : 변동비 25 비율로 다시 나눠요.</p>
+        <p class="hint" id="fixedHint">금액을 입력하지 않으면 실수령액의 35%를 고정비로 계산해요. 입력하면 고정비가 그 금액으로 잠기고, 남은 금액을 저축 40 : 변동비 25 비율로 다시 나눠요.</p>
         <p class="warn" id="fixedWarn" hidden></p>
       </section>
 
@@ -1315,7 +1315,7 @@
           <span class="pill" id="goalBadge">기본 1,000만 원 적용</span>
         </div>
         <div class="input-row is-small">
-          <input id="goalInput" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="기본 1,000만 원 (비워 두면 자동)" aria-label="목표 목돈 (원, 선택)">
+          <input id="goalInput" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="기본 1,000만 원" aria-label="목표 목돈 (원, 선택)">
           <span class="input-unit">원</span>
         </div>
         <div class="chip-row" role="group" aria-label="목표 목돈 빠른 선택">
@@ -1324,7 +1324,7 @@
           <button type="button" class="chip" data-goal="50000000">5,000만</button>
           <button type="button" class="chip" data-goal="0">기본값(비우기)</button>
         </div>
-        <p class="hint" id="goalHint">비워 두면 기본 1,000만 원으로 계산해요.</p>
+        <p class="hint" id="goalHint">목표 금액을 입력하지 않으면 기본 1,000만 원으로 계산해요.</p>
         <div class="goal-result">
           <p class="goal-title" id="goalResultTitle">목표 목돈 1,000만 원 달성까지</p>
           <p class="goal-time">
@@ -1686,7 +1686,7 @@
       if (state.goal === null) {
         el.goalBadge.textContent = '기본 1,000만 원 적용';
         el.goalBadge.classList.remove('is-locked');
-        el.goalHint.textContent = '비워 두면 기본 1,000만 원으로 계산해요.';
+        el.goalHint.textContent = '목표 금액을 입력하지 않으면 기본 1,000만 원으로 계산해요.';
       } else if (state.goal <= 0) {
         el.goalBadge.textContent = '기본 1,000만 원 적용';
         el.goalBadge.classList.remove('is-locked');

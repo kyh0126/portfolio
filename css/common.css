@@ -1,5 +1,14 @@
 @charset "UTF-8";
 
+/* Pretendard Variable — 저장소 공용 로컬 웹폰트 */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url("../assets/fonts/PretendardVariable.woff2") format("woff2-variations");
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* =========================================================
    김영환 (Kim YeongHwan) · 개인 허브
    모노크롬 개발자 문서 다크 테마
@@ -18,7 +27,7 @@
   --text: #e6edf3;
   --text-strong: #f0f6fc;
   --muted: #8b949e;
-  --muted-2: #6e7681;
+  --muted-2: #8b949e;
 
   /* clickable buttons */
   --btn-bg: #21262d;
@@ -34,7 +43,7 @@
   --radius-sm: 6px;
   --header-h: 64px;
 
-  --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -362,7 +371,7 @@ strong {
 .hero h1 {
   margin-top: 14px;
   font-size: clamp(2.6rem, 5.6vw, 4rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -.035em;
   color: var(--text-strong);
@@ -412,30 +421,6 @@ strong {
   margin-top: 28px;
 }
 
-.hero-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 24px;
-}
-
-.hero-chips a {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 11px;
-  border: 1px solid var(--btn-border);
-  border-radius: var(--radius-sm);
-  background: var(--btn-bg);
-  font-size: .82rem;
-  font-weight: 500;
-  color: var(--btn-text);
-  transition: background .15s ease, border-color .15s ease;
-}
-
-.hero-chips a:hover {
-  background: var(--btn-hover-bg);
-  border-color: var(--btn-hover-border);
-}
 
 .hero-visual {
   justify-self: end;
@@ -674,7 +659,7 @@ strong {
   border-radius: var(--radius-sm);
   background: var(--surface);
   font-family: var(--font-mono);
-  font-size: .66rem;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: .02em;
   color: var(--text);
@@ -757,7 +742,7 @@ strong {
 
 .cl-text small {
   font-family: var(--font-mono);
-  font-size: .64rem;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -807,7 +792,7 @@ strong {
   padding: 7px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .skill-icon img {
@@ -1251,7 +1236,7 @@ strong {
 
 .cc-text small {
   font-family: var(--font-mono);
-  font-size: .64rem;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -1299,8 +1284,8 @@ strong {
 
 .js .reveal {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity .55s ease, transform .55s ease;
+  transform: translateY(12px);
+  transition: opacity .4s ease, transform .4s ease;
 }
 
 .js .reveal.is-visible {

@@ -12,9 +12,15 @@
   <meta property="og:description" content="글자 수·읽기 시간·쇼츠 말하기 시간을 실시간으로 확인하는 무료 웹도구">
   <meta property="og:url" content="https://kyh0126.github.io/portfolio/tools/text-checker/">
   <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
+    @font-face {
+      font-family: 'Pretendard Variable';
+      src: url('../../assets/fonts/PretendardVariable.woff2') format('woff2-variations');
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: dark;
 
@@ -24,7 +30,7 @@
       --text: #e6edf3;
       --text-2: #c9d1d9;
       --muted: #8b949e;
-      --muted-2: #6e7681;
+      --muted-2: #8b949e;
       --bg: #0d1117;
       --card: #161b22;
       --card-2: #21262d;
@@ -233,7 +239,7 @@
       margin-top: 10px;
       font-size: clamp(1.55rem, 3.6vw, 2.3rem);
       line-height: 1.28;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--ink);
       letter-spacing: -.02em;
       max-width: 840px;
@@ -520,7 +526,7 @@
 
     .stat-big strong {
       font-size: clamp(2.1rem, 4vw, 2.7rem);
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -.02em;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
@@ -559,7 +565,7 @@
 
     .stat-value strong {
       font-size: 1.28rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
       letter-spacing: -.01em;
@@ -591,7 +597,7 @@
 
     .read-time {
       font-size: clamp(1.9rem, 3.4vw, 2.4rem);
-      font-weight: 800;
+      font-weight: 700;
       color: var(--ink);
       letter-spacing: -.02em;
       line-height: 1.2;
@@ -816,7 +822,7 @@
     .speak-time {
       margin-top: 4px;
       font-size: clamp(2.2rem, 4.2vw, 2.9rem);
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.15;
       letter-spacing: -.02em;
       font-variant-numeric: tabular-nums;
@@ -867,7 +873,7 @@
 
     .target-sec {
       font-size: 1.02rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--ink);
       line-height: 1.3;
     }
